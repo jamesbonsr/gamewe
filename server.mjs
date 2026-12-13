@@ -160,7 +160,31 @@ var coast = [
   [94, -21],
   [116, -13],
   [130, 4],
-  [126, 17],
+  [128, 11],
+  [149, 11],
+  [150, 5],
+  [143, -10],
+  [151, -23],
+  [163, -26],
+  [167, -21],
+  [166, 4],
+  [164, 11],
+  [179, 11],
+  [180, 3],
+  [176, -12],
+  [181, -23],
+  [193, -18],
+  [200, -4],
+  [198, 12],
+  [192, 23],
+  [188, 31],
+  [177, 29],
+  [179, 19],
+  [164, 19],
+  [161, 27],
+  [151, 25],
+  [150, 19],
+  [126, 19],
   [114, 25],
   [96, 25],
   [91, 35],
@@ -180,7 +204,16 @@ var coast = [
   [-99, 27],
   [-110, 16],
   [-121, 6]
-], coastEdges = coast.map(([x, z], i) => {
+], caves = [
+  { x: 156, z: -9, name: "Gruta del Salitre", zone: 11 },
+  { x: 188, z: -7, name: "Cantera del Este", zone: 12 }
+];
+var caveAt = (p) => caves.find((v) => Math.abs(p.x - v.x) < 4 && Math.abs(p.z - v.z) < 9);
+var smooth01 = (t) => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+function elevation(x, z) {
+  return x <= 120 ? 0 : smooth01((x - 120) / 36) * 1.32 + smooth01((x - 149) / 36) * 0.95 + smooth01((8 - z) / 22) * smooth01((x - 140) / 14) * 1.4 + 0.39 * Math.sin(x * 0.17 + z * 0.087) * smooth01((x - 173) / 20);
+}
+var heightOf = (p) => elevation(p.x, p.z), coastEdges = coast.map(([x, z], i) => {
   let [bx, bz] = coast[(i + 1) % coast.length], dx = bx - x, dz = bz - z;
   return { x, z, bx, bz, dx, dz, length: Math.hypot(dx, dz) };
 });
@@ -215,6 +248,7 @@ var sites = [
   }))
 ], roomAt = (p) => rooms.find((r) => Math.abs(p.x - r.x) < 7 && Math.abs(p.z - r.z) < 5), outer = (p) => Math.abs(p.x) > 75 || p.z < -22 || p.z > 21;
 function coastZone(p) {
+  if (p.x > 133) return p.x < 172 ? 11 : 12;
   let best = 1 / 0, zone = 0;
   for (let s of sites) {
     let ds = (s.x - p.x) ** 2 + (s.z - p.z) ** 2;
@@ -223,6 +257,10 @@ function coastZone(p) {
   return zone;
 }
 function outerColliders(box2) {
+  for (let cave of caves) {
+    for (let sign of [-1, 1]) box2(cave.x + sign * 4.05, cave.z, 1.9, 17.5, "roca", cave.zone);
+    box2(cave.x, cave.z - 8.3, 9.3, 1.85, "roca", cave.zone);
+  }
   for (let r of rooms) {
     let add = (dx, dz, w, d, kind) => box2(r.x + dx, r.z + dz, w, d, kind, r.zone);
     for (let s of [-1, 1]) {
@@ -237,36 +275,40 @@ function outerColliders(box2) {
     [-79, -34, 11, 3, "carga"],
     [-63, -53, 3, 9, "carga"],
     [-65, -40, 9, 3, "carga"],
-    [-98, -19, 10, 3, "carga"],
-    [-87, 9, 3, 11, "carga"],
-    [-88, 17, 3, 4, "carga"],
-    [-86, 33, 7, 6, "casa"],
-    [-63, 44, 6, 11, "casa"],
+    [-98.9, -19, 10, 3, "carga"],
+    [-86, 10, 3, 11, "carga"],
+    [-87, 18, 3, 4, "carga"],
+    [-86, 35, 7, 6, "casa"],
+    [-60, 44, 6, 11, "casa"],
     [-90, 50, 5, 9, "casa"],
     [-51, 37, 8, 7, "casa"],
-    [-51, 50, 8, 7, "casa"],
+    [-51, 49, 8, 7, "casa"],
     [-22, -59, 6, 8, "casa"],
     [6, -68, 6, 9, "casa"],
     [-9, -78, 2, 2, "antena"],
-    [52, 46, 3, 12, "carga"],
+    [52.6, 48, 2.4, 8, "carga"],
     [71, 34, 11, 3, "carga"],
-    [80, 49, 4, 4, "silo"],
-    [80, 55, 4, 4, "silo"],
+    [78.5, 49, 4, 4, "silo"],
+    [78, 55, 4, 4, "silo"],
     [114, 7, 5.4, 5.4, "faro"],
     [95, -9, 4, 5, "casa"],
-    [84, 16, 6, 6, "casa"],
+    [82, 15, 5, 4, "casa"],
     [-3, 51, 9, 2, "noria"],
-    [10, 63, 5, 5, "carpa"],
+    [8, 63, 5, 5, "carpa"],
     [-16, 58, 5, 5, "carpa"],
-    [-18, 69, 5, 5, "carpa"],
+    [-15, 69, 5, 5, "carpa"],
     [21, 40, 5, 5, "carpa"],
-    [13, 38, 5, 5, "carpa"],
+    [14.3, 38, 5, 5, "carpa"],
     [-12, 34, 4, 4, "fuente"],
     [14, -34, 5, 5, "fuente"]
   ])
     box2(x, z, w, d, kind, coastZone({ x, z }));
   let seed = 812, rand = () => (seed = Math.imul(seed, 16807) >>> 0) / 4294967296;
   for (let [cx, cz, d, n] of [
+    [157, 20, 5, 9],
+    [185, 20, 5, 11],
+    [193, 1, 3, 4],
+    [149, -3, 3, 5],
     [85, -49, 14, 24],
     [48, -54, 11, 17],
     [66, -34, 7, 8],
@@ -282,7 +324,7 @@ function outerColliders(box2) {
     let trees = [];
     for (let j = 0; j < n; j++) {
       let a = rand() * 6.28, radius2 = Math.sqrt(rand()) * d, x = cx + Math.cos(a) * radius2, z = cz + Math.sin(a) * radius2;
-      !onLand(x, z) || roads.some((path) => path.some(([u, v]) => Math.hypot(u - x, v - z) < 3.05)) || rooms.some((r) => Math.abs(x - r.x) < 9 && Math.abs(z - r.z) < 7) || trees.some((t) => Math.hypot(t.x - x, t.z - z) < 2.6) || (trees.push({ x, z }), box2(x, z, 0.72, 0.72, rand() < 0.52 ? "pino" : "roble", coastZone({ x, z })));
+      !onLand(x, z) || caveAt({ x, z }) || caves.some((c) => Math.abs(c.x - x) < 5.5 && Math.abs(c.z - z) < 9.7) || x > 143 && Math.abs(x - 156) < 2 && z < 15 || roads.some((path) => path.some(([u, v]) => Math.hypot(u - x, v - z) < 3.05)) || rooms.some((r) => Math.abs(x - r.x) < 9 && Math.abs(z - r.z) < 7) || trees.some((t) => Math.hypot(t.x - x, t.z - z) < 2.6) || (trees.push({ x, z }), box2(x, z, 0.72, 0.72, rand() < 0.52 ? "pino" : "roble", coastZone({ x, z })));
     }
   }
 }
@@ -304,8 +346,8 @@ function smooth(points) {
 var roads = [
   [
     [-75, 1],
-    [-85, 1],
-    [-91, -12],
+    [-83, 1],
+    [-90.7, -12],
     [-86, -25],
     [-67, -29],
     [-52, -33],
@@ -321,26 +363,35 @@ var roads = [
     [84, 0],
     [96, 16],
     [109, 19],
-    [116, 16]
+    [116, 16],
+    [126, 15],
+    [138, 15],
+    [149, 15],
+    [160, 15],
+    [172, 15],
+    [186, 15],
+    [192, 10],
+    [192, 6]
   ],
   [
-    [-92, -10],
-    [-91, 8],
-    [-92, 24],
+    [-90.7, -12],
+    [-90.9, 8],
+    [-92, 23],
     [-72, 32],
-    [-68, 39],
-    [-69, 54],
+    [-66, 39],
+    [-66.7, 51],
+    [-64, 56],
     [-58, 57],
     [-44, 56],
     [-33, 54],
     [-24, 47],
     [-23, 34],
-    [-8, 28],
+    [-9, 27],
     [5, 33],
     [11, 48],
     [26, 53],
-    [42, 50],
-    [53, 33],
+    [44, 51],
+    [53, 34],
     [65, 28],
     [81, 26],
     [93, 13],
@@ -353,7 +404,7 @@ var roads = [
     [-54, -46],
     [-58, -59],
     [-73, -63],
-    [-87, -58]
+    [-87, -59]
   ],
   [
     [-30, -21],
@@ -386,14 +437,15 @@ var roads = [
     [-60, 20],
     [-60, 26],
     [-68, 31],
-    [-75, 39]
+    [-75, 38]
   ],
   [
     [-30, 20],
     [-30, 28],
     [-24, 40],
-    [-28, 51],
-    [-18, 77],
+    [-29, 52],
+    [-22, 72],
+    [-17, 78],
     [-4, 80],
     [7, 75],
     [18, 57],
@@ -416,17 +468,27 @@ var roads = [
     [42, 29],
     [51, 30],
     [61, 39],
-    [65, 41]
+    [65, 40]
   ],
   [
     [60, 20],
     [61, 30],
     [57, 46],
     [59, 57],
-    [75, 62],
-    [85, 54],
+    [77, 62],
+    [87, 55],
     [87, 47],
     [81, 27]
+  ],
+  [
+    [156, 15],
+    [156, 9],
+    [156, 4]
+  ],
+  [
+    [186, 15],
+    [186, 9],
+    [188, 5]
   ]
 ].map(smooth);
 
@@ -439,6 +501,7 @@ var shelter = { x: 0, z: 13 }, clamp = (n, min, max) => Math.max(min, Math.min(m
   ["Parque del Este", "SUBESTACI\xD3N", "JARD\xCDN BOT\xC1NICO", "VIVEROS", "INVERNADERO"]
 ];
 zones.push(...sites.map((s) => [s.name, s.label]));
+zones.push(...caves.map((c) => [c.name, c.name]));
 var district = (p) => outer(p) ? coastZone(p) : clamp(Math.floor((p.x + 15) / 30), -2, 2), districts = [-2, -1, 0, 1, 2], obstacles = [], box = (x, z, w, d, kind, zone) => obstacles.push({ x, z, w, d, kind, zone });
 for (let n of districts) {
   let u = n * 30;
@@ -487,6 +550,9 @@ var loot = [
     ["locker-" + i, r.x + 3.9, r.z - 2.6, "Abrir taquilla", "locker"],
     ...i < 8 ? [["voice-" + i, r.x + 1.6, r.z - 2.3, "Escuchar memoria \xB7 " + r.name, "voice"]] : []
   ]),
+  ["pit", 156, -14, "Abrir cofre del salitre", "pack"],
+  ["mine", 188, -12, "Registrar puesto minero", "pack"],
+  ["lifeboat", 185, 22, "Botiqu\xEDn del embarcadero", "rescate"],
   ["pier", 110, 13, "Abrir equipaje", "pack"],
   ["canal", -5, -79, "Registrar maleta", "pack"],
   ["grove", 92, -47, "Abrir equipaje", "pack"],
@@ -526,7 +592,7 @@ var loot = [
   ],
   ["La \xFAltima dosis", "Emite el archivo desde el refugio", ""]
 ];
-var indoor = (p) => outer(p) ? !!roomAt(p) : Math.abs(p.x - district(p) * 30) > 6.5 && p.z > -2.6 && p.z < 5, cells = /* @__PURE__ */ new Map();
+var indoor = (p) => outer(p) ? !!roomAt(p) || !!caveAt(p) : Math.abs(p.x - district(p) * 30) > 6.5 && p.z > -2.6 && p.z < 5, cells = /* @__PURE__ */ new Map();
 function query(x, z, w, d, cb) {
   for (let i = Math.floor((x - w) / 8); i <= Math.floor((x + w) / 8); i++)
     for (let j = Math.floor((z - d) / 8); j <= Math.floor((z + d) / 8); j++)
@@ -543,7 +609,7 @@ for (let e of coastEdges)
     edges.has(k) || edges.set(k, []), edges.get(k).push(e);
   });
 function blocked(x, z, r = 0.32) {
-  if (!Number.isFinite(x + z) || x < -122 || x > 131 || Math.abs(z) > 91) return !0;
+  if (!Number.isFinite(x + z) || x < -122 || x > 201 || Math.abs(z) > 91) return !0;
   let key = Math.floor(x / 8) * 100 + Math.floor(z / 8), border = edges.get(key);
   if (border) {
     if (!onLand(x, z)) return !0;
@@ -599,7 +665,7 @@ function addCorner(p) {
 for (let o of obstacles)
   for (let i of [-1, 1])
     for (let j of [-1, 1]) addCorner({ x: o.x + i * (o.w / 2 + 0.56), z: o.z + j * (o.d / 2 + 0.56) });
-for (let x = -120; x <= 128; x += 10) for (let z = -85; z <= 86; z += 10) addCorner({ x, z });
+for (let x = -120; x <= 200; x += 10) for (let z = -85; z <= 86; z += 10) addCorner({ x, z });
 for (let e of coastEdges)
   for (let t of [0.2, 0.5, 0.8])
     addCorner({
@@ -1375,7 +1441,7 @@ function combat(sim, p, c, dt2) {
   let best = cat.reach, target, zone, sin = Math.sin(p.yaw), cos = Math.cos(p.yaw), error = (1 - p.energy / 100) * 8e-3 + p.stress * 12e-5 + (100 - p.hp) * 8e-5, assist = (p.aim ? 0.044 : 0.032) + (p.brace ? 7e-3 : 0) + (p.breath ? 6e-3 : 0) + (c.assist ? 0.02 : 0) - error;
   for (let e of sim.state.enemies) {
     if (e.hp <= 0) continue;
-    let d = distance(e, p), x = e.x - p.x, z = e.z - p.z, y = 1.61 - p.stance * 0.48 + Math.tan(p.pitch) * d, hit = hitZone(e, y);
+    let d = distance(e, p), x = e.x - p.x, z = e.z - p.z, y = heightOf(p) - heightOf(e) + 1.61 - p.stance * 0.48 + Math.tan(p.pitch) * d, hit = hitZone(e, y);
     d < best && x * sin - z * cos > 0 && Math.abs(x * cos + z * sin) < 0.54 + d * assist && hit && !crossing(e, p, sim.state.doors) && line(e, p) && (zone = hit, target = e, best = d);
   }
   if (target)
