@@ -1,58 +1,141 @@
-// net/vault.js
-import { randomBytes, createCipheriv, createDecipheriv, createHmac } from "node:crypto";
-import { deflateRawSync, inflateRawSync } from "node:zlib";
-var secret = /^[0-9a-f]{64}$/i.test(process.env.ZEXIO_SAVE_KEY || "") ? Buffer.from(process.env.ZEXIO_SAVE_KEY, "hex") : randomBytes(32), expedition = () => randomBytes(9).toString("base64url"), profile = (room, value) => createHmac("sha256", secret).update(
-  room.uuid + "|" + (typeof value == "string" && /^[a-zA-Z0-9_-]{20,60}$/.test(value) ? value : expedition())
-).digest("base64url");
-function park(room, m) {
-  let p = room.sim.state.players[m.id];
-  p && (room.returning.delete(m.profile), room.returning.set(m.profile, { ...p, online: !1, held: !1, seq: -1, riding: null }), room.returning.size > 12 && room.returning.delete(room.returning.keys().next().value));
+// game/manifest.js
+var bases = [
+  "errante",
+  "corredor",
+  "durmiente",
+  "imitador",
+  "gritador",
+  "acechador",
+  "reptante",
+  "rastreador",
+  "febril",
+  "silbador",
+  "blindado",
+  "mutado"
+], modes = ["normal", "futbol", "caceria", "expedicion"], number = (v, min, max, d) => {
+  if (v === void 0) return d;
+  if (!Number.isFinite(v) || v < min || v > max)
+    throw Error("Valor fuera del intervalo " + min + " a " + max);
+  return Math.round(v * 100) / 100;
+};
+function name(v, size = 32) {
+  if (typeof v != "string" || !v.trim() || v.length > size || /[<>\p{C}]/u.test(v))
+    throw Error("Texto no v\xE1lido");
+  return v.trim();
 }
-function archive(room) {
-  let w = room.sim.state, returning = new Map(room.returning);
-  for (let m of room.members.values()) {
-    let p = w.players[m.id];
-    returning.set(m.profile, { ...p, id: "", online: !1, held: !1, riding: null, seq: -1 });
-  }
-  let state = {
-    ...w,
-    players: {},
-    bikes: w.bikes?.map((b) => ({ ...b, rider: null, speed: 0 })),
-    sounds: [],
-    effects: [],
-    throws: [],
-    marks: []
-  }, data = Buffer.from(
-    JSON.stringify(
-      { version: 1, uuid: room.uuid, state, profiles: [...returning].slice(-12) },
-      (_, v) => typeof v == "number" && !Number.isInteger(v) ? Math.round(v * 1e5) / 1e5 : v
-    )
-  ), nonce = randomBytes(12), cipher = createCipheriv("aes-256-gcm", secret, nonce), bytes = Buffer.concat([
-    nonce,
-    cipher.update(deflateRawSync(data, { level: 4 })),
-    cipher.final(),
-    cipher.getAuthTag()
-  ]);
-  return { blob: bytes.toString("base64url"), uuid: room.uuid, tick: w.tick, bytes: bytes.length };
+function normalizeMod(raw) {
+  if (!raw) return null;
+  if (raw.formato !== "zexio.mod.v1") throw Error("El formato debe ser zexio.mod.v1");
+  for (let k of Object.keys(raw))
+    if (![
+      "formato",
+      "nombre",
+      "descripcion",
+      "modo",
+      "infectados",
+      "objetivo",
+      "gravedad",
+      "rebote",
+      "velocidad",
+      "balon",
+      "minutos"
+    ].includes(k))
+      throw Error("Campo desconocido \xB7 " + k.slice(0, 32));
+  let mode = raw.modo ?? "normal";
+  if (!modes.includes(mode)) throw Error("Modo desconocido");
+  let list = raw.infectados ?? [];
+  if (!Array.isArray(list) || list.length > 8) throw Error("M\xE1ximo de ocho variantes por paquete");
+  let infected2 = list.map((row) => {
+    if (!bases.includes(row.base)) throw Error("Comportamiento no v\xE1lido");
+    if (!/^#[a-fA-F0-9]{6}$/.test(row.color)) throw Error("Color #RRGGBB obligatorio");
+    return {
+      nombre: name(row.nombre, 24),
+      base: row.base,
+      color: row.color,
+      vida: Math.round(number(row.vida, 1, 50, 5)),
+      velocidad: number(row.velocidad, 0.45, 5, 2),
+      vision: number(row.vision, 2, 24, 12),
+      escala: number(row.escala, 0.68, 1.45, 1),
+      peso: number(row.peso, 1, 100, 25)
+    };
+  });
+  return {
+    formato: "zexio.mod.v1",
+    nombre: name(raw.nombre),
+    descripcion: name(raw.descripcion || raw.nombre, 180),
+    modo: mode,
+    infectados: infected2,
+    objetivo: Math.round(
+      number(raw.objetivo, 1, 100, mode === "futbol" ? 3 : mode === "expedicion" ? 6 : 20)
+    ),
+    gravedad: number(raw.gravedad, 0.4, 2, 1),
+    rebote: number(raw.rebote, 0.1, 0.95, 0.58),
+    velocidad: number(raw.velocidad, 0.7, 1.5, 1),
+    balon: number(raw.balon, 0.6, 2, 1),
+    minutos: Math.round(number(raw.minutos, 1, 40, 8))
+  };
 }
-function restore(blob) {
-  try {
-    if (typeof blob != "string" || blob.length > 9e4 || !/^[a-zA-Z0-9_-]+$/.test(blob)) return null;
-    let bytes = Buffer.from(blob, "base64url");
-    if (bytes.toString("base64url") !== blob) return null;
-    let decipher = createDecipheriv("aes-256-gcm", secret, bytes.subarray(0, 12));
-    decipher.setAuthTag(bytes.subarray(-16));
-    let compressed = Buffer.concat([decipher.update(bytes.subarray(12, -16)), decipher.final()]), data = JSON.parse(inflateRawSync(compressed, { maxOutputLength: 1024 * 1024 }).toString());
-    return data.version !== 1 || !data.state?.coop || data.state.mode !== "survival" ? null : data;
-  } catch {
-    return null;
-  }
+function adaptEnemy(w, e, index) {
+  let list = w.mod?.infectados;
+  if (!list?.length) return e;
+  let weight = list.reduce((s, v) => s + v.peso, 0), n = (index * 43 + w.seed * 13) % 100 * Math.max(1, weight / 100), i = list.findIndex((v) => (n -= v.peso) < 0);
+  if (i < 0) return e;
+  let a = list[i];
+  return Object.assign(e, {
+    custom: i,
+    type: a.base,
+    hp: a.vida,
+    crawl: a.base === "reptante",
+    scale: a.escala
+  }), e;
+}
+function applyMod(w, raw) {
+  w.mod = normalizeMod(raw), w.mod && (w.enemies.forEach((v, i) => adaptEnemy(w, v, i)), w.mod.modo === "futbol" && (w.enemies = [], w.pitch = {
+    score: [0, 0],
+    ball: { x: 0, z: 0, y: 0.27, vx: 0, vz: 0, vy: 0, roll: 0 },
+    until: 0,
+    timer: 0
+  }));
 }
 
-// net/server.js
-import { createServer } from "node:http";
-import { randomBytes as randomBytes2, randomInt } from "node:crypto";
-import { WebSocketServer } from "ws";
+// game/modzip.js
+import { zipSync, unzipSync, strToU8, strFromU8 } from "fflate";
+var fail = () => {
+  throw Error("ZIP no v\xE1lido. Solo se admite zexio.json en la ra\xEDz, sin cifrar y de hasta 12 KiB.");
+};
+function crc(data) {
+  let n = -1;
+  for (let x of data) {
+    n ^= x;
+    for (let i = 0; i < 8; i++) n = n & 1 ? 3988292384 ^ n >>> 1 : n >>> 1;
+  }
+  return ~n >>> 0;
+}
+function readZip(bytes) {
+  (bytes.length > 24576 || bytes.length < 118) && fail();
+  let v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), i = (p) => v.getUint16(p, !0), u = (p) => v.getUint32(p, !0), end = bytes.length - 22;
+  (u(end) !== 101010256 || i(end + 20) !== 0 || i(end + 8) !== 1 || i(end + 10) !== 1 || u(end + 4) !== 0) && fail();
+  let o = u(end + 16);
+  (o >= end - 45 || o + u(end + 12) !== end || u(o) !== 33639248 || u(o + 42) !== 0 || u(0) !== 67324752) && fail();
+  let size = u(o + 24), compressed = u(o + 20);
+  (i(o + 8) & 1 || i(6) & 1 || ![0, 8].includes(i(o + 10)) || i(o + 10) !== i(8) || size > 12288 || size < 2 || compressed > 16384) && fail(), (i(o + 28) !== 10 || i(26) !== 10 || 40 + i(28) + compressed > o || strFromU8(bytes.subarray(30, 40)) !== "zexio.json" || strFromU8(bytes.subarray(o + 46, o + 56)) !== "zexio.json") && fail();
+  let content = unzipSync(bytes)["zexio.json"];
+  (!content || content.length !== size || crc(content) !== u(o + 16)) && fail();
+  let mod = normalizeMod(JSON.parse(new TextDecoder("utf-8", { fatal: !0 }).decode(content)));
+  return mod || fail(), mod;
+}
+function zipMod(mod) {
+  return zipSync(
+    { "zexio.json": strToU8(JSON.stringify(normalizeMod(mod), null, 2)) },
+    { level: 6, mtime: new Date(2025, 0, 1) }
+  );
+}
+var packMod = (mod) => mod ? btoa(String.fromCharCode(...zipMod(mod))) : null;
+function parseMod(raw) {
+  if (typeof raw != "string" || raw.length > 33e3 || !raw)
+    throw Error("Paquete de mod vac\xEDo o demasiado grande");
+  return readZip(Uint8Array.from(atob(raw), (c) => c.charCodeAt(0)));
+}
 
 // game/coast.js
 var coast = [
@@ -116,7 +199,7 @@ var sites = [
   ["La Feria", "Taquillas", -3, 68, 12222777],
   ["Barrio del R\xEDo", "Pensi\xF3n R\xEDo", -77, 47, 9330262],
   ["Terminal Oeste", "Aduana", -101, -4, 4680047]
-].map(([name, label, x, z, color], i) => ({ name, label, x, z, color, zone: i + 3 })), rooms = [
+].map(([name2, label, x, z, color], i) => ({ name: name2, label, x, z, color, zone: i + 3 })), rooms = [
   ...sites,
   ...[
     ["Cafeter\xEDa", -40, -42],
@@ -600,6 +683,186 @@ function materialAt(x, z, doors) {
   return o?.kind === "auto" || o?.kind === "tren" ? "metal" : o?.kind === "caja" || o?.kind === "estante" ? "madera" : o?.kind === "arbol" ? "hojas" : "piedra";
 }
 
+// game/match.js
+var step = 1 / 30;
+function formation(p, index) {
+  let team = index % 2;
+  p.team = team, p.x = Math.floor(index / 2) * 3.2 * (index > 3 ? -1 : 1), p.z = team ? -6 : 6, p.yaw = team ? Math.PI : 0, p.pitch = -0.22, p.hp = 100, p.cooldown = 0, p.stance = 0, p.slide = 0, p.jump = 0;
+}
+function lineUp(w, p, slot) {
+  w.pitch && formation(p, slot);
+}
+function restart(w) {
+  let match = w.pitch;
+  match.score = [0, 0], match.timer = 0, match.result = null, match.ball = { x: 0, z: 0, y: 0.27, vx: 0, vz: 0, vy: 0, roll: 0 }, match.until = w.tick + 36, Object.values(w.players).forEach(formation);
+}
+function football(sim, live) {
+  let w = sim.state, m = w.pitch, b = m.ball, spec = w.mod;
+  if (m.result) {
+    w.tick > m.until && restart(w);
+    return;
+  }
+  let players = [...live];
+  if (players.length === 1) {
+    let team = players[0].team || 0;
+    m.bot?.team !== 1 - team && (m.bot = { id: "portero", online: !0 }, formation(m.bot, 1 - team)), players.push(m.bot);
+  } else delete m.bot;
+  w.tick >= m.until && m.timer++;
+  for (let p of players) {
+    let c = sim.commands.get(p.id) || {};
+    c.seq != null && (p.seq = c.seq), p.team == null && formation(p, players.indexOf(p));
+    let ai = p.id === "portero", dir = p.team ? 1 : -1, x = clamp(c.x || 0, -1, 1), z = clamp(c.z || 0, -1, 1);
+    if (ai) {
+      let targetZ = Math.abs(b.z) < 4 || b.z * dir <= 0 ? b.z : dir * -10, targetX = targetZ === b.z ? b.x : b.x * 0.7;
+      p.yaw = Math.atan2(targetX - p.x, p.z - targetZ), z = clamp(Math.hypot(targetX - p.x, targetZ - p.z) * 2, 0, 1);
+    } else
+      p.yaw += clamp(c.lookX || 0, -1, 1), p.pitch = clamp(p.pitch + (c.lookY || 0), -1.22, 1);
+    let l = Math.max(1, Math.hypot(x, z));
+    p.moving = Math.hypot(x, z) > 0.12, p.running = !!(p.moving && c.run && p.energy > 1), p.energy = clamp((p.energy || 0) + step * (p.running ? -12 : 8), 0, 100), p.jump = Math.max(0, p.jump - step), c.jump && !p.jump && (p.jump = 0.65), p.slide = Math.max(0, p.slide - step), c.stance && !p.slide && (p.slide = 0.4), p.cooldown = Math.max(0, p.cooldown - step);
+    let v = (p.slide ? 8 : p.running ? 6.6 : ai ? 3.5 : 4.7) * spec.velocidad * step / l, a = Math.sin(p.yaw), d = Math.cos(p.yaw);
+    if (p.x = clamp(p.x + v * (x * d + z * a), -11.52, 11.52), p.z = clamp(p.z + v * (x * a - z * d), -17.5, 17.5), m.until > w.tick) continue;
+    let range = distance(p, b);
+    if (!p.cooldown && range < 1.84 && b.y < (p.jump ? 2.16 : 1.55) && (c.fire || c.use || c.echo || ai)) {
+      let power = ai ? 9 : c.echo ? 8 : c.aim ? 19 : 14, yaw = ai ? Math.atan2(-p.x, p.z - dir * 18) : p.yaw;
+      b.vx = Math.sin(yaw) * power, b.vz = -Math.cos(yaw) * power, b.vy = ai ? 2 : c.echo ? 0.65 : clamp(2 + 7 * p.pitch + (p.jump ? 2.5 : 0), 0.9, 6.7), p.cooldown = 0.38, b.last = p.id, sim.emit("balon", p);
+    } else if (!p.cooldown && range < 0.72 && b.y < 1.6) {
+      let r = Math.max(1e-3, range);
+      b.vx = (b.x - p.x) / r * 4.3, b.vz = (b.z - p.z) / r * 4.3, b.x = p.x + (b.x - p.x) / r * 0.76, b.z = p.z + (b.z - p.z) / r * 0.76;
+    }
+  }
+  if (m.until > w.tick) return;
+  let radius2 = 0.24 * spec.balon;
+  for (let k = 0; k < 3; k++) {
+    let dt2 = step / 3;
+    b.x += b.vx * dt2, b.z += b.vz * dt2, b.y += b.vy * dt2, b.vy -= 9.81 * dt2 * spec.gravedad, b.roll += Math.hypot(b.vx, b.vz) * dt2 / radius2, b.y < radius2 && (b.y = radius2, b.vy = -b.vy * spec.rebote, b.vy < 0.2 && (b.vy = 0));
+    let drag = Math.exp(-dt2 * (b.y <= radius2 ? 0.95 : 0.14));
+    if (b.vx *= drag, b.vz *= drag, Math.abs(b.x) > 12 - radius2 && (b.x = Math.sign(b.x) * (12 - radius2), b.vx *= -0.75), Math.abs(b.z) >= 18 - radius2) {
+      if (Math.abs(b.x) < 3.05 - radius2 && b.y < 2.6 - radius2) {
+        let side = +(b.z > 0);
+        m.score[side]++, m.until = w.tick + 69, sim.emit("gol", live[0] || b, side), Object.assign(b, { x: 0, z: 0, y: radius2, vx: 0, vz: 0, vy: 0 }), players.forEach((p) => {
+          p.z = p.team ? -5 : 5, p.x *= 0.4;
+        });
+        break;
+      }
+      b.z = Math.sign(b.z) * (18 - radius2), b.vz *= -0.74;
+    }
+  }
+  (Math.max(...m.score) >= spec.objetivo || m.timer >= spec.minutos * 1800) && (m.result = m.score[0] === m.score[1] ? "Empate" : m.score[0] > m.score[1] ? "Gana Turquesa" : "Gana \xC1mbar", m.until = w.tick + 225);
+}
+function challenge(sim, players) {
+  let w = sim.state;
+  if (!w.mod || !["caceria", "expedicion"].includes(w.mod.modo) || !players.length) return;
+  let result = w.challenge ??= { progress: 0, districts: [], start: w.tick };
+  if (result.end) return;
+  if (w.mod.modo === "caceria") result.progress += sim.events.filter((e) => e.type === "baja").length;
+  else
+    for (let p of players) {
+      let n = district(p);
+      n && !result.districts.includes(n) && (result.districts.push(n), result.progress++);
+    }
+  if (result.progress >= w.mod.objetivo || w.tick - result.start > w.mod.minutos * 1800) {
+    result.end = result.progress >= w.mod.objetivo ? "Superado" : "Tiempo agotado";
+    for (let p of players)
+      result.end === "Superado" && (p.credits += 180), sim.emit(
+        "historia",
+        p,
+        w.mod.nombre + " \xB7 " + result.end + (result.end === "Superado" ? " \xB7 +180 CR" : "")
+      );
+  }
+}
+
+// net/vault.js
+import { randomBytes, createCipheriv, createDecipheriv, createHmac } from "node:crypto";
+import { deflateRawSync, inflateRawSync } from "node:zlib";
+var secret = /^[0-9a-f]{64}$/i.test(process.env.ZEXIO_SAVE_KEY || "") ? Buffer.from(process.env.ZEXIO_SAVE_KEY, "hex") : randomBytes(32), expedition = () => randomBytes(9).toString("base64url"), profile = (room, value) => createHmac("sha256", secret).update(
+  room.uuid + "|" + (typeof value == "string" && /^[a-zA-Z0-9_-]{20,60}$/.test(value) ? value : expedition())
+).digest("base64url");
+function park(room, m) {
+  let p = room.sim.state.players[m.id];
+  p && (room.returning.delete(m.profile), room.returning.set(m.profile, { ...p, online: !1, held: !1, seq: -1, riding: null }), room.returning.size > 12 && room.returning.delete(room.returning.keys().next().value));
+}
+function archive(room) {
+  let w = room.sim.state, returning = new Map(room.returning);
+  for (let m of room.members.values()) {
+    let p = w.players[m.id];
+    returning.set(m.profile, { ...p, id: "", online: !1, held: !1, riding: null, seq: -1 });
+  }
+  let state = {
+    ...w,
+    players: {},
+    bikes: w.bikes?.map((b) => ({ ...b, rider: null, speed: 0 })),
+    sounds: [],
+    effects: [],
+    throws: [],
+    marks: []
+  }, data = Buffer.from(
+    JSON.stringify(
+      {
+        version: 1,
+        uuid: room.uuid,
+        owner: room.owner,
+        title: room.title,
+        state,
+        profiles: [...returning].slice(-12)
+      },
+      (_, v) => typeof v == "number" && !Number.isInteger(v) ? Math.round(v * 1e5) / 1e5 : v
+    )
+  ), nonce = randomBytes(12), cipher = createCipheriv("aes-256-gcm", secret, nonce), bytes = Buffer.concat([
+    nonce,
+    cipher.update(deflateRawSync(data, { level: 4 })),
+    cipher.final(),
+    cipher.getAuthTag()
+  ]);
+  return {
+    blob: bytes.toString("base64url"),
+    uuid: room.uuid,
+    title: room.title,
+    tick: w.tick,
+    bytes: bytes.length
+  };
+}
+function restore(blob) {
+  try {
+    if (typeof blob != "string" || blob.length > 9e4 || !/^[a-zA-Z0-9_-]+$/.test(blob)) return null;
+    let bytes = Buffer.from(blob, "base64url");
+    if (bytes.toString("base64url") !== blob) return null;
+    let decipher = createDecipheriv("aes-256-gcm", secret, bytes.subarray(0, 12));
+    decipher.setAuthTag(bytes.subarray(-16));
+    let compressed = Buffer.concat([decipher.update(bytes.subarray(12, -16)), decipher.final()]), data = JSON.parse(inflateRawSync(compressed, { maxOutputLength: 1024 * 1024 }).toString());
+    return data.version !== 1 || !data.state?.coop || data.state.mode !== "survival" ? null : data;
+  } catch {
+    return null;
+  }
+}
+
+// net/server.js
+import { createServer } from "node:http";
+import { randomBytes as randomBytes2, randomInt } from "node:crypto";
+import { WebSocketServer } from "ws";
+
+// game/rules.js
+var choices = {
+  damage: ["Da\xF1o recibido", [0.6, 1, 1.45], ["Suave", "Normal", "Cr\xEDtico"]],
+  density: ["Poblaci\xF3n infectada", [0.55, 1, 1.6], ["Baja", "Normal", "Densa"]],
+  loot: ["Bot\xEDn", [0.6, 1, 1.75], ["Escaso", "Normal", "Abundante"]],
+  time: ["Ciclo de 24 horas", [0.5, 1, 2], ["6 min", "12 min", "24 min"]],
+  supplies: ["Hambre y sed", [0, 1, 1.6], ["Desactivadas", "Normales", "Intensas"]],
+  weather: [
+    "Clima",
+    ["seco", "variable", "lluvia", "niebla", "tormenta"],
+    ["Despejado", "Variable", "Lluvia", "Niebla", "Tormenta"]
+  ],
+  start: ["Hora de inicio", [7, 16, 22], ["Amanecer", "Tarde", "Noche"]],
+  harvest: ["Materiales de tala", [1, 2, 4], ["Normal", "Doble", "Cu\xE1druple"]],
+  recovery: ["Reaparici\xF3n", [10, 20, 45], ["10 segundos", "20 segundos", "45 segundos"]]
+};
+function normalizeRules(raw) {
+  let out = {};
+  for (let [key, [, list]] of Object.entries(choices))
+    out[key] = list.includes(raw?.[key]) ? raw[key] : key === "harvest" ? 1 : list[1];
+  return out;
+}
+
 // game/debris.js
 var radius = 0.149, floorY = (o) => (indoor(o) ? 0.105 : 0.022) + radius;
 function addPart(w, v) {
@@ -717,7 +980,9 @@ function arrivals(sim, players, spawn2, env) {
     2,
     11
   );
-  if (w.nextArrival = w.tick + Math.round((70 + random(w) * 120) * (tough ? 0.69 : wild ? 0.84 : 1) * (pressured ? 1.82 : 1)), near >= budget || recent && pressured) return;
+  if (w.nextArrival = w.tick + Math.round(
+    (70 + random(w) * 120) * (tough ? 0.69 : wild ? 0.84 : 1) * (pressured ? 1.82 : 1) / (w.rules?.density || 1)
+  ), near >= Math.round(budget * (w.rules?.density || 1)) || recent && pressured) return;
   let id = "roam" + w.serial % 32, current = w.enemies.find((e) => e.id === id);
   if (w.serial++, !(current && (current.hp && players.some((p) => distance(p, current) < 46) || w.tick - current.fell < 46)))
     for (let j = 0; j < 68; j++) {
@@ -738,7 +1003,7 @@ function arrivals(sim, players, spawn2, env) {
         "blindado",
         env.light < 0.24 || tough ? "mutado" : "corredor"
       ], kind = types[Math.floor(random(w) * types.length)], e = spawn2(pos.x, pos.z, kind, id);
-      e.id = id, e.heading = a, e.patrolAt = w.tick + 20, current ? w.enemies[w.enemies.indexOf(current)] = e : w.enemies.push(e);
+      adaptEnemy(w, e, w.serial), e.id = id, e.heading = a, e.patrolAt = w.tick + 20, current ? w.enemies[w.enemies.indexOf(current)] = e : w.enemies.push(e);
       return;
     }
 }
@@ -768,7 +1033,7 @@ function hear(w, e, env) {
   let loud = heard.priority || heard.r >= 20;
   !loud && (e.mode === "caza" && e.memory > 2.6 || e.rush) || (e.mode = "investiga", e.rush = !!loud, e.target = { x: heard.x, z: heard.z }, e.memory = loud ? 19 : 6, e.searchDuration = loud ? 5.8 + (e.type === "rastreador" ? 3 : 0) : 2.6);
 }
-function search2(w, e, step) {
+function search2(w, e, step2) {
   return e.mode === "investiga" && e.target && distance(e, e.target) < 1.55 && line(e, e.target) && !crossing(e, e.target, w.doors) && (e.mode = "busca", e.memory = e.searchDuration ?? 4, e.way = null, e.scan = e.heading), e.mode !== "busca" ? !1 : (e.heading = e.scan + Math.sin(e.memory * 1.66) * 1.63, !0);
 }
 
@@ -786,7 +1051,7 @@ var kinds = {
   febril: [5, 2.4, 11],
   silbador: [4, 1.98, 15],
   reptante: [3, 1.1, 10]
-}, sizeOf = (e) => ({ mutado: 1.23, blindado: 1.1, corredor: 0.94, febril: 1.04, silbador: 1.09, rastreador: 0.92 })[e.type] ?? 1, posture = (e) => e.mode === "espera" && e.type === "durmiente" ? 0.62 : 1;
+}, sizeOf = (e) => e.scale ?? { mutado: 1.23, blindado: 1.1, corredor: 0.94, febril: 1.04, silbador: 1.09, rastreador: 0.92 }[e.type] ?? 1, posture = (e) => e.mode === "espera" && e.type === "durmiente" ? 0.62 : 1;
 function surface(p, inside) {
   return inside ? "interior" : Math.abs(p.x - 60) < 6 || p.z < -34 && p.x > 39 || p.z > 50 && p.x < -30 ? "tierra" : Math.abs(p.x - 30) < 6 || p.x < -61 && p.z < -24 || p.x > 85 ? "metal" : "calle";
 }
@@ -820,7 +1085,7 @@ function hitZone(e, y) {
 }
 function react(sim, p, e, zone, power) {
   let w = sim.state, dmg = Math.ceil(power * (zone === "cabeza" ? 1.95 : zone === "piernas" ? 0.38 : 1));
-  if (e.hp = Math.max(0, e.hp - dmg), e.reaction = zone, e.stagger = e.crawl ? 0.13 : 0.24, e.hitSide = p.shots % 2 ? 1 : -1, e.hurtAt = w.tick, e.hp && w.mode !== "practice" && (e.mode = "investiga", e.target = { x: p.x, z: p.z }, e.memory = 7, e.way = null, e.searchDuration = 3, e.heading = Math.atan2(p.x - e.x, p.z - e.z)), e.hp && zone === "piernas" && !e.crawl && (e.legHits = (e.legHits || 0) + 1, e.legHits >= 2 || power >= 4 ? (e.crawl = !0, e.dropAt = w.tick, e.stagger = 0.72, sim.emit("caida", e)) : e.trip = 0.42), !e.hp && (p.kills++, e.fell = w.tick, zone === "cabeza" && breakAway(sim, p, e), w.mode !== "practice" && (p.kills % 2 === 0 || random(w) < 0.27))) {
+  if (e.hp = Math.max(0, e.hp - dmg), e.reaction = zone, e.stagger = e.crawl ? 0.13 : 0.24, e.hitSide = p.shots % 2 ? 1 : -1, e.hurtAt = w.tick, e.hp && w.mode !== "practice" && (e.mode = "investiga", e.target = { x: p.x, z: p.z }, e.memory = 7, e.way = null, e.searchDuration = 3, e.heading = Math.atan2(p.x - e.x, p.z - e.z)), e.hp && zone === "piernas" && !e.crawl && (e.legHits = (e.legHits || 0) + 1, e.legHits >= 2 || power >= 4 ? (e.crawl = !0, e.dropAt = w.tick, e.stagger = 0.72, sim.emit("caida", e)) : e.trip = 0.42), !e.hp && (p.kills++, e.fell = w.tick, zone === "cabeza" && breakAway(sim, p, e), w.mode !== "practice" && (p.kills % 2 === 0 && w.rules.loot >= 1 || random(w) < 0.27 * w.rules.loot))) {
     let kind = ["water", "food", "kit", "bandage", "echo", "supply", "lure", "serum"][Math.floor(random(w) * 8)];
     if (w.drops.length >= 32) {
       let index = w.drops.findIndex((b) => !b.personal);
@@ -846,7 +1111,7 @@ function react(sim, p, e, zone, power) {
 }
 function migrate(w) {
   if (w.version === 2 && (w.version = 3, delete w.wave, delete w.respite, w.sounds = []), w.version !== 3) throw Error("Versi\xF3n de guardado incompatible");
-  w.serial ??= 0, w.nextArrival ??= w.tick + 120, w.throws ??= [], w.drops ??= [], w.parts ??= [], w.partId ??= 0, w.dropSerial ??= 0, w.soundId ??= 0, w.visited ??= [], w.relays ??= [], w.trade ??= 0;
+  w.rules = normalizeRules(w.rules), w.serial ??= 0, w.nextArrival ??= w.tick + 120, w.throws ??= [], w.drops ??= [], w.parts ??= [], w.partId ??= 0, w.dropSerial ??= 0, w.soundId ??= 0, w.visited ??= [], w.relays ??= [], w.trade ??= 0;
   for (let p of Object.values(w.players))
     p.inventory.echo ??= 3, p.carried ??= null, p.toss ??= 0, p.noise ??= 0, p.journal ??= [], p.scans ??= [], p.config ??= {}, p.credits ??= 360, p.licenses ??= w.mode === "practice" ? [7, 8, 9, 10] : [], p.wheel ??= [0, 1, 2, 3], p.stock.length === 4 && (p.rounds.push(21, 12, 7), p.stock.push(30, 18, 12), p.condition.push(100, 100, 100)), p.stock.length === 7 && (p.rounds.push(6, 24, 11, 8), p.stock.push(18, 48, 22, 24), p.condition.push(100, 100, 100, 100));
 }
@@ -1164,9 +1429,11 @@ function trade(sim, p, c) {
 }
 function supply(sim, p, o) {
   let w = sim.state, list = o.kind === "locker" ? ["echo", "lure", "shield", "smoke", "flare", "stun"] : ["water", "bandage", "food", "rescate", "serum", "xenB"], index = Number(o.id.split("-").at(-1)) || 0, key = list[(index * 5 + w.seed) % list.length];
-  p.inventory[key] += 2, p.inventory.kit++;
+  p.inventory[key] += Math.round(2 * w.rules.loot), p.inventory.kit++;
   let bonus = (index + w.seed) % 5 === 0;
-  bonus && (p.inventory.rescate++, p.inventory.echo++), p.stock = p.stock.map((s, i) => s + ([9, 5, 3, 0, 9, 6, 4, 3, 12, 6, 4][i] || 0)), sim.emit(
+  bonus && (p.inventory.rescate++, p.inventory.echo++), p.stock = p.stock.map(
+    (s, i) => s + Math.round(([9, 5, 3, 0, 9, 6, 4, 3, 12, 6, 4][i] || 0) * w.rules.loot)
+  ), sim.emit(
     "aviso",
     p,
     (bonus ? "Alijo especial \xB7 botiqu\xEDn, granada de sonido y " : "") + itemNames[key] + " \xD72 \xB7 pieza y reservas"
@@ -1187,7 +1454,7 @@ function leaveBag(sim, p, key) {
 
 // game/story.js
 function daylight(state) {
-  let hour = (16 + state.tick / 900 + state.rest) % 24, light = clamp(0.5 + 0.69 * Math.sin((hour - 6) * Math.PI / 12), 0.09, 1), weather = ["seco", "lluvia", "niebla", "tormenta", "seco"][Math.floor(state.tick / 2400 + state.seed % 3) % 5];
+  let hour = ((state.rules?.start ?? 16) + state.tick / (900 * (state.rules?.time || 1)) + state.rest) % 24, light = clamp(0.5 + 0.69 * Math.sin((hour - 6) * Math.PI / 12), 0.09, 1), weather = state.rules?.weather && state.rules.weather !== "variable" ? state.rules.weather : ["seco", "lluvia", "niebla", "tormenta", "seco"][Math.floor(state.tick / 2400 + state.seed % 3) % 5];
   return { hour, light, weather };
 }
 function nearby(state, p) {
@@ -1338,7 +1605,9 @@ function survival(sim, p, dt2, env) {
     id: p.id,
     x: p.x + Math.sin(p.yaw + 1.9) * 3,
     z: p.z - Math.cos(p.yaw + 1.9) * 3
-  }), sim.emit("eco", p, "\xABT\xFA ya has estado aqu\xED\u2026\xBB")), p.temperature += ((wet && !indoorNow && !home ? 12 : env.light * 6 + 18) - p.temperature) * dt2 * 0.022, p.hunger = clamp(p.hunger + dt2 * 0.11, 0, 100), p.thirst = clamp(p.thirst + dt2 * (p.running ? 0.29 : 0.16), 0, 100), p.fatigue = clamp(p.fatigue + dt2 * (p.running ? 0.41 : home ? -0.75 : 0.07), 0, 100), p.infection > 0 && (p.infection = Math.min(100, p.infection + dt2 * 0.032)), p.infection > 68 && w.tick % 460 === 0 && (p.fatigue = Math.min(100, p.fatigue + 4), sim.noise(p, 7), sim.emit("tos", p, "La fiebre empeora")), p.hp > 1 && (p.hunger > 85 || p.thirst > 85) && (p.hp = Math.max(1, p.hp - dt2 * 0.3));
+  }), sim.emit("eco", p, "\xABT\xFA ya has estado aqu\xED\u2026\xBB")), p.temperature += ((wet && !indoorNow && !home ? 12 : env.light * 6 + 18) - p.temperature) * dt2 * 0.022;
+  let needs = w.rules?.supplies ?? 1;
+  p.hunger = clamp(p.hunger + dt2 * 0.11 * needs, 0, 100), p.thirst = clamp(p.thirst + dt2 * (p.running ? 0.29 : 0.16) * needs, 0, 100), p.fatigue = clamp(p.fatigue + dt2 * (p.running ? 0.41 : home ? -0.75 : 0.07), 0, 100), p.infection > 0 && (p.infection = Math.min(100, p.infection + dt2 * 0.032)), p.infection > 68 && w.tick % 460 === 0 && (p.fatigue = Math.min(100, p.fatigue + 4), sim.noise(p, 7), sim.emit("tos", p, "La fiebre empeora")), p.hp > 1 && (p.hunger > 85 || p.thirst > 85) && (p.hp = Math.max(1, p.hp - dt2 * 0.3));
 }
 
 // game/simulation.js
@@ -1361,7 +1630,7 @@ function spawn(x, z, type, id) {
     tier: 4
   };
 }
-function newWorld(mode = "campaign", seed = 0) {
+function newWorld(mode = "campaign", seed = 0, rules) {
   let practice = mode === "practice", spawns = practice ? [
     [0, 3, "errante"],
     [-2, -3, "blindado"],
@@ -1418,6 +1687,7 @@ function newWorld(mode = "campaign", seed = 0) {
       ]);
   let w = {
     version: 3,
+    rules: normalizeRules(rules),
     seed,
     mode,
     chapter: 0,
@@ -1493,7 +1763,7 @@ var Authority = class {
         ...initKit(this.state.mode === "practice")
       };
     }
-    return players[id].online = !0, players[id];
+    return players[id].team == null && lineUp(this.state, players[id], Object.keys(players).indexOf(id)), players[id].online = !0, players[id];
   }
   leave(id) {
     this.state.players[id].online = !1, this.commands.delete(id);
@@ -1531,11 +1801,13 @@ var Authority = class {
     if (this.events = [], w.won) return this.events;
     w.tick++;
     let live = Object.values(w.players).filter((p) => p.online && p.hp > 0);
+    if (w.pitch)
+      return football(this, live), this.commands.clear(), this.events;
     if (w.sounds = w.sounds.filter((v) => v.until > w.tick), w.effects = w.effects.filter((v) => v.until > w.tick), w.tick % 40 === 0) for (let v of w.effects) v.kind === "lure" && this.noise(v, 28);
     advanceParts(this), echoes(this);
     let env = daylight(w);
     for (let p of live) this.player(p, this.commands.get(p.id) || {}, env);
-    if (this.commands.clear(), w.won) return this.events;
+    if (this.commands.clear(), challenge(this, live), w.won) return this.events;
     let practice = w.mode === "practice";
     if (arrivals(this, live, spawn, env), this.buckets = null, w.enemies.length > 40) {
       let grid = this.buckets = /* @__PURE__ */ new Map();
@@ -1589,7 +1861,7 @@ var Authority = class {
     p.energy <= 1 && (p.winded = !0), p.energy > 14 && (p.winded = !1);
     let run = p.running = !!(c.run && !p.winded && norm > 0.16 && !p.stance && !c.aim);
     p.moving = norm > 0.12;
-    let speed = (p.slide ? 6.6 : run ? 5.4 : p.stance === 1 ? 1.88 : p.stance === 2 ? 1.1 : c.aim ? 2 : 2.9) * (p.hp < 30 ? 0.78 : 1) * gear.mobility * dt / Math.max(1, norm), sin = Math.sin(p.yaw), cos = Math.cos(p.yaw), old = point(p);
+    let speed = (p.slide ? 6.6 : run ? 5.4 : p.stance === 1 ? 1.88 : p.stance === 2 ? 1.1 : c.aim ? 2 : 2.9) * (p.hp < 30 ? 0.78 : 1) * gear.mobility * (this.state.mod?.velocidad || 1) * dt / Math.max(1, norm), sin = Math.sin(p.yaw), cos = Math.cos(p.yaw), old = point(p);
     move(p, (x * cos + z * sin) * speed, (x * sin - z * cos) * speed, this.state.doors), this.state.mode === "practice" && (p.x = clamp(p.x, -6, 6), p.z = clamp(p.z, -17.5, 16.5)), p.moving = distance(p, old) > 9e-3, p.moving || (p.running = !1);
     let drain = (p.fatigue > 75 ? 2 : 0) + (p.temperature < 15 ? 1 : 0) + (p.infection > 60 ? 3 : 0);
     if (p.energy = clamp(
@@ -1608,14 +1880,14 @@ var Authority = class {
     if (e.tier = dist < 15 ? 1 : dist < 26 ? 2 : dist < 43 ? 3 : 4, e.tier === 4) return;
     let rate = [0, 1, 2, 6][e.tier];
     if ((w.tick + i) % rate) return;
-    let step = dt * rate;
-    if (e.cooldown = Math.max(0, e.cooldown - step), e.call = Math.max(0, e.call - step), e.stagger > 0) {
-      e.stagger = Math.max(0, e.stagger - step);
+    let step2 = dt * rate;
+    if (e.cooldown = Math.max(0, e.cooldown - step2), e.call = Math.max(0, e.call - step2), e.stagger > 0) {
+      e.stagger = Math.max(0, e.stagger - step2);
       return;
     }
-    let [_, base, sight] = kinds[e.type];
-    e.trip = Math.max(0, (e.trip || 0) - step);
-    let speed = e.crawl ? 0.86 : e.trip ? 0.41 : base, dark = env.light < 0.24;
+    let variant = w.mod?.infectados[e.custom], base = variant?.velocidad ?? kinds[e.type][1], sight = variant?.vision ?? kinds[e.type][2];
+    e.trip = Math.max(0, (e.trip || 0) - step2);
+    let speed = e.crawl ? variant?.velocidad ?? 0.86 : e.trip ? 0.41 : base, dark = env.light < 0.24;
     if ((w.tick + i) % (5 * rate) === 0) {
       let fog = env.weather === "niebla" ? 0.65 : 1, smoke = w.effects.some((v) => v.kind === "smoke" && distance(v, e) < 5), seen = live.filter(
         (p) => distance(p, e) < (e.mode === "caza" ? 17 : sight) * fog * (smoke ? 0.16 : p.light ? 1.3 : 1 - p.stance * 0.18) && (e.mode === "caza" || distance(p, e) < 2.45 || (p.x - e.x) * Math.sin(e.heading) + (p.z - e.z) * Math.cos(e.heading) > distance(e, p) * 0.14) && !crossing(e, p, w.doors) && line(e, p)
@@ -1626,24 +1898,24 @@ var Authority = class {
         e.type === "imitador" ? "\xABAqu\xED\u2026 aqu\xED\u2026\xBB" : "Un grito recorre la calle"
       ), e.call = 9)) : hear(w, e, env), e.target && e.mode !== "busca" && (!e.way || distance(e, e.way) < 0.25 || e.mode === "caza" || !e.planned || distance(e.planned, e.target) > 0.4) && (e.way = waypoint(e, e.target), e.planned = point(e.target));
     }
-    if (e.memory -= step, e.memory <= 0) {
+    if (e.memory -= step2, e.memory <= 0) {
       e.mode = "espera", e.target = e.way = null, e.rush = !1, patrol(w, e, i);
       return;
     }
-    if (search2(w, e, step)) return;
+    if (search2(w, e, step2)) return;
     let victim = live.find(
       (p) => p.hp && distance(e, p) < 1.17 && !crossing(e, p, w.doors) && line(e, p)
     );
     if (victim) {
       if (e.heading = Math.atan2(victim.x - e.x, victim.z - e.z), !e.cooldown) {
-        let amount = (w.mode === "extreme" ? 19 : 12) * (victim.shield ? 0.3 : 1) * (1 - equipment(victim).protection / 100);
+        let amount = (w.mode === "extreme" ? 19 : 12) * (w.rules?.damage || 1) * (victim.shield ? 0.3 : 1) * (1 - equipment(victim).protection / 100);
         victim.hp = Math.max(0, victim.hp - amount), victim.stress = Math.min(100, victim.stress + 8), ((w.tick + i) % 3 === 0 || e.type === "mutado") && (victim.infection = clamp(victim.infection + (victim.gear.includes(5) ? 6 : 16), 0, 100)), victim.hp || releasePart(w, victim), this.emit("herida", victim), w.lastFight = w.tick, e.cooldown = 1.25;
       }
     } else if (e.way && distance(e, e.way) > 0.07) {
       e.heading = Math.atan2(e.way.x - e.x, e.way.z - e.z);
       let stride = Math.min(
         distance(e, e.way),
-        step * (e.rush && !e.crawl ? Math.max(3.35, speed) : speed) * (e.mode === "caza" || e.rush ? 1 : e.mode === "ronda" ? 0.44 : 0.68) * (e.type === "febril" && !e.crawl ? (w.tick + i * 8) % 96 < 39 ? 1.89 : 0.69 : 1) * (dark ? 1.16 : 1) * (e.type === "mutado" && !e.crawl && w.tick % 120 < 31 ? 1.76 : 1)
+        step2 * (e.rush && !e.crawl ? Math.max(3.35, speed) : speed) * (e.mode === "caza" || e.rush ? 1 : e.mode === "ronda" ? 0.44 : 0.68) * (e.type === "febril" && !e.crawl ? (w.tick + i * 8) % 96 < 39 ? 1.89 : 0.69 : 1) * (dark ? 1.16 : 1) * (e.type === "mutado" && !e.crawl && w.tick % 120 < 31 ? 1.76 : 1)
       ), x = Math.sin(e.heading) * stride, z = Math.cos(e.heading) * stride, neighbors = w.enemies;
       if (e.tier === 1 && this.buckets) {
         neighbors = [];
@@ -1712,11 +1984,11 @@ function fold(a, b) {
   for (let k of ["lookX", "lookY"]) out[k] = clamp((a[k] || 0) + (b[k] || 0), -1, 1);
   return out;
 }
-var shared = "version mode seed chapter rest blackout upgrades stash doors taken marks choice ending visited relays reported trade drops throws effects parts bikes bridges incidents rescued generators".split(
+var shared = "version mode seed rules pitch challenge chapter rest blackout upgrades stash doors taken marks choice ending visited relays reported trade drops throws effects parts bikes bridges incidents rescued generators".split(
   " "
-), remote = "id x z yaw pitch hp moving running jump stance slide aim slot light kills online down revive carried riding paint".split(
+), remote = "id x z yaw pitch hp moving running jump stance slide aim slot light kills online down revive carried riding paint team".split(
   " "
-), infected = "id type x z hp heading mode crawl trip rush cooldown stagger hurtAt reaction hitSide fell dropAt separated tier alertAt windup".split(
+), infected = "id type x z hp heading mode crawl trip rush cooldown stagger hurtAt reaction hitSide fell dropAt separated tier alertAt windup custom scale".split(
   " "
 );
 function tuple(obj, keys) {
@@ -1769,7 +2041,7 @@ function recover(room) {
   for (let member of room.members.values()) {
     let p = w.players[member.id];
     if (!p.online || p.hp > 0) continue;
-    p.down || (p.down = w.tick + 600, p.revive = 0, room.team.push(marker(w, p, "help")), sim.emit("auxilio", p));
+    p.down || (p.down = w.tick + 30 * (w.rules?.recovery || 20), p.revive = 0, room.team.push(marker(w, p, "help")), sim.emit("auxilio", p));
     let saved = [...room.members.values()].some(
       (m) => m.id !== p.id && m.help && m.active && canHelp(w, w.players[m.id], p)
     );
@@ -1814,7 +2086,7 @@ var invite = () => Array.from({ length: 8 }, () => alphabet[randomInt(alphabet.l
   )
 ), originAllowed = (origin) => !origin || origin === "null" || origin === "https://appassets.androidplatform.net" || origin === "https://zexio-the-last-dose.actual-enter-6848.chatgpt.site" || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
 function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
-  let rooms3 = /* @__PURE__ */ new Map(), tokens = /* @__PURE__ */ new Map(), limits = /* @__PURE__ */ new Map(), wss = new WebSocketServer({ noServer: !0, maxPayload: 98304, perMessageDeflate: !1 }), counter = 0, egress = 0, day = Math.floor(now() / 864e5), maxBytes = 16e8;
+  let latest = /* @__PURE__ */ new Map(), revoked = /* @__PURE__ */ new Set(), rooms3 = /* @__PURE__ */ new Map(), tokens = /* @__PURE__ */ new Map(), limits = /* @__PURE__ */ new Map(), wss = new WebSocketServer({ noServer: !0, maxPayload: 98304, perMessageDeflate: !1 }), counter = 0, egress = 0, day = Math.floor(now() / 864e5), maxBytes = 16e8;
   function throttle(address, cost = 1) {
     let t = now(), pair = limits.get(address) || { time: t, n: 0 };
     return pair.n = Math.max(0, pair.n - (t - pair.time) / 12) + cost, pair.time = t, (limits.size < 1024 || limits.has(address)) && limits.set(address, pair), pair.n <= 210;
@@ -1829,6 +2101,10 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
   }
   let info = (room) => ({
     code: room.code,
+    uuid: room.uuid,
+    title: room.title,
+    mod: room.sim.state.mod?.nombre,
+    owner: [...room.members.values()].find((m) => m.profile === room.owner)?.id || null,
     host: room.host,
     running: room.running,
     team: room.team,
@@ -1842,12 +2118,13 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
   });
   function backup(r) {
     let result = archive(r);
+    latest.delete(r.uuid), latest.set(r.uuid, result), latest.size > 120 && latest.delete(latest.keys().next().value);
     for (let m of r.members.values()) m.active && (m.backup = result);
     r.lastBackup = now();
   }
   function roomState(m, full = !1) {
     let r = m.room, base = info(r), raw = JSON.stringify(base), msg = { op: "state", n: ++m.serial };
-    if ((full || m.last !== raw) && (msg.room = base, m.last = raw), m.notifications.length && (msg.notes = m.notifications.splice(0)), r.running) {
+    if (full && r.pack && (msg.mod = r.pack), (full || m.last !== raw) && (msg.room = base, m.last = raw), m.notifications.length && (msg.notes = m.notifications.splice(0)), r.running) {
       let reset = full || !m.cache;
       reset && (m.cache = {}), msg.game = snapshot(r.sim.state, r.sim.state.players[m.id], m.cache), reset && (msg.game.reset = !0), m.backup && (msg.backup = m.backup, m.backup = null), m.events.length && (msg.events = m.events.splice(0));
     }
@@ -1860,7 +2137,7 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
   function disconnect(m, leaving = !1) {
     let r = m.room;
     if (r.members.has(m.id)) {
-      if (m.active = m.voice = m.global = m.help = !1, m.ws = null, m.cache = null, m.audio = [], m.pending = [], m.held = {}, r.sim.leave(m.id), m.deadline = now() + 6e4, leaving) {
+      if (leaving && r.running && !r.deleted && backup(r), m.active = m.voice = m.global = m.help = !1, m.ws = null, m.cache = null, m.audio = [], m.pending = [], m.held = {}, r.sim.leave(m.id), m.deadline = now() + 6e4, leaving) {
         let w = r.sim.state;
         releasePart(w, w.players[m.id]);
         for (let b of w.bikes || []) b.rider === m.id && (b.rider = null);
@@ -1885,20 +2162,32 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
       let old = m.ws;
       m.ws = null, old?.close(1e3, "Cambio de enlace"), tokens.delete(m.token), m.audio = [], m.events = [], m.pending = [], m.notifications = [], m.held = {}, m.help = !1, m.voice = !1, m.global = !1, r.sim.join(m.id), m.seq = r.sim.state.players[m.id].seq;
     } else {
-      let name = clean(obj.name, 16);
-      if (!name) return { error: "name" };
-      if (obj.op === "create") {
+      let name2 = clean(obj.name, 16);
+      if (!name2) return { error: "name" };
+      let save = obj.op === "create" && obj.save ? restore(obj.save) : null;
+      if (obj.op === "create" && obj.save && !save) return { error: "save" };
+      if (save && revoked.has(save.uuid)) return { error: "deleted" };
+      save && latest.get(save.uuid)?.tick >= save.state.tick && (save = restore(latest.get(save.uuid).blob) || save);
+      let existing = save && [...rooms3.values()].find((r2) => r2.uuid === save.uuid);
+      if (existing && (obj = { ...obj, op: "join", code: existing.code }), obj.op === "create") {
         if (rooms3.size >= maxRooms) return { error: "capacity" };
         let code = invite();
         for (; rooms3.has(code); ) code = invite();
-        let save = obj.save ? restore(obj.save) : null;
-        if (obj.save && !save) return { error: "save" };
-        let w = save?.state || newWorld("survival", randomInt(8192));
+        let w = save?.state || newWorld("survival", randomInt(8192), obj.rules);
+        if (!save && obj.mod)
+          try {
+            applyMod(w, parseMod(obj.mod));
+          } catch {
+            return { error: "mod" };
+          }
         w.coop = !0, r = {
           code,
+          title: save?.title || clean(obj.title, 30) || "Costa abierta",
+          owner: save?.owner,
           uuid: save?.uuid || expedition(),
           returning: new Map(save?.profiles || []),
           sim: new Authority(w),
+          pack: packMod(w.mod),
           members: /* @__PURE__ */ new Map(),
           running: !1,
           team: [],
@@ -1917,7 +2206,7 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
         id,
         slot,
         room: r,
-        name,
+        name: name2,
         seq: -1,
         pending: [],
         held: {},
@@ -1930,11 +2219,11 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
         mute: /* @__PURE__ */ new Set(),
         sent: [],
         frames: []
-      }, m.profile = profile(r, obj.profile), [...r.members.values()].some((v) => v.profile === m.profile) && (m.profile = profile(r, null));
+      }, m.profile = profile(r, obj.profile), r.owner ??= m.profile, [...r.members.values()].some((v) => v.profile === m.profile) && (m.profile = profile(r, null));
       let p = r.sim.join(id);
-      p.x = (slot - 2.5) * 0.62, r.returning.has(m.profile) && (Object.assign(p, r.returning.get(m.profile), { id, online: !0, seq: -1, revive: 0 }), r.returning.delete(m.profile)), r.members.set(id, m);
+      p.x = (slot - 2.5) * 0.62, lineUp(r.sim.state, p, slot), r.returning.has(m.profile) && (Object.assign(p, r.returning.get(m.profile), { id, online: !0, seq: -1, revive: 0 }), r.returning.delete(m.profile)), r.members.set(id, m);
     }
-    return m.token = sessionKey(), tokens.set(m.token, m), m.ws = socket, m.active = !0, m.seen = now(), m.deadline = 0, m.cache = null, r.members.get(r.host)?.active || (r.host = m.id), announce(r, m), { member: m };
+    return m.token = sessionKey(), tokens.set(m.token, m), m.ws = socket, m.active = !0, m.seen = now(), m.deadline = 0, m.cache = null, (!r.members.get(r.host)?.active || m.profile === r.owner) && (r.host = m.id), announce(r, m), { member: m };
   }
   function chat(m, o) {
     let r = m.room, t = now();
@@ -1981,14 +2270,10 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
       return;
     }
     if (o.op === "start" && !r.running && r.host === m.id) {
-      if ([...r.members.values()].filter((v) => v.active).length < 2) {
-        queue(m, { kind: "minimum" });
-        return;
-      }
       r.running = !0, backup(r), r.action = t;
       for (let v of r.members.values()) v.ws && v.active && send(v.ws, roomState(v, !0));
     }
-    if (o.op === "comm" && (typeof o.voice == "boolean" && (m.voice = o.voice), typeof o.global == "boolean" && (m.global = o.global), typeof o.mute == "string" && /^u[a-z0-9]{1,10}$/.test(o.mute) && (o.off ? m.mute.delete(o.mute) : m.mute.size < 120 && m.mute.add(o.mute))), o.op === "chat" && chat(m, o), o.op === "kick" && r.host === m.id && o.id !== m.id) {
+    if (o.op === "comm" && (typeof o.voice == "boolean" && (m.voice = o.voice), typeof o.global == "boolean" && (m.global = o.global), typeof o.mute == "string" && /^u[a-z0-9]{1,10}$/.test(o.mute) && (o.off ? m.mute.delete(o.mute) : m.mute.size < 120 && m.mute.add(o.mute))), o.op === "chat" && chat(m, o), o.op === "kick" && (r.host === m.id || m.profile === r.owner) && o.id !== m.id && r.members.get(o.id)?.profile !== r.owner) {
       let v = r.members.get(o.id);
       if (v) {
         let ws = v.ws;
@@ -2043,12 +2328,12 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
       }
     }
   }
-  let step = 0;
+  let step2 = 0;
   function dispatch() {
-    step++;
+    step2++;
     for (let m of tokens.values())
-      !m.active || !m.ws || m.ws.bufferedAmount > 4e4 || (m.room.running && step % 3 === 0 || !m.room.running && (m.notifications.length || step % 30 === 0)) && (send(m.ws, roomState(m)) || (m.cache = null));
-    if (step % 600 === 0) for (let [k, v] of limits) now() - v.time > 6e4 && limits.delete(k);
+      !m.active || !m.ws || m.ws.bufferedAmount > 4e4 || (m.room.running && step2 % 3 === 0 || !m.room.running && (m.notifications.length || step2 % 30 === 0)) && (send(m.ws, roomState(m)) || (m.cache = null));
+    if (step2 % 600 === 0) for (let [k, v] of limits) now() - v.time > 6e4 && limits.delete(k);
   }
   let server = createServer(async (req, res) => {
     res.setHeader("Cache-Control", "no-store"), res.setHeader("X-Content-Type-Options", "nosniff");
@@ -2078,6 +2363,20 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
       if (!obj || typeof obj != "object") return reply({ error: "action" }, 400);
       if (!throttle(req.socket.remoteAddress, obj.op === "poll" ? 1 : 7))
         return reply({ error: "rate" }, 429);
+      if (obj.op === "erase") {
+        let save = restore(obj.save);
+        if (!save || !save.owner || save.owner !== profile(save, obj.profile))
+          return reply({ error: "owner" }, 403);
+        let r = [...rooms3.values()].find((r2) => r2.uuid === save.uuid);
+        if (r) {
+          r.deleted = !0;
+          for (let v of [...r.members.values()]) {
+            let ws = v.ws;
+            send(ws, { op: "error", error: "deleted", uuid: r.uuid }), disconnect(v, !0), ws?.close(1e3);
+          }
+        }
+        return latest.delete(save.uuid), revoked.add(save.uuid), revoked.size > 5e3 && revoked.delete(revoked.values().next().value), reply({ op: "erased", uuid: save.uuid });
+      }
       if (obj.op !== "poll") {
         let { error, member: m2 } = connect(obj, null);
         return reply(error ? { op: "error", error } : { ...roomState(m2, !0), op: "welcome", version, id: m2.id, token: m2.token });

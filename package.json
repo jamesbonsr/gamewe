@@ -3,7 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22 <25" },
-  "scripts": { "start": "node server.mjs" },
-  "dependencies": { "ws": "8.23.2" }
+  "engines": {
+    "node": ">=22 <25"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.4",
+    "ws": "8.23.2"
+  }
 }
