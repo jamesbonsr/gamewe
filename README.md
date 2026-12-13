@@ -1,0 +1,11 @@
+# ZEXIO · salas privadas
+
+Servicio independiente de salas de hasta seis participantes. Ejecuta la simulación del servidor a 30 Hz. Requiere Node 22 o 24. Instala con `npm ci --omit=dev --ignore-scripts` y arranca con `npm start`. Atiende en `PORT` o 10000. El proveedor termina TLS en producción.
+
+`GET /healthz` comprueba disponibilidad. WebSocket y peticiones JSON comparten `/v1`. No hay listado público de salas. El código de invitación se comparte en privado. La reconexión también exige un token temporal que rota al volver. Todo el estado se mantiene en memoria de una sola instancia. Reiniciar borra salas y chat. Tras 60 segundos de desconexión se libera la plaza. Hay límites de frecuencia, salas, tráfico y duración de sesión.
+
+El texto de sala se envía al grupo. El canal global requiere activación voluntaria y es visible entre salas. La voz se retransmite solo a participantes que la han habilitado y a menos de 19 metros dentro de la misma partida. No se guarda audio. El servidor recibe y procesa las comunicaciones. No hay cifrado de extremo a extremo. No compartas información personal.
+
+## Copias locales
+
+Define una clave aleatoria de 32 bytes en formato hexadecimal como `ZEXIO_SAVE_KEY` en la configuración privada del proveedor. Conserva su valor a través de los despliegues. Sin esa variable solo se pueden abrir copias hasta que se reinicie el proceso de prueba. La copia replicada del mundo se comprime y cifra con AES-256-GCM. No contiene chat, audio, identificadores de reconexión, códigos privados ni nombres. El host o un compañero puede abrir la última copia y obtener un código nuevo. Cada dispositivo recupera su personaje mediante un identificador local aleatorio, sin cuentas.
