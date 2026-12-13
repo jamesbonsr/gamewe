@@ -14,6 +14,7 @@ jobs:
         with:
           node-version: '20'
       - run: npm install --no-audit --no-fund
+      - run: npm test
       - run: npm run build
       - uses: actions/setup-java@v4
         with:
@@ -37,9 +38,9 @@ jobs:
       - name: Verify and package
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/CLEO-3D-v1.0.0.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose dist/CLEO-3D-v1.0.0.apk
-          sha256sum dist/CLEO-3D-v1.0.0.apk > dist/SHA256SUMS.txt
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/CLEO-3D-v1.1.0.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose dist/CLEO-3D-v1.1.0.apk
+          sha256sum dist/CLEO-3D-v1.1.0.apk > dist/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: CLEO-3D-Android
@@ -48,9 +49,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=cleo-3d-viewer-v1.0.0
+          tag=cleo-3d-viewer-v1.1.0
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" dist/* --clobber
           else
-            gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "CLEO 3D Viewer 1.0.0" --notes "Visor Android offline: GLB, GLTF, OBJ, STL, PLY, controles táctiles, triángulos y modos de inspección. APK de prueba firmado con clave de depuración. Android 10 o superior. No requiere cuenta ni internet." --prerelease --latest=false
+            gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "CLEO 3D Viewer 1.1.0" --notes "Visor Android offline: ZIP, GLB, GLTF, OBJ, STL, PLY, selector de modelos, texturas en subcarpetas, controles táctiles, triángulos y modos de inspección. APK de prueba firmado con clave de depuración. Android 10 o superior. No requiere cuenta ni internet." --prerelease --latest=false
           fi

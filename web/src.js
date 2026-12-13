@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {MODEL,collect,assetIndex,basename,dirname,virtualDir,PREFIX} from './archive.mjs';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OBJLoader} from 'three/addons/loaders/OBJLoader.js';
@@ -38,7 +39,75 @@ box('Chasis principal',2.45,.42,3.8,'body',0,.85,0);box('Cabina central',1.8,.66
 for(const x of [-1.34,1.34])for(const z of [-1.37,1.37]){part('Neumático',new T.CylinderGeometry(.63,.63,.48,36,3), 'dark',x,.63,z,Math.PI/2);part('Llanta mecanizada',new T.CylinderGeometry(.36,.36,.51,24),'silver',x,.63,z,Math.PI/2);for(let k=0;k<16;k++){const a=k*Math.PI/8;const b=box('Banda de rodadura',.51,.10,.19,'dark',x,.63+.61*Math.cos(a),z+.61*Math.sin(a));b.rotation.x=-a;}}
 for(const x of [-.87,.87]){box('Faro LED',.43,.19,.09,'glass',x,1.03,1.93);box('Módulo lateral',.24,.29,1.4,'orange',x*1.43,1.09,.12);for(let j=0;j<7;j++)box('Aleta de refrigeración',.14,.20,.095,'silver',x,1.08,-1.73+j*.13);}
 part('Base de antena',new T.CylinderGeometry(.24,.31,.16,20),'silver',0,1.84,-.7);part('Antena',new T.CylinderGeometry(.026,.04,.74,12),'dark',0,2.21,-.7);part('Sensor LiDAR',new T.CylinderGeometry(.30,.30,.23,32),'glass',0,1.96,-.7);part('Punta de antena',new T.SphereGeometry(.055,12,8),'orange',0,2.6,-.7);for(let j=0;j<8;j++)box('Panel solar '+(j+1),.35,.055,.35,'glass',j%4*.39-.59,1.1,1.02+Math.floor(j/4)*.39);install(group,'ROVER / Malla de prueba');}
-async function load(fileList){if(busy)return;const files=Array.from(fileList||[]);if(!files.length)return;const f=files.find(x=>/\.(glb|gltf|obj|stl|ply)$/i.test(x.name));if(!f){message('Selecciona un archivo GLB, GLTF, OBJ, STL o PLY.',true);return;}busy=true;loading('Abriendo '+f.name+'…');const urls=new Map(), manager=new T.LoadingManager();for(const ff of files)urls.set(ff.name,URL.createObjectURL(ff));manager.setURLModifier(url=>{let base=url.split('/').pop().split('?')[0];try{base=decodeURIComponent(base);}catch{}return urls.get(base)||url;});try{let obj,an=[];const ext=f.name.split('.').pop().toLowerCase();if(ext==='gltf'||ext==='glb'){const l=new GLTFLoader(manager);const data=ext==='gltf'?await f.text():await f.arrayBuffer();const out=await l.parseAsync(data,'');obj=out.scene;an=out.animations;}else if(ext==='obj'){const l=new OBJLoader(manager), m=files.find(x=>/\.mtl$/i.test(x.name));if(m){const materials=new MTLLoader(manager).parse(await m.text(),'');materials.preload();l.setMaterials(materials);}obj=l.parse(await f.text());}else{const g=ext==='stl'?new STLLoader(manager).parse(await f.arrayBuffer()):new PLYLoader(manager).parse(await f.arrayBuffer());if(!g.getAttribute('normal'))g.computeVertexNormals();obj=new T.Mesh(g,new T.MeshStandardMaterial({color:0xb5c4d2,roughness:.62,vertexColors:!!g.getAttribute('color'),side:T.DoubleSide}));obj.name=f.name;}install(obj,f.name,an);$('notice').className='';}catch(e){message('No se pudo abrir '+f.name+'. '+(e.message||e)+'. Si usa recursos externos, selecciónalos junto al modelo. Draco/KTX2 no están incluidos.',true);}finally{busy=false;setTimeout(()=>urls.forEach(u=>URL.revokeObjectURL(u)),30000);}}
+function chooseModel(models){
+ if(models.length===1)return Promise.resolve(models[0]);
+ return new Promise(resolve=>{
+  const el=$('notice');el.replaceChildren();el.className='show';
+  const heading=document.createElement('strong');heading.textContent='El paquete contiene '+models.length+' modelos';
+  const select=document.createElement('select');select.style.cssText='display:block;width:100%;margin:12px 0;';select.setAttribute('aria-label','Modelo del ZIP');
+  models.forEach((m,i)=>select.add(new Option(m.path,String(i))));
+  const open=document.createElement('button');open.className='primary';open.textContent='Abrir modelo';
+  const cancel=document.createElement('button');cancel.textContent='Cancelar';
+  const done=value=>{el.className='';el.replaceChildren();resolve(value);};
+  open.onclick=()=>done(models[Number(select.value)]);cancel.onclick=()=>done(null);
+  el.append(heading,select,open,cancel);
+ });
+}
+async function load(fileList){
+ if(busy)return;
+ const files=Array.from(fileList||[]);if(!files.length)return;
+ busy=true;const urls=new Map();let filename=files[0].name;
+ loading(/\.zip$/i.test(filename)?'Descomprimiendo '+filename+'…':'Preparando archivos…');
+ try{
+  await new Promise(resolve=>setTimeout(resolve,30));
+  const records=await collect(files);
+  const models=records.filter(f=>MODEL.test(f.path)).sort((a,b)=>a.path.localeCompare(b.path));
+  if(!models.length)throw new Error('No se encontró ningún modelo GLB, GLTF, OBJ, STL o PLY.');
+  const f=await chooseModel(models);if(!f){message('Importación cancelada.');return;}
+  filename=f.path;loading('Abriendo '+basename(filename)+'…');
+  const index=assetIndex(records),manager=new T.LoadingManager(),missing=new Set();
+  const base=dirname(f.path);
+  function urlFor(entry){
+   if(!urls.has(entry.path))urls.set(entry.path,URL.createObjectURL(entry.file));
+   return urls.get(entry.path);
+  }
+  manager.setURLModifier(url=>{
+   if(/^(blob:|data:)/i.test(url))return url;
+   const entry=index.locate(url,base);
+   if(entry)return urlFor(entry);
+   missing.add(url.startsWith(PREFIX)?url.slice(PREFIX.length):url);
+   return 'data:application/octet-stream;base64,';
+  });
+  let obj,an=[];
+  const ext=f.path.split('.').pop().toLowerCase();
+  if(ext==='gltf'||ext==='glb'){
+   const loader=new GLTFLoader(manager);
+   const data=ext==='gltf'?await f.file.text():await f.file.arrayBuffer();
+   const out=await loader.parseAsync(data,virtualDir(f.path));
+   obj=out.scene;an=out.animations;
+  }else if(ext==='obj'){
+   const loader=new OBJLoader(manager),source=await f.file.text();
+   const refs=[...source.matchAll(/^\s*mtllib\s+(.+?)\s*$/gmi)].map(m=>m[1].trim());
+   let m=refs.map(ref=>index.locate(ref,base)).find(Boolean);
+   if(!m)m=index.locate(basename(f.path).replace(/\.obj$/i,'.mtl'),base);
+   if(!m){const nearby=records.filter(r=>dirname(r.path)===base&&/\.mtl$/i.test(r.path));if(nearby.length===1)m=nearby[0];}
+   if(m){
+    const materials=new MTLLoader(manager).parse(await m.file.text(),virtualDir(m.path));
+    materials.preload();loader.setMaterials(materials);
+   }
+   obj=loader.parse(source);
+  }else{
+   const data=await f.file.arrayBuffer();
+   const g=ext==='stl'?new STLLoader(manager).parse(data):new PLYLoader(manager).parse(data);
+   if(!g.getAttribute('normal'))g.computeVertexNormals();
+   obj=new T.Mesh(g,new T.MeshStandardMaterial({color:0xb5c4d2,roughness:.62,vertexColors:!!g.getAttribute('color'),side:T.DoubleSide}));
+   obj.name=basename(f.path);
+  }
+  install(obj,f.path,an);$('notice').className='';
+  if(missing.size)message('Modelo abierto con '+missing.size+' recurso(s) no encontrados.');
+ }catch(e){message('No se pudo abrir '+filename+'. '+(e.message||e)+'. Draco/KTX2 no están incluidos.',true);}
+ finally{busy=false;setTimeout(()=>urls.forEach(u=>URL.revokeObjectURL(u)),30000);}
+}
 $('open').onclick=()=>$('file').click();$('file').onchange=e=>{load(e.target.files);e.target.value='';};$('demo').onclick=()=>{if(!busy){$('notice').className='';demo();}};v.ondragover=e=>{e.preventDefault();$('drop').className='show';};v.ondragleave=()=>$('drop').className='';v.ondrop=e=>{e.preventDefault();$('drop').className='';load(e.dataTransfer.files);};$('fit').onclick=fit;$('proj').onclick=()=>{const old=cam;const dist=old.position.distanceTo(controls.target),dir=old.position.clone().sub(controls.target).normalize();if(old===persp){half=dist*Math.tan(T.MathUtils.degToRad(persp.fov/2));ortho.zoom=1;cam=ortho;}else{cam=persp;cam.position.copy(controls.target).addScaledVector(dir,half/old.zoom/Math.tan(T.MathUtils.degToRad(persp.fov/2)));}if(cam===ortho)cam.position.copy(old.position);cam.near=old.near;cam.far=old.far;cam.up.copy(old.up);controls.object=cam;resize();controls.update();$('proj').textContent=cam===persp?'Perspectiva':'Ortográfica';setMode();};
 function toggle(id,fn){$(id).onclick=()=>{const on=$(id).classList.toggle('on');fn(on);};}
 toggle('grid',on=>{if(grid)grid.visible=on;});toggle('axes',on=>{if(axes)axes.visible=on;});toggle('bounds',on=>{if(wholeBox)wholeBox.visible=on;});toggle('spin',on=>controls.autoRotate=on);toggle('inspect',on=>$('panel').classList.toggle('hidden',!on));$('hide').onclick=()=>{$('inspect').click();};$('mode').onchange=setMode;$('light').oninput=e=>r.toneMappingExposure=Number(e.target.value);$('bg').onchange=e=>scene.background.set(e.target.value);$('quality').onchange=e=>{r.setPixelRatio(Math.min(devicePixelRatio,+e.target.value));resize();};$('object').onchange=e=>select(e.target.value===''?null:meshList[+e.target.value]);$('animation').onchange=e=>setAnimation(+e.target.value);$('play').onclick=()=>{if(action){playing=!playing;action.paused=!playing;$('play').textContent=playing?'Ⅱ Pausa':'▶ Reproducir';}};$('time').oninput=e=>{if(action){action.time=+e.target.value;mixer.update(0);}};$('shot').onclick=()=>{try{r.render(scene,cam);const url=r.domElement.toDataURL('image/png');if(window.CleoAndroid)window.CleoAndroid.savePng(url);else{const a=document.createElement('a');a.href=url;a.download='cleo3d.png';a.click();}}catch(e){message('No se pudo crear captura.',true);}};
