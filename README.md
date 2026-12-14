@@ -9,3 +9,6 @@ El texto de sala se envía al grupo. El canal global requiere activación volunt
 ## Copias locales
 
 Define una clave aleatoria de 32 bytes en formato hexadecimal como `ZEXIO_SAVE_KEY` en la configuración privada del proveedor. Conserva su valor a través de los despliegues. Sin esa variable solo se pueden abrir copias hasta que se reinicie el proceso de prueba. La copia replicada del mundo se comprime y cifra con AES-256-GCM. No contiene chat, audio, identificadores de reconexión, códigos privados ni nombres. El host o un compañero puede abrir la última copia y obtener un código nuevo. Cada dispositivo recupera su personaje mediante un identificador local aleatorio, sin cuentas.
+
+## 0.4.1
+El cliente anuncia sync=2 al abrir o recuperar su conexión. El servidor envía solo campos modificados para compañeros, infectados y vehículos mediante máscaras por entidad. Los clientes anteriores conservan la representación inicial del protocolo. El estado listo es informativo. Compartir requiere una unidad disponible y otra persona activa a menos de 3,2 m con paso despejado. El servidor valida la entrega y los muros de la base atenúan la voz.
