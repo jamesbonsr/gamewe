@@ -1,6 +1,2296 @@
+// game/mainland.js
+var mainlandShore = [
+  [-540, 20],
+  [-637, 20],
+  [-666, 38],
+  [-693, 137],
+  [-648, 251],
+  [-685, 398],
+  [-857, 453],
+  [-936, 642],
+  [-819, 748],
+  [-688, 815],
+  [-735, 1050],
+  [-967, 1211],
+  [-1102, 1174],
+  [-1238, 1329],
+  [-1183, 1457],
+  [-1020, 1503],
+  [-1083, 1744],
+  [-1324, 1912],
+  [-1577, 1870],
+  [-1713, 2094],
+  [-1946, 2051],
+  [-2114, 1936],
+  [-2214, 1678],
+  [-2319, 1657],
+  [-2386, 1883],
+  [-2642, 2002],
+  [-2702, 2192],
+  [-2951, 2275],
+  [-3154, 2170],
+  [-3319, 1905],
+  [-3461, 1814],
+  [-3608, 1873],
+  [-3690, 2064],
+  [-3998, 2088],
+  [-4211, 1916],
+  [-4168, 1750],
+  [-4368, 1537],
+  [-4586, 1542],
+  [-4835, 1450],
+  [-5011, 1178],
+  [-4875, 1e3],
+  [-4710, 969],
+  [-4488, 680],
+  [-4524, 592],
+  [-4736, 772],
+  [-4928, 759],
+  [-5121, 482],
+  [-5089, 206],
+  [-4928, 81],
+  [-5013, -137],
+  [-4901, -304],
+  [-4779, -359],
+  [-4719, -581],
+  [-4852, -797],
+  [-4797, -1151],
+  [-4583, -1329],
+  [-4471, -1572],
+  [-4207, -1677],
+  [-4055, -1611],
+  [-3920, -1761],
+  [-3766, -2046],
+  [-3490, -2111],
+  [-3279, -1993],
+  [-3166, -1776],
+  [-3028, -1647],
+  [-2874, -1784],
+  [-2727, -2150],
+  [-2489, -2292],
+  [-2310, -2175],
+  [-2240, -1973],
+  [-2059, -1812],
+  [-1829, -1874],
+  [-1571, -1711],
+  [-1495, -1500],
+  [-1300, -1476],
+  [-1122, -1625],
+  [-869, -1488],
+  [-784, -1246],
+  [-875, -1086],
+  [-1067, -1024],
+  [-1130, -869],
+  [-891, -805],
+  [-785, -619],
+  [-635, -556],
+  [-604, -357],
+  [-704, -245],
+  [-666, -109],
+  [-640, 6],
+  [-538, 6]
+], biomes = {
+  bosque: ["Bosque atl\xE1ntico", 7901270],
+  pinar: ["Pinar alto", 6389870],
+  sierra: ["Sierra", 8680039],
+  costa: ["Costa", 5408900],
+  paramo: ["P\xE1ramo", 12296557],
+  vega: ["Vega", 7640909],
+  ruina: ["Pol\xEDgono", 11166788],
+  valle: ["Valle", 9601876]
+}, nodes = [
+  ["El Desfiladero", -822, 12, "pinar", "Vigilancia del paso"],
+  // 0
+  ["Cala Perdida", -915, -462, "costa", "Aduana del norte"],
+  ["Balneario", -1389, -897, "bosque", "Pabell\xF3n termal"],
+  ["Puerto Blanco", -1136, -1323, "costa", "Capitan\xEDa"],
+  ["Campo de Abril", -1742, -1297, "vega", "Granero de Abril"],
+  ["Alto del Cuervo", -1885, -1669, "sierra", "Baliza norte"],
+  ["Santa Cruz", -2331, -1540, "paramo", "Convento"],
+  ["La Ant\xE1rtida", -2494, -2018, "sierra", "Base glacial"],
+  ["Hoces de L\xFAa", -2990, -1381, "bosque", "Centro de fauna"],
+  ["Minas del Ocaso", -3474, -1624, "sierra", "Pozo de descenso"],
+  ["El Centinela", -3676, -1900, "sierra", "Radar de cumbre"],
+  //10
+  ["San Telmo", -4090, -1327, "costa", "Dique de carga"],
+  ["F\xE1brica de Sal", -4532, -998, "ruina", "Secadero de sal"],
+  ["Presa del Norte", -3690, -913, "ruina", "Turbina norte"],
+  ["Loma del Viento", -3191, -771, "paramo", "Generador de loma"],
+  ["Torre de Brea", -2497, -956, "bosque", "Guardia de Brea"],
+  ["El Silo", -1963, -749, "vega", "Cooperativa"],
+  ["Cementerio Real", -1468, -378, "valle", "Capilla del rey"],
+  ["Colinas de Fuego", -2063, -147, "ruina", "Brigada de incendios"],
+  ["Nuevo Horizonte", -2799, -257, "valle", "Intercambiador"],
+  ["Las Agujas", -3527, -403, "sierra", "Telef\xE9rico"],
+  //20
+  ["Ca\xF1\xF3n de Hierro", -4117, -521, "ruina", "Fundici\xF3n de hierro"],
+  ["Varadero", -4540, -208, "costa", "Varadero seco"],
+  ["Isla Negra", -4728, 381, "costa", "Faro negro"],
+  ["Casa del Eco", -4140, 186, "bosque", "Archivo de campo"],
+  ["Ciudad Hundida", -3376, 178, "ruina", "Hotel Pac\xEDfico"],
+  ["Umbral", -2558, 424, "bosque", "Aduana forestal"],
+  ["Campo Siete", -1857, 435, "paramo", "Torre de vuelo"],
+  ["Lago de Ceniza", -1294, 212, "pinar", "Centro de rescate"],
+  ["Cabo Verde", -1019, 936, "costa", "Guardacostas"],
+  ["V\xEDa Muerta", -1601, 929, "ruina", "Taller del convoy"],
+  //30
+  ["Los Girasoles", -2177, 1067, "vega", "Molino de aceite"],
+  ["Barranco Seco", -2780, 1022, "paramo", "Linde del barranco"],
+  ["Bosque Inm\xF3vil", -3430, 775, "pinar", "Caba\xF1a de caza"],
+  ["Los N\xE1ufragos", -3976, 876, "costa", "Hospital de costa"],
+  ["Puerto Rojo", -4654, 1195, "costa", "Lonja roja"],
+  ["Villa Victoria", -3995, 1449, "vega", "Casa consistorial"],
+  ["Punta Espera", -3814, 1831, "costa", "Radio de socorro"],
+  ["Lomas del Sur", -3319, 1437, "sierra", "Observatorio sur"],
+  ["\xDAltima Frontera", -2929, 1994, "sierra", "Refugio de cumbre"],
+  ["El Cruce", -2644, 1527, "valle", "Estaci\xF3n de servicio"],
+  //40
+  ["Vega de Ana", -1899, 1613, "vega", "Huerta de Ana"],
+  ["Las Ballenas", -1362, 1630, "costa", "Casa de mareas"],
+  ["Agua Clara", -1442, 679, "valle", "Planta de filtrado"],
+  ["Campo Once", -2301, 9, "paramo", "Parada del p\xE1ramo"],
+  ["Arboleda", -3054, 561, "bosque", "Observaci\xF3n de aves"],
+  ["Los Sauces", -3833, -55, "bosque", "Casa de le\xF1adores"],
+  ["Mirador de Jon\xE1s", -1065, -172, "pinar", "Mirador de Jon\xE1s"]
+], townships = nodes.map(([name2, x, z, biome, label], id) => ({
+  name: name2,
+  x,
+  z,
+  biome,
+  label,
+  id,
+  zone: id + 31,
+  color: biomes[biome][1]
+})), corridorLinks = [
+  [[-514, 11], [-540, 13], [-637, 13], [-699, 13], 0, 28, 27, 44, 19, 25, 46, 24, 23],
+  [0, 1, 17, 2, 3, 4, 5, 6, 7],
+  [6, 8, 9, 10],
+  [9, 11, 12, 22, 23],
+  [1, 2, 4, 16, 15, 14, 13, 11],
+  [17, 16, 6],
+  [17, 18, 19, 20, 21, 22],
+  [12, 21, 13, 9],
+  [13, 20, 46, 21],
+  [20, 14, 8, 15, 6],
+  [15, 19, 26, 27, 18, 16],
+  [25, 33, 38, 39, 40, 41, 42],
+  [24, 34, 35, 36, 37],
+  [34, 33, 45, 26, 32, 31, 30, 29],
+  [36, 38, 40, 32, 33],
+  [28, 43, 29],
+  [28, 17, 47, 0],
+  [18, 44],
+  [23, 34, 36],
+  [25, 45, 32],
+  [26, 31, 41],
+  [42, 30, 43, 27],
+  [27, 30],
+  [47, 1]
+];
+function path(control, index) {
+  let knots = control.map((id) => typeof id == "number" ? [townships[id].x, townships[id].z] : id), route = [];
+  for (let i = 1; i < knots.length; i++) {
+    let [x, z] = knots[i - 1], [u, v2] = knots[i], len = Math.hypot(u - x, v2 - z), prev = knots[i - 2] || knots[i - 1], next = knots[i + 1] || knots[i], count = Math.ceil(len / 8), straight = x > -660 && u > -670, bend = straight ? 0 : Math.min(56, len * 0.087) * Math.sin(17 * i + index * 3.1);
+    for (let j = 0; j < count; j++) {
+      let t = j / count, f = t * t * (3 - 2 * t), a = (t ** 3 - 2 * t * t + t) * 0.46, b = (t ** 3 - t * t) * 0.46, sway = bend * Math.sin(t * Math.PI * 2) * Math.sin(Math.PI * t) ** 2;
+      straight ? route.push([x + (u - x) * t, z + (v2 - z) * t]) : route.push([
+        x + (u - x) * f + a * (u - prev[0]) + b * (next[0] - x) - sway * (v2 - z) / len,
+        z + (v2 - z) * f + a * (v2 - prev[1]) + b * (next[1] - z) + sway * (u - x) / len
+      ]);
+    }
+  }
+  return route.push(knots.at(-1)), route;
+}
+var arteries = corridorLinks.map(path), arteryWidth = (i) => i === 0 ? 7.2 : i < 5 ? 6.4 : i < 17 ? 5.22 : 4.15, continentBounds = Object.freeze({ left: -5122, right: 201, top: -2293, bottom: 2276 }), causeway = (x, z) => x <= -538 && x >= -642 && z > 6 && z < 20;
+function extendShore(points) {
+  let at = points.findIndex(([x, z]) => x === -543 && z === 14);
+  return points.slice(0, at).concat(mainlandShore, points.slice(at + 1));
+}
+
+// game/atlas-plots.js
+var villages = [
+  [0, -819, 26, 0],
+  [1, -904, -472, 0],
+  [2, -1406, -892, 0],
+  [3, -1129, -1336, 0],
+  [4, -1738, -1310, 0],
+  [5, -1888, -1683, 0],
+  [6, -2321, -1551, 0],
+  [7, -2495, -2031, 0],
+  [8, -2992, -1396, 0],
+  [9, -3468, -1638, 0],
+  [10, -3672, -1912, 0],
+  [11, -4098, -1338, 0],
+  [12, -4545, -1008, 0],
+  [13, -3669, -917, 0],
+  [14, -3177, -761, 0],
+  [15, -2501, -971, 0],
+  [16, -1959, -768, 0],
+  [17, -1461, -398, 0],
+  [18, -2080, -156, 0],
+  [19, -2784, -270, 0],
+  [20, -3542, -394, 0],
+  [21, -4122, -536, 0],
+  [22, -4553, -213, 0],
+  [23, -4727, 396, 0],
+  [24, -4148, 174, 0],
+  [25, -3377, 164, 0],
+  [26, -2573, 429, 0],
+  [27, -1862, 415, 0],
+  [28, -1280, 221, 0],
+  [29, -1008, 944, 0],
+  [30, -1585, 938, 0],
+  [31, -2186, 1080, 0],
+  [32, -2790, 1032, 0],
+  [33, -3444, 767, 0],
+  [34, -3997, 878, 0],
+  [35, -4667, 1197, 0],
+  [36, -4e3, 1463, 0],
+  [37, -3806, 1841, 0],
+  [38, -3311, 1421, 0],
+  [39, -2933, 2006, 0],
+  [40, -2636, 1539, 0],
+  [41, -1899, 1626, 0],
+  [42, -1366, 1642, 0],
+  [43, -1454, 688, 0],
+  [44, -2308, 22, 0],
+  [45, -3047, 544, 0],
+  [46, -3827, -41, 0],
+  [47, -1072, -161, 0],
+  [0, -854, 8, "Senderistas \xB7 01"],
+  [0, -788, 15, "Caba\xF1a \xB7 01"],
+  [1, -911, -440, "La sirena \xB7 02"],
+  [1, -941, -449, "Repuestos \xB7 02"],
+  [1, -934, -499, "Tienda de buceo \xB7 02"],
+  [2, -1392, -927, "Casa de gu\xEDas \xB7 03"],
+  [2, -1357, -896, "Taller forestal \xB7 03"],
+  [2, -1380, -866, "Farmacia \xB7 03"],
+  [2, -1358, -925, "Albergue \xB7 03"],
+  [3, -1150, -1299, "Tienda de buceo \xB7 04"],
+  [3, -1115, -1305, "Librer\xEDa \xB7 04"],
+  [4, -1773, -1293, "Colmado \xB7 05"],
+  [4, -1707, -1305, "Reparto \xB7 05"],
+  [4, -1752, -1264, "Oficina de riego \xB7 05"],
+  [5, -1897, -1658, "Control de nieve \xB7 06"],
+  [5, -1850, -1663, "Taller de rescate \xB7 06"],
+  [5, -1917, -1686, "Casa del gu\xEDa \xB7 06"],
+  [5, -1868, -1638, "Hostal \xB7 06"],
+  [6, -2362, -1544, "Alojamiento \xB7 07"],
+  [6, -2352, -1516, "Estaci\xF3n postal \xB7 07"],
+  [7, -2475, -2001, "Casa del gu\xEDa \xB7 08"],
+  [7, -2507, -1991, "Hostal \xB7 08"],
+  [7, -2471, -1974, "Control de nieve \xB7 08"],
+  [8, -2967, -1363, "Farmacia \xB7 09"],
+  [8, -2962, -1400, "Albergue \xB7 09"],
+  [8, -3022, -1401, "Casa de gu\xEDas \xB7 09"],
+  [8, -3027, -1369, "Taller forestal \xB7 09"],
+  [9, -3467, -1600, "Control de nieve \xB7 10"],
+  [9, -3501, -1627, "Taller de rescate \xB7 10"],
+  [10, -3683, -1879, "Taller de rescate \xB7 11"],
+  [10, -3650, -1884, "Casa del gu\xEDa \xB7 11"],
+  [10, -3676, -1854, "Hostal \xB7 11"],
+  [11, -4065, -1321, "Tienda de buceo \xB7 12"],
+  [11, -4069, -1355, "Librer\xEDa \xB7 12"],
+  [11, -4084, -1291, "La sirena \xB7 12"],
+  [11, -4128, -1325, "Repuestos \xB7 12"],
+  [12, -4513, -1e3, "Chatarrer\xEDa \xB7 13"],
+  [12, -4534, -1033, "Patio de motores \xB7 13"],
+  [13, -3718, -913, "Patio de motores \xB7 14"],
+  [13, -3691, -882, "Bar de guardia \xB7 14"],
+  [13, -3697, -945, "Nave de env\xEDos \xB7 14"],
+  [14, -3220, -783, "Alojamiento \xB7 15"],
+  [14, -3164, -788, "Estaci\xF3n postal \xB7 15"],
+  [14, -3217, -754, "Taller de radio \xB7 15"],
+  [14, -3194, -809, "Dep\xF3sito \xB7 15"],
+  [15, -2519, -939, "Taller forestal \xB7 16"],
+  [15, -2463, -942, "Farmacia \xB7 16"],
+  [16, -1988, -758, "Colmado \xB7 17"],
+  [16, -1937, -741, "Reparto \xB7 17"],
+  [16, -1984, -727, "Oficina de riego \xB7 17"],
+  [17, -1454, -353, "Mercado \xB7 18"],
+  [17, -1498, -381, "Panader\xEDa \xB7 18"],
+  [17, -1489, -353, "Ambulatorio \xB7 18"],
+  [17, -1432, -394, "Tienda \xB7 18"],
+  [18, -2045, -135, "Bar de guardia \xB7 19"],
+  [18, -2078, -124, "Nave de env\xEDos \xB7 19"],
+  [19, -2813, -271, "Ambulatorio \xB7 20"],
+  [19, -2815, -237, "Tienda \xB7 20"],
+  [19, -2784, -224, "Mercado \xB7 20"],
+  [20, -3540, -422, "Hostal \xB7 21"],
+  [20, -3498, -410, "Control de nieve \xB7 21"],
+  [20, -3519, -368, "Taller de rescate \xB7 21"],
+  [20, -3511, -435, "Casa del gu\xEDa \xB7 21"],
+  [21, -4124, -504, "Patio de motores \xB7 22"],
+  [21, -4092, -506, "Bar de guardia \xB7 22"],
+  [22, -4522, -196, "Repuestos \xB7 23"],
+  [22, -4552, -239, "Tienda de buceo \xB7 23"],
+  [22, -4561, -178, "Librer\xEDa \xB7 23"],
+  [23, -4736, 353, "Tienda de buceo \xB7 24"],
+  [23, -4702, 359, "Librer\xEDa \xB7 24"],
+  [23, -4692, 388, "La sirena \xB7 24"],
+  [23, -4697, 415, "Repuestos \xB7 24"],
+  [24, -4154, 209, "Farmacia \xB7 25"],
+  [24, -4108, 189, "Albergue \xB7 25"],
+  [25, -3348, 185, "Patio de motores \xB7 26"],
+  [25, -3367, 210, "Bar de guardia \xB7 26"],
+  [25, -3406, 193, "Nave de env\xEDos \xB7 26"],
+  [26, -2529, 420, "Casa de gu\xEDas \xB7 27"],
+  [26, -2568, 390, "Taller forestal \xB7 27"],
+  [26, -2575, 457, "Farmacia \xB7 27"],
+  [26, -2603, 420, "Albergue \xB7 27"],
+  [27, -1860, 457, "Estaci\xF3n postal \xB7 28"],
+  [27, -1831, 423, "Taller de radio \xB7 28"],
+  [28, -1315, 195, "Senderistas \xB7 29"],
+  [28, -1292, 246, "Caba\xF1a \xB7 29"],
+  [28, -1284, 177, "La despensa \xB7 29"],
+  [29, -1019, 919, "La sirena \xB7 30"],
+  [29, -1045, 946, "Repuestos \xB7 30"],
+  [29, -1048, 909, "Tienda de buceo \xB7 30"],
+  [29, -1074, 941, "Librer\xEDa \xB7 30"],
+  [30, -1625, 917, "Bar de guardia \xB7 31"],
+  [30, -1615, 944, "Nave de env\xEDos \xB7 31"],
+  [31, -2160, 1050, "Casa rural \xB7 32"],
+  [31, -2155, 1080, "Colmado \xB7 32"],
+  [31, -2172, 1105, "Reparto \xB7 32"],
+  [32, -2760, 1019, "Taller de radio \xB7 33"],
+  [32, -2764, 994, "Dep\xF3sito \xB7 33"],
+  [32, -2819, 1019, "Alojamiento \xB7 33"],
+  [32, -2772, 1057, "Estaci\xF3n postal \xB7 33"],
+  [33, -3445, 792, "Caba\xF1a \xB7 34"],
+  [33, -3413, 797, "La despensa \xB7 34"],
+  [34, -3956, 861, "Repuestos \xB7 35"],
+  [34, -3951, 889, "Tienda de buceo \xB7 35"],
+  [34, -3985, 911, "Librer\xEDa \xB7 35"],
+  [35, -4657, 1171, "Tienda de buceo \xB7 36"],
+  [35, -4660, 1222, "Librer\xEDa \xB7 36"],
+  [35, -4621, 1186, "La sirena \xB7 36"],
+  [35, -4619, 1214, "Repuestos \xB7 36"],
+  [36, -3975, 1437, "Colmado \xB7 37"],
+  [36, -4007, 1423, "Reparto \xB7 37"],
+  [37, -3806, 1814, "La sirena \xB7 38"],
+  [37, -3839, 1819, "Repuestos \xB7 38"],
+  [37, -3820, 1789, "Tienda de buceo \xB7 38"],
+  [38, -3334, 1453, "Taller de rescate \xB7 39"],
+  [38, -3341, 1422, "Casa del gu\xEDa \xB7 39"],
+  [38, -3287, 1454, "Hostal \xB7 39"],
+  [38, -3282, 1425, "Control de nieve \xB7 39"],
+  [39, -2933, 1979, "Casa del gu\xEDa \xB7 40"],
+  [39, -2898, 2001, "Hostal \xB7 40"],
+  [40, -2653, 1514, "Tienda \xB7 41"],
+  [40, -2606, 1528, "Mercado \xB7 41"],
+  [40, -2639, 1489, "Panader\xEDa \xB7 41"],
+  [41, -1881, 1601, "Reparto \xB7 42"],
+  [41, -1870, 1626, "Oficina de riego \xB7 42"],
+  [41, -1931, 1623, "Casa rural \xB7 42"],
+  [41, -1898, 1575, "Colmado \xB7 42"],
+  [42, -1389, 1609, "Repuestos \xB7 43"],
+  [42, -1396, 1644, "Tienda de buceo \xB7 43"],
+  [43, -1414, 695, "Ambulatorio \xB7 44"],
+  [43, -1449, 714, "Tienda \xB7 44"],
+  [43, -1435, 646, "Mercado \xB7 44"],
+  [44, -2299, -16, "Taller de radio \xB7 45"],
+  [44, -2266, 12, "Dep\xF3sito \xB7 45"],
+  [44, -2337, 9, "Alojamiento \xB7 45"],
+  [44, -2270, -22, "Estaci\xF3n postal \xB7 45"],
+  [45, -3058, 581, "Albergue \xB7 46"],
+  [45, -3028, 569, "Casa de gu\xEDas \xB7 46"],
+  [46, -3807, -67, "Casa de gu\xEDas \xB7 47"],
+  [46, -3856, -38, "Taller forestal \xB7 47"],
+  [46, -3849, -89, "Farmacia \xB7 47"],
+  [47, -1070, -194, "Parque de bomberos \xB7 48"],
+  [47, -1041, -179, "Senderistas \xB7 48"],
+  [47, -1101, -175, "Caba\xF1a \xB7 48"],
+  [47, -1043, -140, "La despensa \xB7 48"],
+  [28, -1569, 326, "Apeadero 1 \xB7 13"],
+  [44, -2127, 152, "Apeadero 1 \xB7 21"],
+  [19, -3090, -72, "Apeadero 1 \xB7 33"],
+  [24, -4361, 248, "Apeadero 1 \xB7 48"],
+  [1, -876, -276, "Apeadero 2 \xB7 5"],
+  [17, -1502, -589, "Apeadero 2 \xB7 15"],
+  [4, -1844, -1452, "Apeadero 2 \xB7 32"],
+  [6, -2480, -1445, "Apeadero 3 \xB7 3"],
+  [10, -3598, -1752, "Apeadero 3 \xB7 16"],
+  [11, -3959, -1364, "Apeadero 4 \xB7 8"],
+  [12, -4531, -851, "Apeadero 4 \xB7 16"],
+  [22, -4616, 20, "Apeadero 4 \xB7 25"],
+  [2, -1159, -737, "Apeadero 5 \xB7 6"],
+  [16, -1863, -848, "Apeadero 5 \xB7 19"],
+  [15, -2635, -923, "Apeadero 5 \xB7 27"],
+  [14, -3420, -826, "Apeadero 5 \xB7 36"],
+  [17, -1585, -502, "Apeadero 6 \xB7 4"],
+  [15, -2186, -1154, "Apeadero 6 \xB7 13"],
+  [44, -2405, -194, "Apeadero 7 \xB7 12"],
+  [20, -3176, -319, "Apeadero 7 \xB7 20"],
+  [22, -4339, -373, "Apeadero 7 \xB7 32"],
+  [13, -3820, -675, "Apeadero 8 \xB7 12"],
+  [13, -3618, -772, "Apeadero 9 \xB7 3"],
+  [14, -3341, -634, "Apeadero 10 \xB7 5"],
+  [8, -3032, -1222, "Apeadero 10 \xB7 12"],
+  [15, -2391, -1169, "Apeadero 10 \xB7 23"],
+  [15, -2626, -664, "Apeadero 11 \xB7 5"],
+  [26, -2707, 183, "Apeadero 11 \xB7 15"],
+  [27, -1888, 303, "Apeadero 11 \xB7 26"],
+  [16, -2043, -453, "Apeadero 11 \xB7 34"],
+  [33, -3427, 637, "Apeadero 12 \xB7 7"],
+  [38, -3218, 1654, "Apeadero 12 \xB7 17"],
+  [39, -2820, 1810, "Apeadero 12 \xB7 24"],
+  [41, -2218, 1548, "Apeadero 12 \xB7 32"],
+  [24, -4036, 455, "Apeadero 13 \xB7 5"],
+  [34, -4273, 998, "Apeadero 13 \xB7 13"],
+  [35, -4344, 1335, "Apeadero 13 \xB7 20"],
+  [34, -3790, 880, "Apeadero 14 \xB7 3"],
+  [26, -2779, 461, "Apeadero 14 \xB7 15"],
+  [32, -2557, 1070, "Apeadero 14 \xB7 26"],
+  [30, -1466, 927, "Apeadero 14 \xB7 37"],
+  [38, -3614, 1467, "Apeadero 15 \xB7 6"],
+  [40, -2620, 1298, "Apeadero 15 \xB7 18"],
+  [33, -3153, 854, "Apeadero 15 \xB7 26"],
+  [28, -1356, 57, "Apeadero 17 \xB7 3"],
+  [44, -2194, -75, "Apeadero 18 \xB7 3"],
+  [34, -4299, 656, "Apeadero 19 \xB7 7"],
+  [25, -3296, 309, "Apeadero 20 \xB7 3"],
+  [32, -2898, 893, "Apeadero 20 \xB7 11"],
+  [31, -2292, 919, "Apeadero 21 \xB7 7"],
+  [42, -1386, 1501, "Apeadero 22 \xB7 3"],
+  [43, -1571, 592, "Apeadero 22 \xB7 15"],
+  [47, -1002, -321, "Apeadero 24 \xB7 4"]
+], roadside = [
+  [0, -835, 26, "troncos"],
+  [0, -837, 8, "antena"],
+  [0, -803, -6, "casa"],
+  [0, -803, 25, "casa"],
+  [0, -815, -13, "van"],
+  [0, -830, -5, "familiar"],
+  [0, -837, -15, "autobus"],
+  [0, -834, 40, "casa"],
+  [0, -844, 33, "familiar"],
+  [1, -898, -458, "grua"],
+  [1, -918, -484, "carga"],
+  [1, -885, -462, "casa"],
+  [1, -918, -426, "casa"],
+  [1, -938, -462, "van"],
+  [1, -928, -485, "familiar"],
+  [1, -928, -455, "autobus"],
+  [1, -884, -445, "casa"],
+  [1, -908, -484, "familiar"],
+  [2, -1373, -892, "troncos"],
+  [2, -1385, -880, "carpa"],
+  [2, -1365, -911, "casa"],
+  [2, -1414, -908, "casa"],
+  [2, -1404, -877, "van"],
+  [2, -1392, -915, "familiar"],
+  [2, -1412, -876, "autobus"],
+  [2, -1354, -882, "casa"],
+  [2, -1374, -908, "familiar"],
+  [3, -1142, -1314, "grua"],
+  [3, -1120, -1323, "carga"],
+  [3, -1157, -1320, "casa"],
+  [3, -1145, -1347, "casa"],
+  [3, -1137, -1305, "van"],
+  [3, -1167, -1326, "familiar"],
+  [3, -1160, -1348, "autobus"],
+  [3, -1122, -1290, "casa"],
+  [3, -1111, -1293, "familiar"],
+  [4, -1743, -1282, "silo"],
+  [4, -1753, -1281, "torreAgua"],
+  [4, -1733, -1277, "casa"],
+  [4, -1753, -1316, "casa"],
+  [4, -1760, -1298, "van"],
+  [4, -1722, -1305, "familiar"],
+  [4, -1724, -1318, "autobus"],
+  [4, -1721, -1279, "casa"],
+  [4, -1773, -1307, "familiar"],
+  [5, -1871, -1679, "antena"],
+  [5, -1882, -1654, "radar"],
+  [5, -1914, -1662, "casa"],
+  [5, -1862, -1680, "casa"],
+  [5, -1865, -1667, "van"],
+  [5, -1874, -1688, "familiar"],
+  [5, -1903, -1689, "autobus"],
+  [5, -1926, -1658, "casa"],
+  [5, -1885, -1645, "familiar"],
+  [6, -2343, -1529, "turbina"],
+  [6, -2343, -1562, "deposito"],
+  [6, -2331, -1565, "casa"],
+  [6, -2303, -1544, "casa"],
+  [6, -2330, -1517, "van"],
+  [6, -2313, -1524, "familiar"],
+  [6, -2301, -1519, "autobus"],
+  [6, -2344, -1576, "casa"],
+  [6, -2359, -1556, "familiar"],
+  [7, -2479, -2024, "antena"],
+  [7, -2499, -2008, "radar"],
+  [7, -2512, -2023, "casa"],
+  [7, -2498, -1977, "casa"],
+  [7, -2479, -2015, "van"],
+  [7, -2480, -2034, "familiar"],
+  [7, -2498, -1963, "autobus"],
+  [7, -2467, -1959, "casa"],
+  [7, -2509, -2005, "familiar"],
+  [8, -3006, -1390, "troncos"],
+  [8, -2977, -1396, "carpa"],
+  [8, -3e3, -1362, "casa"],
+  [8, -2999, -1349, "casa"],
+  [8, -2981, -1368, "van"],
+  [8, -2982, -1359, "familiar"],
+  [8, -3010, -1353, "autobus"],
+  [8, -2952, -1361, "casa"],
+  [8, -3006, -1401, "familiar"],
+  [9, -3455, -1621, "antena"],
+  [9, -3453, -1634, "radar"],
+  [9, -3487, -1649, "casa"],
+  [9, -3490, -1605, "casa"],
+  [9, -3475, -1651, "van"],
+  [9, -3445, -1618, "familiar"],
+  [9, -3438, -1623, "autobus"],
+  [9, -3470, -1585, "casa"],
+  [9, -3500, -1600, "familiar"],
+  [10, -3686, -1892, "antena"],
+  [10, -3661, -1896, "radar"],
+  [10, -3692, -1912, "casa"],
+  [10, -3657, -1910, "casa"],
+  [10, -3670, -1873, "van"],
+  [10, -3697, -1893, "familiar"],
+  [10, -3647, -1865, "autobus"],
+  [10, -3635, -1857, "casa"],
+  [10, -3650, -1896, "familiar"],
+  [11, -4082, -1342, "grua"],
+  [11, -4084, -1307, "carga"],
+  [11, -4113, -1333, "casa"],
+  [11, -4105, -1306, "casa"],
+  [11, -4084, -1350, "van"],
+  [11, -4096, -1305, "familiar"],
+  [11, -4052, -1319, "autobus"],
+  [11, -4107, -1293, "casa"],
+  [11, -4058, -1333, "familiar"],
+  [12, -4546, -984, "chimenea"],
+  [12, -4537, -1019, "carga"],
+  [12, -4556, -993, "casa"],
+  [12, -4511, -1015, "casa"],
+  [12, -4529, -976, "van"],
+  [12, -4512, -986, "familiar"],
+  [12, -4552, -972, "autobus"],
+  [12, -4500, -984, "casa"],
+  [12, -4559, -982, "familiar"],
+  [13, -3703, -906, "chimenea"],
+  [13, -3710, -897, "carga"],
+  [13, -3666, -931, "casa"],
+  [13, -3712, -942, "casa"],
+  [13, -3674, -893, "van"],
+  [13, -3701, -933, "familiar"],
+  [13, -3684, -948, "autobus"],
+  [13, -3654, -915, "casa"],
+  [13, -3658, -902, "familiar"],
+  [14, -3200, -785, "turbina"],
+  [14, -3187, -749, "deposito"],
+  [14, -3197, -795, "casa"],
+  [14, -3161, -760, "casa"],
+  [14, -3195, -748, "van"],
+  [14, -3188, -739, "familiar"],
+  [14, -3199, -734, "autobus"],
+  [14, -3160, -802, "casa"],
+  [14, -3204, -763, "familiar"],
+  [15, -2515, -966, "troncos"],
+  [15, -2492, -936, "carpa"],
+  [15, -2478, -945, "casa"],
+  [15, -2482, -978, "casa"],
+  [15, -2523, -971, "van"],
+  [15, -2497, -927, "familiar"],
+  [15, -2461, -966, "autobus"],
+  [15, -2521, -925, "casa"],
+  [15, -2479, -934, "familiar"],
+  [16, -1960, -725, "silo"],
+  [16, -1936, -758, "torreAgua"],
+  [16, -1968, -783, "casa"],
+  [16, -1944, -777, "casa"],
+  [16, -1959, -780, "van"],
+  [16, -1950, -720, "familiar"],
+  [16, -1959, -713, "autobus"],
+  [16, -1933, -727, "casa"],
+  [16, -1987, -771, "familiar"],
+  [17, -1475, -402, "fuente"],
+  [17, -1472, -414, "casa"],
+  [17, -1457, -338, "casa"],
+  [17, -1482, -339, "casa"],
+  [17, -1446, -403, "van"],
+  [17, -1447, -393, "familiar"],
+  [17, -1439, -354, "autobus"],
+  [17, -1506, -396, "casa"],
+  [17, -1508, -367, "familiar"],
+  [18, -2049, -157, "chimenea"],
+  [18, -2054, -168, "carga"],
+  [18, -2080, -171, "casa"],
+  [18, -2037, -160, "casa"],
+  [18, -2047, -121, "van"],
+  [18, -2056, -177, "familiar"],
+  [18, -2032, -139, "autobus"],
+  [18, -2099, -158, "casa"],
+  [18, -2039, -171, "familiar"],
+  [19, -2781, -243, "fuente"],
+  [19, -2786, -285, "casa"],
+  [19, -2812, -285, "casa"],
+  [19, -2828, -272, "casa"],
+  [19, -2768, -272, "van"],
+  [19, -2791, -236, "familiar"],
+  [19, -2771, -239, "autobus"],
+  [19, -2809, -223, "casa"],
+  [19, -2776, -284, "familiar"],
+  [20, -3511, -410, "antena"],
+  [20, -3514, -389, "radar"],
+  [20, -3504, -386, "casa"],
+  [20, -3557, -389, "casa"],
+  [20, -3524, -382, "van"],
+  [20, -3539, -381, "familiar"],
+  [20, -3547, -379, "autobus"],
+  [20, -3536, -438, "casa"],
+  [20, -3553, -423, "familiar"],
+  [21, -4109, -541, "chimenea"],
+  [21, -4099, -532, "carga"],
+  [21, -4139, -538, "casa"],
+  [21, -4140, -501, "casa"],
+  [21, -4118, -491, "van"],
+  [21, -4094, -541, "familiar"],
+  [21, -4156, -522, "autobus"],
+  [21, -4089, -491, "casa"],
+  [21, -4110, -490, "familiar"],
+  [22, -4555, -201, "grua"],
+  [22, -4524, -208, "carga"],
+  [22, -4526, -182, "casa"],
+  [22, -4511, -216, "casa"],
+  [22, -4535, -194, "van"],
+  [22, -4531, -227, "familiar"],
+  [22, -4563, -197, "autobus"],
+  [22, -4527, -240, "casa"],
+  [22, -4556, -191, "familiar"],
+  [23, -4742, 386, "grua"],
+  [23, -4738, 366, "carga"],
+  [23, -4712, 411, "casa"],
+  [23, -4726, 336, "casa"],
+  [23, -4748, 378, "van"],
+  [23, -4723, 408, "familiar"],
+  [23, -4740, 399, "autobus"],
+  [23, -4693, 343, "casa"],
+  [23, -4686, 358, "familiar"],
+  [24, -4122, 186, "troncos"],
+  [24, -4133, 168, "carpa"],
+  [24, -4163, 180, "casa"],
+  [24, -4122, 206, "casa"],
+  [24, -4140, 208, "van"],
+  [24, -4122, 165, "familiar"],
+  [24, -4174, 182, "autobus"],
+  [24, -4138, 224, "casa"],
+  [24, -4142, 162, "familiar"],
+  [25, -3371, 196, "chimenea"],
+  [25, -3397, 171, "carga"],
+  [25, -3390, 199, "casa"],
+  [25, -3361, 156, "casa"],
+  [25, -3399, 158, "van"],
+  [25, -3362, 183, "familiar"],
+  [25, -3410, 167, "autobus"],
+  [25, -3345, 155, "casa"],
+  [25, -3391, 160, "familiar"],
+  [26, -2546, 412, "troncos"],
+  [26, -2562, 408, "carpa"],
+  [26, -2545, 463, "casa"],
+  [26, -2575, 443, "casa"],
+  [26, -2543, 424, "van"],
+  [26, -2563, 444, "familiar"],
+  [26, -2553, 399, "autobus"],
+  [26, -2588, 427, "casa"],
+  [26, -2550, 449, "familiar"],
+  [27, -1870, 439, "turbina"],
+  [27, -1878, 441, "deposito"],
+  [27, -1877, 418, "casa"],
+  [27, -1889, 444, "casa"],
+  [27, -1840, 408, "van"],
+  [27, -1839, 454, "familiar"],
+  [27, -1874, 465, "autobus"],
+  [27, -1863, 401, "casa"],
+  [27, -1831, 457, "familiar"],
+  [28, -1306, 206, "troncos"],
+  [28, -1308, 227, "antena"],
+  [28, -1276, 191, "casa"],
+  [28, -1265, 218, "casa"],
+  [28, -1293, 232, "van"],
+  [28, -1286, 193, "familiar"],
+  [28, -1323, 210, "autobus"],
+  [28, -1333, 211, "casa"],
+  [28, -1316, 209, "familiar"],
+  [29, -1027, 943, "grua"],
+  [29, -1007, 931, "carga"],
+  [29, -1064, 901, "casa"],
+  [29, -1030, 955, "casa"],
+  [29, -1032, 917, "van"],
+  [29, -1021, 957, "familiar"],
+  [29, -1061, 942, "autobus"],
+  [29, -1077, 905, "casa"],
+  [29, -1088, 935, "familiar"],
+  [30, -1586, 921, "chimenea"],
+  [30, -1586, 912, "carga"],
+  [30, -1583, 952, "casa"],
+  [30, -1609, 958, "casa"],
+  [30, -1575, 919, "van"],
+  [30, -1596, 911, "familiar"],
+  [30, -1607, 900, "autobus"],
+  [30, -1570, 943, "casa"],
+  [30, -1628, 944, "familiar"],
+  [31, -2175, 1056, "silo"],
+  [31, -2194, 1053, "torreAgua"],
+  [31, -2176, 1044, "casa"],
+  [31, -2204, 1060, "casa"],
+  [31, -2173, 1089, "van"],
+  [31, -2199, 1085, "familiar"],
+  [31, -2206, 1088, "autobus"],
+  [31, -2144, 1053, "casa"],
+  [31, -2181, 1092, "familiar"],
+  [32, -2774, 1008, "turbina"],
+  [32, -2800, 1016, "deposito"],
+  [32, -2754, 1034, "casa"],
+  [32, -2742, 1032, "casa"],
+  [32, -2764, 1007, "van"],
+  [32, -2776, 1041, "familiar"],
+  [32, -2777, 996, "autobus"],
+  [32, -2769, 980, "casa"],
+  [32, -2803, 1026, "familiar"],
+  [33, -3440, 756, "troncos"],
+  [33, -3423, 756, "antena"],
+  [33, -3412, 755, "casa"],
+  [33, -3460, 771, "casa"],
+  [33, -3448, 754, "van"],
+  [33, -3401, 774, "familiar"],
+  [33, -3424, 745, "autobus"],
+  [33, -3439, 745, "casa"],
+  [33, -3440, 806, "familiar"],
+  [34, -3976, 859, "grua"],
+  [34, -3979, 900, "carga"],
+  [34, -4002, 892, "casa"],
+  [34, -3976, 848, "casa"],
+  [34, -3998, 860, "van"],
+  [34, -3986, 852, "familiar"],
+  [34, -4007, 861, "autobus"],
+  [34, -3969, 911, "casa"],
+  [34, -3959, 849, "familiar"],
+  [35, -4641, 1186, "grua"],
+  [35, -4662, 1211, "carga"],
+  [35, -4635, 1160, "casa"],
+  [35, -4635, 1207, "casa"],
+  [35, -4670, 1185, "van"],
+  [35, -4644, 1166, "familiar"],
+  [35, -4652, 1238, "autobus"],
+  [35, -4641, 1238, "casa"],
+  [35, -4636, 1194, "familiar"],
+  [36, -4015, 1455, "silo"],
+  [36, -3973, 1457, "torreAgua"],
+  [36, -3986, 1479, "casa"],
+  [36, -4025, 1451, "casa"],
+  [36, -3995, 1475, "van"],
+  [36, -3980, 1423, "familiar"],
+  [36, -3963, 1462, "autobus"],
+  [36, -3970, 1422, "casa"],
+  [36, -4029, 1439, "familiar"],
+  [37, -3825, 1833, "grua"],
+  [37, -3803, 1825, "carga"],
+  [37, -3826, 1843, "casa"],
+  [37, -3841, 1804, "casa"],
+  [37, -3826, 1822, "van"],
+  [37, -3852, 1805, "familiar"],
+  [37, -3851, 1791, "autobus"],
+  [37, -3833, 1774, "casa"],
+  [37, -3793, 1833, "familiar"],
+  [38, -3303, 1445, "antena"],
+  [38, -3303, 1453, "radar"],
+  [38, -3318, 1465, "casa"],
+  [38, -3318, 1406, "casa"],
+  [38, -3297, 1422, "van"],
+  [38, -3295, 1431, "familiar"],
+  [38, -3351, 1453, "autobus"],
+  [38, -3356, 1427, "casa"],
+  [38, -3328, 1467, "familiar"],
+  [39, -2917, 1986, "antena"],
+  [39, -2918, 1975, "radar"],
+  [39, -2913, 2007, "casa"],
+  [39, -2948, 2006, "casa"],
+  [39, -2908, 1983, "van"],
+  [39, -2953, 1994, "familiar"],
+  [39, -2960, 2006, "autobus"],
+  [39, -2907, 1972, "casa"],
+  [39, -2948, 1980, "familiar"],
+  [40, -2655, 1543, "fuente"],
+  [40, -2621, 1530, "casa"],
+  [40, -2671, 1526, "casa"],
+  [40, -2657, 1555, "casa"],
+  [40, -2640, 1506, "van"],
+  [40, -2622, 1513, "familiar"],
+  [40, -2670, 1552, "autobus"],
+  [40, -2683, 1519, "casa"],
+  [40, -2662, 1526, "familiar"],
+  [41, -1897, 1596, "silo"],
+  [41, -1913, 1620, "torreAgua"],
+  [41, -1915, 1633, "casa"],
+  [41, -1918, 1601, "casa"],
+  [41, -1885, 1629, "van"],
+  [41, -1902, 1587, "familiar"],
+  [41, -1868, 1604, "autobus"],
+  [41, -1932, 1596, "casa"],
+  [41, -1893, 1587, "familiar"],
+  [42, -1349, 1626, "grua"],
+  [42, -1352, 1617, "carga"],
+  [42, -1350, 1640, "casa"],
+  [42, -1356, 1607, "casa"],
+  [42, -1378, 1621, "van"],
+  [42, -1380, 1638, "familiar"],
+  [42, -1366, 1591, "autobus"],
+  [42, -1355, 1594, "casa"],
+  [42, -1342, 1626, "familiar"],
+  [43, -1457, 674, "fuente"],
+  [43, -1423, 680, "casa"],
+  [43, -1472, 671, "casa"],
+  [43, -1426, 665, "casa"],
+  [43, -1458, 647, "van"],
+  [43, -1449, 702, "familiar"],
+  [43, -1475, 656, "autobus"],
+  [43, -1427, 723, "casa"],
+  [43, -1412, 708, "familiar"],
+  [44, -2296, -1, "turbina"],
+  [44, -2321, 10, "deposito"],
+  [44, -2292, 33, "casa"],
+  [44, -2315, -21, "casa"],
+  [44, -2281, 11, "van"],
+  [44, -2283, -17, "familiar"],
+  [44, -2280, 43, "autobus"],
+  [44, -2290, 46, "casa"],
+  [44, -2334, -4, "familiar"],
+  [45, -3073, 552, "troncos"],
+  [45, -3032, 543, "carpa"],
+  [45, -3060, 530, "casa"],
+  [45, -3084, 558, "casa"],
+  [45, -3075, 580, "van"],
+  [45, -3075, 543, "familiar"],
+  [45, -3053, 596, "autobus"],
+  [45, -3073, 591, "casa"],
+  [45, -3050, 532, "familiar"],
+  [46, -3821, -69, "troncos"],
+  [46, -3841, -38, "carpa"],
+  [46, -3849, -74, "casa"],
+  [46, -3834, -78, "casa"],
+  [46, -3814, -40, "van"],
+  [46, -3860, -59, "familiar"],
+  [46, -3806, -34, "autobus"],
+  [46, -3870, -58, "casa"],
+  [46, -3840, -67, "familiar"],
+  [47, -1084, -172, "troncos"],
+  [47, -1057, -157, "antena"],
+  [47, -1063, -147, "casa"],
+  [47, -1037, -195, "casa"],
+  [47, -1086, -195, "van"],
+  [47, -1042, -166, "familiar"],
+  [47, -1029, -163, "autobus"],
+  [47, -1057, -208, "casa"],
+  [47, -1088, -161, "familiar"],
+  [0, -1028, 86, "deposito"],
+  [27, -1687, 452, "carga"],
+  [27, -2044, 330, "deposito"],
+  [44, -2454, -94, "familiar"],
+  [19, -2561, -215, "autobus"],
+  [25, -3209, 118, "familiar"],
+  [46, -3636, 75, "antena"],
+  [23, -4561, 350, "troncos"],
+  [0, -796, -145, "familiar"],
+  [1, -1078, -424, "autobus"],
+  [17, -1319, -410, "familiar"],
+  [2, -1253, -1087, "deposito"],
+  [3, -1424, -1300, "carga"],
+  [6, -2192, -1536, "troncos"],
+  [7, -2459, -1787, "deposito"],
+  [6, -2657, -1462, "autobus"],
+  [9, -3269, -1470, "deposito"],
+  [9, -3628, -1576, "autobus"],
+  [11, -3804, -1464, "autobus"],
+  [11, -4294, -1191, "carga"],
+  [12, -4432, -1139, "autobus"],
+  [12, -4558, -632, "deposito"],
+  [22, -4546, -431, "carpa"],
+  [23, -4646, 153, "carga"],
+  [1, -1052, -555, "antena"],
+  [2, -1513, -1109, "carga"],
+  [4, -1851, -1038, "troncos"],
+  [16, -2206, -823, "van"],
+  [15, -2339, -927, "troncos"],
+  [15, -2802, -897, "van"],
+  [14, -2986, -832, "autobus"],
+  [13, -3814, -983, "autobus"],
+  [11, -3940, -1187, "familiar"],
+  [16, -1793, -536, "autobus"],
+  [16, -2108, -984, "familiar"],
+  [6, -2220, -1363, "carga"],
+  [17, -1729, -245, "carga"],
+  [19, -2592, -180, "deposito"],
+  [19, -3045, -332, "carga"],
+  [20, -3380, -352, "troncos"],
+  [20, -3811, -475, "deposito"],
+  [12, -4464, -877, "carpa"],
+  [21, -4327, -707, "deposito"],
+  [13, -3610, -1195, "antena"],
+  [9, -3518, -1363, "antena"],
+  [20, -3576, -604, "autobus"],
+  [46, -3987, -242, "troncos"],
+  [14, -3172, -941, "carpa"],
+  [14, -3130, -1084, "van"],
+  [8, -2813, -1288, "carpa"],
+  [15, -2700, -1087, "carga"],
+  [6, -2381, -1377, "deposito"],
+  [15, -2557, -807, "autobus"],
+  [19, -2749, -494, "carga"],
+  [19, -2793, -16, "troncos"],
+  [26, -2239, 518, "familiar"],
+  [27, -2116, 484, "carga"],
+  [18, -1924, 91, "van"],
+  [18, -2009, -12, "autobus"],
+  [25, -3411, 359, "antena"],
+  [33, -3410, 502, "autobus"],
+  [33, -3392, 1018, "carpa"],
+  [38, -3391, 1249, "carga"],
+  [39, -3129, 1772, "carpa"],
+  [39, -3070, 1907, "deposito"],
+  [40, -2794, 1647, "troncos"],
+  [40, -2455, 1513, "troncos"],
+  [42, -1594, 1614, "familiar"],
+  [24, -4076, 329, "antena"],
+  [34, -3991, 664, "van"],
+  [34, -4099, 939, "deposito"],
+  [35, -4467, 1141, "deposito"],
+  [35, -4509, 1299, "antena"],
+  [36, -4158, 1383, "carga"],
+  [36, -3882, 1584, "deposito"],
+  [33, -3654, 794, "carpa"],
+  [45, -3148, 643, "deposito"],
+  [26, -2645, 554, "troncos"],
+  [32, -2686, 745, "familiar"],
+  [31, -2392, 1107, "carga"],
+  [30, -1836, 1012, "carpa"],
+  [29, -1289, 917, "carpa"],
+  [36, -3802, 1425, "antena"],
+  [38, -3125, 1508, "autobus"],
+  [40, -2975, 1505, "deposito"],
+  [32, -2676, 1160, "carga"],
+  [32, -3016, 927, "antena"],
+  [28, -1396, 383, "carga"],
+  [29, -1206, 881, "deposito"],
+  [17, -1394, -102, "carga"],
+  [47, -1174, -280, "antena"],
+  [23, -4565, 466, "carpa"],
+  [23, -4417, 556, "antena"],
+  [34, -4130, 764, "familiar"],
+  [36, -3932, 1194, "antena"],
+  [45, -3173, 406, "autobus"],
+  [45, -2917, 706, "familiar"],
+  [26, -2472, 560, "troncos"],
+  [26, -2399, 695, "troncos"],
+  [31, -2102, 1254, "familiar"],
+  [41, -1960, 1436, "antena"],
+  [42, -1470, 1354, "autobus"],
+  [30, -1530, 1189, "antena"],
+  [27, -1774, 548, "troncos"],
+  [30, -1708, 717, "antena"]
+], transport = [
+  [-814, 1],
+  [-920, -474],
+  [-1380, -903],
+  [-1147, -1324],
+  [-1734, -1287],
+  [-1874, -1672],
+  [-2336, -1552],
+  [-2506, -2013],
+  [-2990, -1368],
+  [-3461, -1624],
+  [-3689, -1901],
+  [-4091, -1314],
+  [-4545, -997],
+  [-3694, -923],
+  [-3194, -785],
+  [-2489, -944],
+  [-1960, -736],
+  [-1472, -391],
+  [-2058, -157],
+  [-2789, -247],
+  [-3521, -390],
+  [-4108, -531],
+  [-4548, -201],
+  [-4741, 375],
+  [-4131, 195],
+  [-3383, 186],
+  [-2554, 412],
+  [-1864, 426],
+  [-1292, 199],
+  [-1020, 947],
+  [-1593, 921],
+  [-2188, 1062],
+  [-2791, 1019],
+  [-3421, 763],
+  [-3977, 888],
+  [-4644, 1200],
+  [-3989, 1462],
+  [-3817, 1842],
+  [-3311, 1444],
+  [-2922, 2004],
+  [-2648, 1537],
+  [-1908, 1604],
+  [-1362, 1617],
+  [-1435, 668],
+  [-2289, 7],
+  [-3066, 559],
+  [-3832, -67],
+  [-1076, -171]
+], footprints = { troncos: [5, 2], carpa: [5, 5], grua: [3, 3], carga: [8, 3], silo: [4, 4], torreAgua: [4, 4], chimenea: [3, 3], turbina: [2, 2], deposito: [5, 5], antena: [2, 2], radar: [4, 4], fuente: [4, 4], casa: [7, 8], van: [2.2, 4.6], familiar: [2.1, 4.5], autobus: [2.8, 11.2] };
+
+// game/provinces.js
+var styles = {
+  bosque: "bosque",
+  pinar: "puesto",
+  sierra: "ciencia",
+  paramo: "eolica",
+  costa: "muelle",
+  ruina: "fabrica",
+  vega: "huerta",
+  valle: "mercado"
+}, farmsteads = villages.map(([id, x, z, name2], index) => {
+  let t = townships[id];
+  return { ...t, x, z, label: name2 || t.label, main: index < townships.length, style: styles[t.biome] };
+}), ruralHubs = farmsteads.slice(0, townships.length), roadProps = roadside.map(([id, x, z, kind]) => {
+  let [w, d] = footprints[kind];
+  return { x, z, kind, w, d, zone: townships[id].zone };
+}), townBikes = transport;
+function township(x, z) {
+  let chosen, best = 1 / 0;
+  for (let t of townships) {
+    let ds = (t.x - x) ** 2 + (t.z - z) ** 2;
+    ds < best && (best = ds, chosen = t);
+  }
+  return chosen;
+}
+var stride = 4096, tileSize = 48, tileId = (i, j) => i * stride + j, tileFor = (x, z) => tileId(Math.floor(x / tileSize), Math.floor(z / tileSize));
+function cellsAround(x, z, w, d, visit) {
+  for (let i = Math.floor((x - w) / tileSize); i <= Math.floor((x + w) / tileSize); i++)
+    for (let j = Math.floor((z - d) / tileSize); j <= Math.floor((z + d) / tileSize); j++)
+      if (visit(tileId(i, j), i, j)) return !0;
+  return !1;
+}
+function indexCell(map, v2, w, d) {
+  cellsAround(v2.x, v2.z, w, d, (key) => {
+    let list = map.get(key);
+    list || map.set(key, list = []), list.push(v2);
+  });
+}
+var estates = /* @__PURE__ */ new Map(), tones = /* @__PURE__ */ new Map(), hillRoads = /* @__PURE__ */ new Map();
+for (let r of farmsteads)
+  indexCell(estates, { ...r, w: 14, d: 10 }, 11, 9), r.label.startsWith("Apeadero") && indexCell(tones, { ...r, pad: 15 }, 175, 175);
+for (let t of townships) {
+  let pad = 14 + Math.max(
+    ...farmsteads.filter((r) => r.id === t.id && !r.label.startsWith("Apeadero")).map((r) => Math.hypot(r.x - t.x, r.z - t.z)),
+    ...roadProps.filter((r) => r.zone === t.zone && Math.hypot(r.x - t.x, r.z - t.z) < 100).map((r) => Math.hypot(r.x - t.x, r.z - t.z))
+  );
+  indexCell(tones, { ...t, pad }, pad + 195, pad + 195);
+}
+for (let p of roadProps) indexCell(estates, p, p.w / 2 + 4, p.d / 2 + 4);
+for (let [x, z] of transport) indexCell(estates, { x, z, w: 2, d: 3 }, 5, 6);
+var atPlot = (x, z, extra = 0) => estates.get(tileFor(x, z))?.some((r) => Math.abs(x - r.x) < r.w / 2 + extra && Math.abs(z - r.z) < r.d / 2 + extra);
+for (let [id, path2] of arteries.entries())
+  for (let j = 1; j < path2.length; j++) {
+    let [x, z] = path2[j - 1], [xx, zz] = path2[j], u = xx - x, v2 = zz - z, seg = {
+      id,
+      j,
+      a: x,
+      b: z,
+      u,
+      v: v2,
+      x: (x + xx) / 2,
+      z: (z + zz) / 2,
+      inv: 1 / (u * u + v2 * v2 || 1),
+      width: arteryWidth(id) / 2
+    };
+    indexCell(hillRoads, seg, Math.abs(u) * 0.5 + 13, Math.abs(v2) * 0.5 + 13);
+  }
+function distanceToLane(x, z) {
+  let best = 1 / 0, paths = hillRoads.get(tileFor(x, z));
+  if (!paths) return best;
+  for (let s of paths) {
+    let u = x - s.a, v2 = z - s.b, t = Math.max(0, Math.min(1, (u * s.u + v2 * s.v) * s.inv)), d = Math.sqrt((u - t * s.u) ** 2 + (v2 - t * s.v) ** 2) - s.width;
+    d < best && (best = d);
+  }
+  return best;
+}
+var square = 4, ease = (t) => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+function bedrock(x, z) {
+  let foothills = Math.sin(x * 61e-4 + z * 33e-4) * 6.8 + Math.cos(z * 93e-4) * 3.35 + Math.sin((x - z) * 0.018) * 1.13, range = 22 * Math.sin(x * 248e-5) ** 2 + 15 * Math.cos(z * 207e-5) ** 2 + 16 * Math.sin(2e-3 * (x + z)) ** 2;
+  return 4.15 + ease((-x - 655) / 1060) * 0.62 * (13.8 + range + foothills);
+}
+var heights = /* @__PURE__ */ new Map();
+function peak(x, z) {
+  if (x >= -655) return 4.15;
+  let key = x / square * stride + z / square, hit = heights.get(key);
+  if (hit != null) return hit;
+  let h = bedrock(x, z), pads = tones.get(tileFor(x, z));
+  if (pads) {
+    let low = -1 / 0, high = 1 / 0;
+    for (let r of pads) {
+      let d = Math.hypot(r.x - x, r.z - z) - r.pad, limit = Math.max(0, d) * 0.11, centre = bedrock(r.x, r.z);
+      if (!limit) {
+        h = centre, low = -1 / 0, high = 1 / 0;
+        break;
+      }
+      low = Math.max(low, centre - limit), high = Math.min(high, centre + limit);
+    }
+    h = low <= high ? Math.max(low, Math.min(high, h)) : (low + high) * 0.5;
+  }
+  return heights.size > 9e4 && heights.clear(), heights.set(key, h), h;
+}
+function ruralHeight(x, z) {
+  let u = Math.floor(x / square) * square, v2 = Math.floor(z / square) * square, a = (x - u) / square, b = (z - v2) / square, tr = peak(u + 4, v2), bl = peak(u, v2 + 4);
+  return a + b <= 1 ? peak(u, v2) * (1 - a - b) + tr * a + bl * b : peak(u + 4, v2 + 4) * (a + b - 1) + tr * (1 - b) + bl * (1 - a);
+}
+function seededStream(seed) {
+  let x = Math.imul(seed ^ 2654435769, 2246822507);
+  return () => (x = Math.imul(x, 1664525) + 1013904223 >>> 0) / 4294967296;
+}
+
+// game/western-plots.js
+var plots = [
+  [0, -179, -11],
+  [1, -216, 39],
+  [2, -215, 172],
+  [3, -290, 88],
+  [4, -212, -166],
+  [5, -275, -89],
+  [6, -314, -195],
+  [7, -311, -21],
+  [8, -315, 77],
+  [9, -415, 156],
+  [10, -472, 184],
+  [11, -428, 80],
+  [12, -498, 17],
+  [13, -475, -50],
+  [14, -414, -160],
+  [15, -393, -80],
+  [16, -389, 18],
+  [17, -199, -71],
+  [0, -173, 8, "Archivo de peajes"],
+  [1, -201, 16, "Colmado"],
+  [2, -170, 150, "Cofrad\xEDa"],
+  [3, -289, 62, "Vivero 14"],
+  [4, -263, -164, "Vestuario de mina"],
+  [5, -270, -106, "Banco de sangre"],
+  [6, -312, -169, "Torre de medici\xF3n"],
+  [7, -330, -43, "Taller fotogr\xE1fico"],
+  [8, -330, 57, "Compuerta 2"],
+  [9, -398, 176, "Escuela del bosque"],
+  [10, -426, 183, "Oficina de aduanas"],
+  [11, -403, 94, "Oficina de vuelo"],
+  [12, -477, 8, "Puesto 44"],
+  [13, -479, -73, "Unidad de colada"],
+  [14, -416, -181, "Archivo estelar"],
+  [15, -390, -61, "Oficina de l\xEDnea"],
+  [16, -417, 3, "Carnicer\xEDa"],
+  [17, -194, -87, "Afiladur\xEDa"],
+  [0, -175, -34, "Taller San Blas"],
+  [1, -198, -1, "Granja Santa Ana"],
+  [2, -193, 169, "Tasca del puerto"],
+  [3, -266, 70, "Dep\xF3sito de riego"],
+  [4, -198, -116, "Polvor\xEDn viejo"],
+  [5, -276, -69, "Rehabilitaci\xF3n"],
+  [6, -293, -186, "Casa de enlace"],
+  [7, -290, -39, "La imprenta"],
+  [8, -328, 40, "Sala de turbinas"],
+  [9, -388, 145, "Caba\xF1a de Bruno"],
+  [10, -499, 147, "Comedor de estiba"],
+  [11, -396, 78, "Recambios Vega"],
+  [12, -491, 45, "Bar del rompeolas"],
+  [13, -475, -18, "Sala de moldes"],
+  [14, -397, -178, "Estaci\xF3n s\xEDsmica"],
+  [15, -414, -84, "Edificio Azul"],
+  [16, -383, 56, "Casa del reloj"],
+  [17, -206, -30, "Pabell\xF3n de madera"],
+  [0, -171, 36, "Tr\xE1nsito"],
+  [1, -186, 54, "Molino viejo"],
+  [2, -263, 148, "Fonda Nieves"],
+  [4, -168, -109, "Economato"],
+  [5, -304, -81, "Lavander\xEDa"],
+  [7, -303, -3, "La Esquina"],
+  [9, -383, 94, "Campamento"],
+  [10, -378, 175, "Nave seca"],
+  [11, -406, 58, "Servicio postal"],
+  [12, -522, 30, "Refugio de costa"],
+  [13, -502, -64, "Sindicato"],
+  [15, -401, -106, "Residencia Aurora"],
+  [16, -428, 24, "Zapater\xEDa"],
+  [5, -309, -102, "Unidad de sue\xF1o"],
+  [7, -316, 21, "Piso de Iria"],
+  [16, -406, 36, "Parada de taxis"]
+], scenery = [
+  [-175, -2, 8, 3, "carga", 13],
+  [-165, -13, 7, 8, "casa", 13],
+  [-211, 58, 4, 4, "silo", 14],
+  [-187, 18, 7, 8, "casa", 14],
+  [-213, 186, 8, 3, "carga", 15],
+  [-202, 183, 3, 3, "grua", 15],
+  [-283, 98, 4, 4, "silo", 16],
+  [-302, 84, 4, 4, "silo", 16],
+  [-213, -177, 5, 5, "castillete", 17],
+  [-205, -157, 8, 3, "carga", 17],
+  [-257, -89, 7, 8, "casa", 18],
+  [-289, -95, 2, 2, "antena", 18],
+  [-303, -198, 2, 2, "turbina", 19],
+  [-326, -200, 2, 2, "turbina", 19],
+  [-308, -205, 2, 2, "turbina", 19],
+  [-317, -8, 7, 8, "casa", 20],
+  [-324, -24, 7, 8, "casa", 20],
+  [-327, -13, 4, 4, "fuente", 20],
+  [-330, 74, 4, 4, "torreAgua", 21],
+  [-315, 88, 4, 4, "silo", 21],
+  [-428, 159, 7, 8, "casa", 22],
+  [-421, 140, 5, 5, "carpa", 22],
+  [-474, 197, 3, 3, "grua", 23],
+  [-487, 184, 8, 3, "carga", 23],
+  [-480, 174, 8, 3, "carga", 23],
+  [-429, 92, 2, 2, "antena", 24],
+  [-432, 52, 5, 5, "deposito", 24],
+  [-494, 1, 5.4, 5.4, "faro", 25],
+  [-482, 29, 8, 3, "carga", 25],
+  [-474, -38, 3, 3, "chimenea", 26],
+  [-468, -38, 3, 3, "chimenea", 26],
+  [-482, -39, 8, 3, "carga", 26],
+  [-427, -155, 4, 4, "radar", 27],
+  [-404, -151, 2, 2, "antena", 27],
+  [-392, -92, 2, 2, "antena", 28],
+  [-400, -93, 7, 8, "casa", 28],
+  [-380, -90, 7, 8, "casa", 28],
+  [-375, 20, 4, 4, "fuente", 29],
+  [-390, 30, 5, 5, "carpa", 29],
+  [-381, 32, 7, 8, "casa", 29],
+  [-185, -67, 5, 2, "troncos", 30],
+  [-187, -72, 5, 2, "troncos", 30]
+], groves = [
+  [-348.2, 60.8, 0],
+  [-343, 62.2, 1],
+  [-339, 42.1, 1],
+  [-344.3, 43.2, 1],
+  [-277.3, -0.2, 0],
+  [-268, -9.5, 0],
+  [-285.3, -1.8, 0],
+  [-286.8, -12.5, 0],
+  [-328.2, 11.2, 1],
+  [-323.3, -0.3, 1],
+  [-318.4, 10.6, 0],
+  [-323.8, 8.9, 1],
+  [-338.8, 0.6, 1],
+  [-338.6, 4.9, 0],
+  [-319.6, 1.2, 1],
+  [-332.5, 14.6, 1],
+  [-320.9, 5.1, 0],
+  [-328.5, 0.2, 1],
+  [-519.7, 41.4, 1],
+  [-504.1, 45.8, 1],
+  [-525.7, 40.8, 1],
+  [-512.6, 58.7, 0],
+  [-510.6, 48.2, 1],
+  [-507.3, 36.8, 1],
+  [-515.6, 49.9, 1],
+  [-506.6, 58, 0],
+  [-515.7, 53.4, 1],
+  [-250.1, 165.3, 0],
+  [-247.9, 159.7, 1],
+  [-242.3, 166.1, 0],
+  [-244.3, 171.9, 1],
+  [-249.4, 168.8, 0],
+  [-242.1, 162.3, 0],
+  [-376.7, 191.2, 1],
+  [-391.1, 188.3, 0],
+  [-405.5, 185.6, 0],
+  [-395.9, 190.3, 1],
+  [-375.9, 186.4, 0],
+  [-192.5, -140.4, 0],
+  [-178.1, -143.3, 0],
+  [-182.3, -136.4, 0],
+  [-183.3, -132.6, 0],
+  [-190.6, -145.7, 0],
+  [-197.6, -144.3, 1],
+  [-191.9, -134.9, 0],
+  [-185, -142.5, 0],
+  [-177.8, -137.1, 0],
+  [-180.4, -149.4, 0],
+  [-197.3, 26, 1],
+  [-459.8, -153.4, 0],
+  [-458.7, -161.1, 1],
+  [-455.9, -151, 0],
+  [-462.8, -144.2, 1],
+  [-462.4, -161.1, 0],
+  [-468.8, -153.8, 0],
+  [-453.7, -157.6, 0],
+  [-505.1, -76.3, 0],
+  [-512.8, -57.9, 0],
+  [-514.6, -65.4, 1],
+  [-509.8, -82.3, 1],
+  [-513.5, -73.8, 0],
+  [-262.9, 189.6, 1],
+  [-282.9, 194.2, 1],
+  [-265.6, 194.8, 1],
+  [-271.4, 199.8, 1],
+  [-280.4, 185.6, 1],
+  [-260.1, 182.7, 1],
+  [-284, 189, 1],
+  [-266.2, 191.1, 1],
+  [-263.7, 181.2, 1],
+  [-162.9, -29.7, 0],
+  [-156.7, -33.7, 0],
+  [-460.2, -105.2, 0],
+  [-469.7, -106.7, 0],
+  [-461, -109.9, 0],
+  [-461.4, -123.9, 1],
+  [-465.1, -114, 1],
+  [-462.5, -117.9, 0],
+  [-322.8, 93.9, 1],
+  [-328.5, 89.9, 1],
+  [-331.4, 81.3, 1],
+  [-327.1, 93.6, 0],
+  [-327.3, 84.5, 1],
+  [-322.3, 89.3, 1],
+  [-333.1, 88.6, 1],
+  [-283.5, 155, 0],
+  [-265.6, 163.4, 0],
+  [-269.1, 174.1, 1],
+  [-274.2, 171.6, 1],
+  [-268.9, 166.2, 1],
+  [-272.4, 161.9, 1],
+  [-275, 150.9, 1],
+  [-273.4, 174.9, 1],
+  [-292.7, -113.4, 0],
+  [-309.8, -114.7, 0],
+  [-312.5, -111, 0],
+  [-306.9, -118.4, 0],
+  [-183.7, -59.6, 0],
+  [-176.6, -66.9, 0],
+  [-187.6, -77.1, 0],
+  [-368.5, 137.4, 1],
+  [-386.7, 156.9, 0],
+  [-382.3, 132, 1],
+  [-378.1, 135.6, 1],
+  [-361.6, 143.9, 0],
+  [-372.1, 144.6, 0],
+  [-376.5, 148.5, 0],
+  [-396.2, 49.5, 1],
+  [-396, 58.3, 1],
+  [-345.4, -74.1, 1],
+  [-349.5, -71.1, 0],
+  [-355.7, -89.3, 0],
+  [-355.9, -74.1, 0],
+  [-183.8, 118.5, 0],
+  [-165.9, 116.4, 1],
+  [-183, 113, 1],
+  [-186.9, 121.9, 1],
+  [-188.9, 104.3, 1],
+  [-376.2, -160, 0],
+  [-368.3, -159.1, 1],
+  [-370.9, -165.3, 1],
+  [-333.2, -60.5, 0],
+  [-331.7, -51.8, 0],
+  [-392.8, -2.9, 0],
+  [-394.2, -9.3, 0],
+  [-402.9, -15.4, 0],
+  [-402.5, -10.5, 0],
+  [-396.2, -16.1, 0],
+  [-398.9, -4.1, 1],
+  [-397.3, -0.3, 0],
+  [-390.5, -150.5, 0],
+  [-391, -156.9, 0],
+  [-396.6, -159.6, 0],
+  [-397.1, -156.2, 1],
+  [-390.7, -31.4, 0],
+  [-399.8, -52.3, 0],
+  [-377.6, -40, 0],
+  [-388.8, -45.7, 0],
+  [-392.3, -50.3, 0],
+  [-385.3, -40.8, 0],
+  [-373.7, -35.5, 0],
+  [-384, -30.2, 1],
+  [-405, -39.2, 0],
+  [-385.3, -35.1, 0],
+  [-386.4, -25, 0],
+  [-241.5, -117.9, 0],
+  [-243.2, -111.5, 0],
+  [-239.4, -111.4, 0],
+  [-238.1, -120.6, 0],
+  [-240.4, -125.1, 0],
+  [-228.8, 92, 1],
+  [-220.3, 100.3, 1],
+  [-218.8, 83.7, 1],
+  [-216.9, 91.3, 1],
+  [-233.7, 102.6, 0],
+  [-236.2, 93, 1],
+  [-275.6, 36.3, 1],
+  [-274.4, 23.3, 0],
+  [-272.4, 31.8, 0],
+  [-282.2, 25.5, 0],
+  [-277.2, -138.5, 1],
+  [-265.6, -138.8, 0],
+  [-266.6, -145.6, 0],
+  [-274.6, -147.9, 0],
+  [-259.4, -145.6, 1],
+  [-273.9, -144.1, 0],
+  [-273.4, -135.7, 0],
+  [-294.7, -140.5, 0],
+  [-294.7, -151.9, 0],
+  [-300.4, -144, 0],
+  [-288.1, -154.9, 0],
+  [-431.9, 3.8, 1],
+  [-409, -17.7, 1],
+  [-415.2, -10.1, 1],
+  [-402.8, -1.5, 1],
+  [-424.1, -14.1, 1],
+  [-417.5, 18.7, 0],
+  [-400.7, 3.3, 0],
+  [-367.9, -45.5, 1],
+  [-370.6, -61.3, 0],
+  [-377.5, -49.8, 0],
+  [-375.8, -62.6, 1],
+  [-372, -64.8, 0],
+  [-363.9, -54.6, 0],
+  [-175.4, 76.5, 1],
+  [-175.5, 51.9, 1],
+  [-187.6, 69.9, 1],
+  [-176.4, 70, 1],
+  [-186.6, 63.5, 1],
+  [-182.7, 76, 1],
+  [-428.7, 42.5, 1],
+  [-439.7, 54.2, 1],
+  [-426.9, 71.3, 1],
+  [-412.7, 44.9, 1],
+  [-305.4, 52.7, 1],
+  [-305, 49.2, 1],
+  [-211.5, -47.7, 0],
+  [-228.9, -30.9, 0],
+  [-206.5, -17.1, 1],
+  [-205.3, -41.7, 0],
+  [-232.1, -173.5, 0],
+  [-238.5, -176.3, 0],
+  [-234.1, -165.4, 0],
+  [-240.5, -160.2, 1],
+  [-226.7, -173.4, 0],
+  [-230.3, -164.9, 0],
+  [-238.4, -168.3, 1],
+  [-241.9, -173.8, 0],
+  [-243, -166.6, 0],
+  [-410.9, 175.1, 1],
+  [-413.4, 182, 1],
+  [-409.9, 182.8, 1],
+  [-408.5, 179.5, 0],
+  [-296.4, 123.8, 1],
+  [-285.4, 149.9, 1],
+  [-290, 131, 1],
+  [-274.3, 132.4, 1],
+  [-292, 141.7, 1],
+  [-274.5, 139.5, 0],
+  [-285.2, 115.6, 1],
+  [-281.7, 136, 0],
+  [-299.9, 116.6, 1],
+  [-482.3, -26.3, 0],
+  [-486.6, -25.3, 0],
+  [-486.8, -19.5, 0],
+  [-310.9, -120.7, 0],
+  [-318.6, -121.2, 0],
+  [-320.5, -126.1, 0],
+  [-331.1, -121.8, 0],
+  [-334.6, -121.5, 0],
+  [-440.1, 166.8, 0],
+  [-431.9, 145.5, 0],
+  [-443.7, 163.3, 1],
+  [-436.8, 161.1, 0],
+  [-442.7, 154.4, 1],
+  [-408.2, 82.2, 1],
+  [-224.7, 78.8, 0],
+  [-217.7, 79.8, 1],
+  [-207.4, 72.6, 1],
+  [-219.7, 72.6, 1],
+  [-212.3, 95.1, 0],
+  [-205, 83.1, 1],
+  [-223.8, 92.6, 0],
+  [-411.4, -75.5, 0],
+  [-408.7, -95.5, 1],
+  [-416.9, -66.7, 0],
+  [-239.4, -141.3, 0],
+  [-240.5, -137.8, 0],
+  [-242.5, -130, 0],
+  [-246.4, -132.1, 0],
+  [-243.3, -141.9, 0],
+  [-386.3, 122, 1],
+  [-387.3, 118.3, 1],
+  [-377.7, 120.8, 0],
+  [-377.8, 111.6, 1],
+  [-371.1, 121.7, 0],
+  [-381.6, 121.8, 1],
+  [-381.5, 125.3, 0],
+  [-386.5, 125.9, 1],
+  [-378.5, 108.2, 1],
+  [-146.4, 144.8, 1],
+  [-148.9, 132.2, 0],
+  [-147.8, 138.9, 1],
+  [-150.9, 143.2, 0],
+  [-408.3, -195.5, 0],
+  [-426.3, -189.4, 1],
+  [-303.9, 97.7, 0],
+  [-278.4, 91.2, 1],
+  [-289.7, 104.2, 1],
+  [-275.6, 98.4, 1],
+  [-278.5, 105, 1],
+  [-293.9, 103.2, 1],
+  [-256.5, -59.2, 0],
+  [-246.7, -41, 0],
+  [-242.1, -49.2, 0],
+  [-251.1, -39.1, 0],
+  [-238.7, -45.4, 0],
+  [-246.2, -44.9, 1],
+  [-251.5, -47.8, 0],
+  [-520.7, -49.8, 0],
+  [-516.3, -38.6, 0],
+  [-515.8, -49.5, 0],
+  [-509.3, -35.4, 0],
+  [-504.7, -37.3, 0],
+  [-506.6, -50.6, 1],
+  [-513, -53.6, 0],
+  [-511.8, -43.9, 0],
+  [-502.8, -55.5, 1],
+  [-335.1, -182.4, 0],
+  [-344.3, -167.4, 0],
+  [-341.3, -191.7, 0],
+  [-351.1, -164.6, 0],
+  [-348.5, -182.2, 1],
+  [-354, -175.9, 0],
+  [-342.2, -178.1, 0],
+  [-155, 119.1, 1],
+  [-154.3, 134, 1],
+  [-149.3, 115.9, 1],
+  [-152.2, 138.9, 1],
+  [-141.7, 133.7, 0],
+  [-147.1, 122.4, 1],
+  [-159.9, 125.6, 1],
+  [-148.3, 127.6, 1],
+  [-145.5, 133.3, 1],
+  [-350.8, -63.7, 1],
+  [-353.2, -59.7, 0],
+  [-346.2, -70.6, 0],
+  [-357.4, -62.2, 0],
+  [-345, -58.8, 0],
+  [-356.1, -65.9, 0],
+  [-341.8, -66.8, 1],
+  [-340.5, -57.9, 0],
+  [-351.6, -53.7, 0],
+  [-352.1, -67.1, 0],
+  [-346.2, -64.1, 0],
+  [-284.2, -7.8, 0],
+  [-461.5, 4.6, 0],
+  [-446.2, -15.3, 1],
+  [-459.3, -22.5, 0],
+  [-460.5, -14.4, 0],
+  [-372.2, 26.2, 1],
+  [-367, 32.7, 0],
+  [-366.2, 29.2, 1],
+  [-363.6, 32.6, 1],
+  [-364.7, 36.5, 1],
+  [-157.3, 140, 0],
+  [-155.3, 148.2, 1],
+  [-169.5, 140.5, 0],
+  [-160, 145.4, 1],
+  [-162.4, 135, 0],
+  [-164.6, 141.3, 0],
+  [-494.2, -79.7, 0],
+  [-490.2, -83.1, 1],
+  [-360.1, -12.9, 0],
+  [-358.2, -2.4, 0],
+  [-369.5, -10.1, 0],
+  [-374.7, -20.9, 0],
+  [-354.2, -8.2, 0],
+  [-345.8, -21, 0],
+  [-357.1, -17.4, 1],
+  [-361.3, -33.6, 0],
+  [-291.1, 45.1, 1],
+  [-294.6, 38.8, 1],
+  [-300.5, 45.9, 1],
+  [-299.9, 51.1, 0],
+  [-286.2, 45.7, 1],
+  [-290.5, 27.1, 1],
+  [-282.9, 37.5, 1],
+  [-388, 173.9, 0],
+  [-404.8, 189.2, 1],
+  [-412.2, 78, 1],
+  [-421.8, 90.9, 0],
+  [-418.9, 96.5, 1],
+  [-377.8, 124.6, 0],
+  [-373, 112.9, 1],
+  [-378.5, 117.4, 1],
+  [-384.2, 111.4, 1],
+  [-374.2, 118.4, 0],
+  [-341.7, 78.1, 0],
+  [-345.9, 79.1, 0],
+  [-325.3, 97.5, 1],
+  [-336.7, 77.7, 0],
+  [-335.9, 73.2, 0],
+  [-347.9, 89, 1],
+  [-341.4, 81.6, 1],
+  [-335, 83.9, 1],
+  [-335.2, 94.4, 1],
+  [-430.8, -3.3, 0],
+  [-442.4, -2.5, 1],
+  [-445.7, 11.9, 1],
+  [-427.8, 3.3, 1],
+  [-441.5, 14.9, 1],
+  [-426.6, -5.3, 1],
+  [-435.2, -99.9, 0],
+  [-445.3, -102.6, 1],
+  [-439.1, -97.5, 0],
+  [-444.8, -98.7, 0],
+  [-447.9, -89.9, 0],
+  [-451.7, -98.4, 0],
+  [-443.3, -87, 1],
+  [-424.5, -57.9, 0],
+  [-412.7, -48.1, 1],
+  [-425.1, -70.7, 0],
+  [-421.1, -64.1, 1],
+  [-412, -61.4, 0],
+  [-414.1, -52.6, 0],
+  [-424.7, -63.9, 1],
+  [-428.8, -60.6, 0],
+  [-404.1, -64.3, 1],
+  [-400.1, 18.2, 1],
+  [-402.7, 24.9, 1],
+  [-330.7, -3.7, 0],
+  [-419.2, 145.7, 0],
+  [-314.4, -212, 0],
+  [-313.6, -207.8, 1],
+  [-300.4, -208, 0],
+  [-303.9, -191.3, 0],
+  [-326.3, -183.2, 1],
+  [-432, 57.8, 1],
+  [-424.8, 62.9, 0],
+  [-428.3, 58.6, 1],
+  [-432.8, 45.9, 1],
+  [-230.7, 7.2, 1],
+  [-234.1, 11.8, 1],
+  [-242.9, 0.5, 1],
+  [-225.7, 3.9, 0],
+  [-256.2, 14, 0],
+  [-243.7, 6, 0],
+  [-259.8, 9.1, 1],
+  [-146, 105.6, 1],
+  [-159.1, 120.1, 1],
+  [-152.1, 128.3, 1],
+  [-161.4, 113.4, 1],
+  [-169, 105.5, 1],
+  [-167.9, 121.5, 0],
+  [-469.9, 160.2, 0],
+  [-463.2, 159.4, 0],
+  [-466, 167.2, 0],
+  [-474.2, 157.1, 1],
+  [-166.5, -58.8, 0],
+  [-188.6, -60.7, 0],
+  [-175, -56.7, 1],
+  [-314.7, -67.8, 0],
+  [-325.7, -70.6, 0],
+  [-319.4, -78.8, 0],
+  [-318.1, -64.7, 0],
+  [-316.2, -71.3, 0],
+  [-315.9, -75.3, 0],
+  [-311.3, -72.2, 1],
+  [-326.7, -77.8, 0],
+  [-312.8, -64.1, 0],
+  [-226, -178.1, 0],
+  [-335.1, -144.8, 0],
+  [-335.4, -158, 1],
+  [-329.6, -154.9, 1],
+  [-332.5, -150.5, 0],
+  [-336.9, -150.7, 0],
+  [-224.6, -117.9, 1],
+  [-242.7, -107.3, 1],
+  [-233.7, -106.9, 0],
+  [-222.5, -114.6, 0],
+  [-231.6, -119, 0],
+  [-247.6, -105.8, 0],
+  [-250.6, -111.5, 1],
+  [-246.6, -109.6, 0],
+  [-237.5, -116, 0],
+  [-234, -99.8, 1],
+  [-234.1, -114.1, 1],
+  [-192.1, -62.1, 0],
+  [-279.4, -10.6, 0],
+  [-289.5, -17.3, 1],
+  [-225.7, 111.6, 0],
+  [-240.9, 100.5, 1],
+  [-250.7, 125, 1],
+  [-220.1, 113.3, 1],
+  [-251, 113.3, 1],
+  [-252.5, 121.3, 1],
+  [-227.6, 106.7, 0],
+  [-235.2, 120.2, 0],
+  [-240.2, 124.7, 0],
+  [-224, 116.9, 0],
+  [-234, 116.8, 1],
+  [-261.4, -50.2, 0],
+  [-275.9, -34.6, 0],
+  [-253, -43.6, 0],
+  [-278.5, -39, 0],
+  [-266, -56.6, 0],
+  [-279.4, -60.5, 0],
+  [-268.4, -34.9, 0],
+  [-264.4, -43.1, 0],
+  [-259.9, -55.3, 0],
+  [-254.4, -39.7, 0],
+  [-277.9, -45.1, 1],
+  [-266.1, -39.1, 0],
+  [-160.2, 9.7, 1],
+  [-162.5, -0.9, 1],
+  [-233.3, 73.5, 0],
+  [-224.5, 85.7, 1],
+  [-233.4, 86.2, 1],
+  [-179.1, 44, 1],
+  [-170.4, 46.8, 1],
+  [-185.8, -48, 0],
+  [-191.4, -48.2, 0],
+  [-189.5, -51.6, 1],
+  [-199.4, -49.4, 0],
+  [-192.4, -40.1, 1],
+  [-195.9, -52.5, 0],
+  [-191.5, -44, 0],
+  [-160.3, 23.7, 1],
+  [-164.8, 27.2, 1],
+  [-271, -42.6, 1],
+  [-284.5, -54.6, 1],
+  [-261.3, -60.9, 1],
+  [-280.3, -49, 0],
+  [-256.8, -62.5, 1],
+  [-268.8, -51, 0],
+  [-275.9, -56.6, 1],
+  [-271.3, -58.9, 1],
+  [-260.4, -66, 1],
+  [-148.1, 28.1, 1],
+  [-158.1, 27, 1],
+  [-459.8, -48.7, 0],
+  [-458.6, -45.4, 0],
+  [-463.7, -47.5, 0],
+  [-464.2, -43, 0],
+  [-457.7, -40.6, 0],
+  [-249.7, -72.5, 0],
+  [-236.7, -70.5, 0],
+  [-257.2, -73.5, 0],
+  [-241.6, -87.2, 0],
+  [-239.9, -63.8, 0],
+  [-257.3, -69.4, 0],
+  [-242.6, -68.4, 0],
+  [-201.9, -21.6, 0],
+  [-187.8, 1, 0],
+  [-298.4, -67.5, 0],
+  [-297.2, -55.3, 1],
+  [-290.5, -72.6, 0],
+  [-294.2, -64.9, 0],
+  [-306, -62.8, 0],
+  [-298.1, -72, 0],
+  [-303.9, -59, 0],
+  [-289.1, -56.8, 0],
+  [-203.7, -144.5, 0],
+  [-188.8, -142, 0],
+  [-188.2, -135.6, 0],
+  [-194.2, -145.3, 0],
+  [-234.2, 182.2, 1],
+  [-225.6, 191.4, 0],
+  [-228.9, 188.3, 1],
+  [-219.2, 192, 1],
+  [-235.6, 189, 1],
+  [-227.5, 175.4, 1],
+  [-163.8, -40.3, 0],
+  [-156.9, -38.7, 0],
+  [-232.1, 138.6, 1],
+  [-241.8, 128.7, 1],
+  [-247.3, 154.9, 1],
+  [-230.2, 144.9, 1],
+  [-226.3, 132.7, 1],
+  [-401.5, 162.1, 0],
+  [-293.5, -81, 0],
+  [-292.9, -77.4, 0],
+  [-523.7, -2.6, 0],
+  [-504.7, -11.3, 0],
+  [-517.5, -2.7, 0],
+  [-502.5, -16.6, 1],
+  [-369.6, 165.8, 0],
+  [-357.7, 176.3, 0],
+  [-362.3, 171.9, 0],
+  [-358.7, 164.6, 1],
+  [-364.9, 154, 0],
+  [-342.3, 147.8, 0],
+  [-360.1, 153.8, 0],
+  [-358.3, 142.8, 1],
+  [-348, 169.8, 1],
+  [-352.1, 142.8, 0],
+  [-358.4, 160.4, 0],
+  [-342.8, 153.9, 0],
+  [-343.8, 157.4, 0],
+  [-350.2, 157.2, 1],
+  [-362.5, 159.1, 0],
+  [-256.6, 184.9, 1],
+  [-255, 195.9, 1],
+  [-256.6, 189.2, 1],
+  [-261.1, 193.4, 1],
+  [-296.6, 49.1, 1],
+  [-304.2, 57.9, 1],
+  [-290.4, 51.8, 0],
+  [-444.7, -46.6, 0],
+  [-448.9, -47.5, 0],
+  [-427.5, -42.3, 0],
+  [-435.2, -70.9, 0],
+  [-431.1, -45.5, 1],
+  [-431.8, -55.5, 0],
+  [-433, -49.8, 0],
+  [-439.6, -60.5, 0],
+  [-438.6, -36.6, 0],
+  [-437.2, -65.3, 0],
+  [-433.4, -40.7, 1],
+  [-444.5, -70.6, 0],
+  [-452.7, -63.6, 0],
+  [-441.7, -56.8, 0],
+  [-510.8, 33.3, 1],
+  [-179, 128, 1],
+  [-161.3, 131.4, 1],
+  [-157.4, 114.2, 1],
+  [-178.4, 115.3, 1],
+  [-500.3, -75.8, 0],
+  [-249.6, -168.3, 1],
+  [-240.5, -156.6, 0],
+  [-233.4, -146.4, 0],
+  [-357.8, -184.1, 0],
+  [-353.6, -185.5, 1],
+  [-362.9, -174.1, 0],
+  [-362.8, -177.4, 1],
+  [-362.4, -169.2, 0],
+  [-358.6, -170.2, 0],
+  [-438.8, 92.9, 0],
+  [-455.8, 95.5, 1],
+  [-431, 96, 1],
+  [-454.7, 102.1, 0],
+  [-438.6, 111.1, 1],
+  [-439.6, 106.3, 1],
+  [-440.4, 96.3, 0],
+  [-488.4, 172.4, 0],
+  [-491.2, 190.4, 0],
+  [-486.7, 194.3, 0],
+  [-288.3, 125, 1],
+  [-283.9, 124.5, 1],
+  [-284.8, 110.6, 1],
+  [-283, 120.5, 1],
+  [-287.2, 120.5, 1],
+  [-279.4, 113.5, 1],
+  [-281.9, 117.2, 1],
+  [-278.3, 120.7, 1],
+  [-291.8, 115.7, 1],
+  [-269.1, 183.1, 1],
+  [-275.4, 178.4, 1],
+  [-282.8, 173.1, 0],
+  [-279.5, 166.3, 1],
+  [-262.2, 170, 1],
+  [-412.5, -27.2, 0],
+  [-438.7, -31.3, 0],
+  [-432.8, -35.7, 0],
+  [-424.1, -41.6, 1],
+  [-428.4, -19.4, 1],
+  [-433.2, -27.1, 0],
+  [-428.7, -32.8, 1],
+  [-412.5, -32.9, 1],
+  [-431.7, -22.3, 0],
+  [-437.7, -40.4, 0],
+  [-418.7, -47.8, 0],
+  [-426.3, -49.7, 0],
+  [-461.8, 108.9, 0],
+  [-463.1, 101.4, 1],
+  [-464.7, 98, 1],
+  [-465.9, 109.4, 1],
+  [-458.1, 102.4, 1],
+  [-467.7, 102.8, 1],
+  [-302.4, -159, 0],
+  [-285.4, -165.3, 0],
+  [-350.3, 37.9, 1],
+  [-348.9, 33.4, 1],
+  [-345.1, 33.2, 1],
+  [-357.2, 22.4, 1],
+  [-339.2, 26.9, 1],
+  [-353.9, 15.3, 1],
+  [-362.4, 48.4, 1],
+  [-359, 49.5, 1],
+  [-367.5, 23.2, 1],
+  [-210.5, 64, 1],
+  [-229.4, 66.3, 1],
+  [-226, 72.2, 1],
+  [-162.8, 119.9, 1],
+  [-423.5, -147.2, 0],
+  [-416.7, -134.9, 1],
+  [-401.4, -136.8, 0],
+  [-409.2, -143.5, 0],
+  [-418.4, -144.5, 1],
+  [-408.7, -148.2, 0],
+  [-399.3, -145, 0],
+  [-390.7, -136.4, 0],
+  [-395.6, -143.4, 0],
+  [-396.3, -131.3, 0],
+  [-414.8, -149.6, 0],
+  [-421.6, -141.2, 0],
+  [-282, 159.7, 1],
+  [-273, 143.1, 1],
+  [-282.3, 141.6, 0],
+  [-285.2, 163.6, 1],
+  [-229.8, -183.6, 0],
+  [-225.5, -186.2, 0],
+  [-298.9, 136.2, 1],
+  [-293.4, 134.3, 1],
+  [-294.8, 129, 1],
+  [-399.8, 187.3, 0],
+  [-503.5, -20, 0],
+  [-511.9, -19.1, 0],
+  [-523.8, -41.5, 0],
+  [-505.5, -27.1, 0],
+  [-437.5, 139, 0],
+  [-441.4, 147.7, 1],
+  [-435.4, 169.3, 0],
+  [-427.4, 151.3, 0],
+  [-445.3, 158.1, 0],
+  [-449.4, 163.3, 0],
+  [-447.1, 151.6, 0],
+  [-265.1, 129.2, 1],
+  [-260.6, 133.7, 0],
+  [-231.6, 120.8, 1],
+  [-257.1, 139.9, 0],
+  [-253.2, 116.9, 1],
+  [-265.9, 132.6, 1],
+  [-413.6, -123.1, 1],
+  [-412.5, -130.1, 0],
+  [-419.3, -122.4, 0],
+  [-417.8, -140.5, 0],
+  [-424.1, -134.2, 0],
+  [-425.8, -139.2, 1],
+  [-419.6, -111.1, 0],
+  [-407.9, -120.1, 0],
+  [-427.7, -133.9, 1],
+  [-444.4, 40.3, 1],
+  [-440, 46.1, 1],
+  [-434.1, 38.6, 1],
+  [-425.9, 50.6, 0],
+  [-426, 47.2, 1],
+  [-437.4, 41.8, 0],
+  [-433, 33.8, 1],
+  [-228.8, 170.1, 0],
+  [-231.6, 173.6, 1],
+  [-237, 178.8, 0],
+  [-230.3, 153.8, 0],
+  [-238.5, 173.4, 1],
+  [-238.4, 161.5, 1]
+], westernBikes = [
+  [-193, -10],
+  [-213, 29],
+  [-226, 165],
+  [-295, 78],
+  [-226, -165],
+  [-282, -103],
+  [-313, -178],
+  [-300, -16],
+  [-303, 76],
+  [-402, 157],
+  [-459, 184],
+  [-439, 87],
+  [-487, 18],
+  [-487, -50],
+  [-402, -162],
+  [-382, -80],
+  [-405, 19],
+  [-212, -73]
+];
+
+// game/frontier.js
+var westernShore = [
+  [-112, 26],
+  [-132, 39],
+  [-160, 42],
+  [-174, 58],
+  [-165, 82],
+  [-141, 106],
+  [-136, 131],
+  [-146, 157],
+  [-168, 159],
+  [-191, 186],
+  [-219, 197],
+  [-243, 192],
+  [-268, 209],
+  [-290, 194],
+  [-289, 163],
+  [-305, 140],
+  [-303, 105],
+  [-314, 93],
+  [-325, 111],
+  [-321, 138],
+  [-329, 165],
+  [-361, 195],
+  [-390, 208],
+  [-419, 198],
+  [-450, 218],
+  [-478, 217],
+  [-495, 194],
+  [-494, 171],
+  [-522, 141],
+  [-527, 117],
+  [-498, 101],
+  [-474, 98],
+  [-464, 79],
+  [-481, 62],
+  [-515, 67],
+  [-534, 53],
+  [-543, 14],
+  [-525, -11],
+  [-529, -43],
+  [-516, -84],
+  [-482, -92],
+  [-470, -113],
+  [-473, -160],
+  [-451, -191],
+  [-416, -205],
+  [-386, -189],
+  [-354, -196],
+  [-330, -219],
+  [-296, -212],
+  [-276, -188],
+  [-251, -183],
+  [-222, -195],
+  [-198, -181],
+  [-194, -161],
+  [-161, -142],
+  [-145, -121],
+  [-155, -94],
+  [-183, -78],
+  [-159, -62],
+  [-138, -61],
+  [-126, -36]
+], westernRoads = [
+  [
+    [-90.7, -12],
+    [-103, -13],
+    [-129, -13],
+    [-154, -24],
+    [-183, -22],
+    [-212, -8],
+    [-241, -5],
+    [-263, -12],
+    [-302, -31],
+    [-332, -32],
+    [-365, -21],
+    [-385, 1],
+    [-407, 12],
+    [-432, 11],
+    [-458, -3],
+    [-498, -9]
+  ],
+  [
+    [-90.9, 8],
+    [-117, 9],
+    [-151, 13],
+    [-177, 24],
+    [-195, 41],
+    [-198, 70],
+    [-184, 98],
+    [-173, 119],
+    [-182, 144],
+    [-206, 161],
+    [-240, 154],
+    [-258, 128],
+    [-267, 98],
+    [-283, 78],
+    [-318, 66],
+    [-350, 76],
+    [-365, 104],
+    [-365, 141],
+    [-385, 165],
+    [-418, 166],
+    [-451, 180],
+    [-474, 164],
+    [-488, 134],
+    [-456, 111],
+    [-444, 82],
+    [-451, 51],
+    [-477, 36],
+    [-503, 34],
+    [-514, 11],
+    [-498, -9],
+    [-497, -50],
+    [-464, -67],
+    [-437, -84],
+    [-429, -115],
+    [-442, -145],
+    [-428, -169],
+    [-402, -168],
+    [-363, -151],
+    [-340, -164],
+    [-313, -184],
+    [-282, -158],
+    [-245, -150],
+    [-223, -158],
+    [-202, -136],
+    [-178, -118],
+    [-209, -90],
+    [-215, -65],
+    [-183, -22]
+  ],
+  [
+    [-117, 9],
+    [-129, -13],
+    [-144, -40],
+    [-167, -45],
+    [-187, -56],
+    [-215, -65],
+    [-245, -79],
+    [-280, -79],
+    [-302, -92],
+    [-343, -91],
+    [-373, -74],
+    [-410, -71],
+    [-437, -84]
+  ],
+  [
+    [-154, -24],
+    [-151, 13]
+  ],
+  [
+    [-212, -8],
+    [-217, 16],
+    [-195, 41],
+    [-224, 55],
+    [-267, 98]
+  ],
+  [
+    [-245, -150],
+    [-259, -123],
+    [-245, -79],
+    [-257, -44],
+    [-263, -12],
+    [-244, 20],
+    [-224, 55],
+    [-209, 88],
+    [-206, 119],
+    [-206, 161]
+  ],
+  [
+    [-340, -164],
+    [-355, -131],
+    [-343, -91],
+    [-324, -60],
+    [-302, -31],
+    [-291, 2],
+    [-308, 33],
+    [-318, 66]
+  ],
+  [
+    [-429, -115],
+    [-391, -118],
+    [-355, -131],
+    [-325, -140],
+    [-286, -115],
+    [-259, -123]
+  ],
+  [
+    [-464, -67],
+    [-451, -38],
+    [-458, -3],
+    [-451, 51],
+    [-417, 70],
+    [-385, 66],
+    [-350, 76]
+  ],
+  [
+    [-410, -71],
+    [-400, -39],
+    [-385, 1],
+    [-362, 25],
+    [-350, 76]
+  ],
+  [
+    [-385, 165],
+    [-407, 141],
+    [-414, 108],
+    [-417, 70],
+    [-422, 43],
+    [-407, 12]
+  ],
+  [
+    [-488, 134],
+    [-458, 137],
+    [-414, 108],
+    [-386, 103],
+    [-365, 104]
+  ],
+  [
+    [-283, 78],
+    [-267, 47],
+    [-244, 20],
+    [-217, 16]
+  ],
+  [
+    [-302, -92],
+    [-282, -114],
+    [-282, -158]
+  ],
+  [
+    [-503, 34],
+    [-469, 17],
+    [-451, 51]
+  ],
+  [
+    [-240, 154],
+    [-209, 141],
+    [-173, 119]
+  ],
+  [
+    [-429, -115],
+    [-449, -133],
+    [-442, -145]
+  ],
+  [
+    [-332, -32],
+    [-343, 5],
+    [-333, 26],
+    [-308, 33]
+  ]
+], westernWidth = (i) => i === 0 ? 5.85 : i === 1 ? 5.16 : i < 11 ? 4.24 : 3.46, islandBounds = Object.freeze({ left: -544, right: 201, top: -220, bottom: 219 }), terraceX = [
+  [-465, -435, -4.25],
+  [-371, -338, 3.55],
+  [-253, -223, 2.52],
+  [-161, -127, 2.33]
+];
+function westHeight(x, z) {
+  let h = 0;
+  for (let [lo, hi, rise] of terraceX) x < hi && (h += x < lo ? rise : rise * (hi - x) / (hi - lo));
+  return z < -121 && (h += z < -149 ? 1.58 : 1.58 * (-121 - z) / 28), z > 101 && (h -= z > 137 ? 1.23 : 1.23 * (z - 101) / 36), h;
+}
+var corridors = [
+  ["El Portazgo", "Control de salida", -183, -19, "puesto", 13264702],
+  ["Las Higueras", "Casa de labor", -212, 62, "huerta", 8492603],
+  ["Puerto de Bruma", "Lonja de Bruma", -214, 158, "muelle", 4753540],
+  ["Los Invernaderos", "Semillero 3", -268, 90, "huerta", 9213249],
+  ["Mina Mercedes", "Casa de m\xE1quinas", -217, -145, "mina", 10184017],
+  ["San L\xE1zaro", "Pabell\xF3n de ingreso", -277, -98, "clinica", 3966850],
+  ["Pico de Niebla", "Estaci\xF3n de viento", -316, -179, "eolica", 5668230],
+  ["Barrio Alto", "Cine Maravillas", -294, -14, "cine", 12084051],
+  ["Presa del Lobo", "Control de caudal", -318, 64, "agua", 5598837],
+  ["El Robledal", "Albergue del paso", -392, 152, "bosque", 7963210],
+  ["D\xE1rsena Sur", "Tinglado 7", -472, 161, "carga", 10707516],
+  ["Base del Valle", "Hangar de correo", -421, 77, "hangar", 5600139],
+  ["Isla de la Cruz", "Salvamento", -502, 14, "rescate", 12341813],
+  ["La Fundici\xF3n", "Alto horno", -465, -54, "fabrica", 8605766],
+  ["Sierra Negra", "Observatorio", -414, -160, "ciencia", 5469859],
+  ["Colonia Mirador", "Central telef\xF3nica", -389, -75, "radio", 11438673],
+  ["Plaza del Sol", "Mercado cubierto", -388, 7, "mercado", 12159038],
+  ["El Aserradero", "Secadero", -201, -76, "bosque", 8224847]
+].map(([name2, label, x, z, style, color], i) => ({ name: name2, label, x, z, style, color, zone: 13 + i }));
+
 // game/coast.js
 var coast = [
-  [-119, -12],
   [-114, -26],
   [-102, -34],
   [-103, -51],
@@ -63,25 +2353,28 @@ var coast = [
   [-103, 60],
   [-106, 40],
   [-99, 27],
-  [-110, 16],
-  [-121, 6]
-], caves = [
+  ...westernShore
+], shoreline = extendShore(coast), caves = [
   { x: 156, z: -9, name: "Gruta del Salitre", zone: 11 },
   { x: 188, z: -7, name: "Cantera del Este", zone: 12 }
 ], bridges = [
   { x: 138.5, z: 15, w: 23 },
   { x: 171.5, z: 15, w: 15.5 }
-], caveAt = (p) => caves.find((v) => Math.abs(p.x - v.x) < 4 && Math.abs(p.z - v.z) < 9), onBridge = (x, z) => Math.abs(z - 15) < 4 && bridges.some((v) => Math.abs(x - v.x) < v.w / 2), smooth01 = (t) => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+], caveAt = (p) => caves.find((v2) => Math.abs(p.x - v2.x) < 4 && Math.abs(p.z - v2.z) < 9), onBridge = (x, z) => causeway(x, z) || Math.abs(z - 15) < 4 && bridges.some((v2) => Math.abs(x - v2.x) < v2.w / 2), smooth01 = (t) => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
 function elevation(x, z) {
-  return x <= 120 ? 0 : smooth01((x - 120) / 36) * 1.32 + smooth01((x - 149) / 36) * 0.95 + smooth01((8 - z) / 22) * smooth01((x - 140) / 14) * 1.4 + 0.39 * Math.sin(x * 0.17 + z * 0.087) * smooth01((x - 173) / 20);
+  return x < -640 || x < -555 && Math.abs(z) > 200 ? ruralHeight(x, z) : x <= 120 ? x < -122 ? westHeight(x, z) : 0 : smooth01((x - 120) / 36) * 1.32 + smooth01((x - 149) / 36) * 0.95 + smooth01((8 - z) / 22) * smooth01((x - 140) / 14) * 1.4 + 0.39 * Math.sin(x * 0.17 + z * 0.087) * smooth01((x - 173) / 20);
 }
-var heightOf = (p) => elevation(p.x, p.z), coastEdges = coast.map(([x, z], i) => {
-  let [bx, bz] = coast[(i + 1) % coast.length], dx = bx - x, dz = bz - z;
+var heightOf = (p) => elevation(p.x, p.z), edgesOf = (coast2) => coast2.map(([x, z], i) => {
+  let [bx, bz] = coast2[(i + 1) % coast2.length], dx = bx - x, dz = bz - z;
   return { x, z, bx, bz, dx, dz, length: Math.hypot(dx, dz) };
-});
+}), coastEdges = edgesOf(coast), shoreEdges = edgesOf(shoreline), coastBands = /* @__PURE__ */ new Map();
+for (let e of shoreEdges)
+  for (let j = Math.floor(Math.min(e.z, e.bz) / 16); j <= Math.floor(Math.max(e.z, e.bz) / 16); j++)
+    coastBands.has(j) || coastBands.set(j, []), coastBands.get(j).push(e);
 function onLand(x, z) {
   let yes = !1;
-  for (let e of coastEdges) e.z > z != e.bz > z && x < e.x + (z - e.z) * e.dx / e.dz && (yes = !yes);
+  for (let e of coastBands.get(Math.floor(z / 16)) || [])
+    e.z > z != e.bz > z && x < e.x + (z - e.z) * e.dx / e.dz && (yes = !yes);
   return yes;
 }
 var sites = [
@@ -94,7 +2387,13 @@ var sites = [
   ["La Feria", "Taquillas", -3, 68, 12222777],
   ["Barrio del R\xEDo", "Pensi\xF3n R\xEDo", -77, 47, 9330262],
   ["Terminal Oeste", "Aduana", -101, -4, 4680047]
-].map(([name2, label, x, z, color], i) => ({ name: name2, label, x, z, color, zone: i + 3 })), rooms = [
+].map(([name2, label, x, z, color], i) => ({ name: name2, label, x, z, color, zone: i + 3 })), westernRooms = plots.map(([i, x, z, label]) => ({
+  ...corridors[i],
+  x,
+  z,
+  label: label || corridors[i].label,
+  main: !label
+})), westernSites = westernRooms.slice(0, corridors.length), allSites = [...sites, ...westernSites], islandRooms = [
   ...sites,
   ...[
     ["Cafeter\xEDa", -40, -42],
@@ -107,12 +2406,25 @@ var sites = [
     z,
     zone: [4, 5, 7, 9][i],
     color: [11696963, 4818816, 9590855, 5269378][i]
-  }))
-], roomAt = (p) => rooms.find((r) => Math.abs(p.x - r.x) < 7 && Math.abs(p.z - r.z) < 5), outer = (p) => Math.abs(p.x) > 75 || p.z < -22 || p.z > 21;
+  })),
+  ...westernRooms
+], rooms = [...islandRooms, ...farmsteads], nearRooms = /* @__PURE__ */ new Map(), roomKey = (x, z) => Math.floor(x / 16) * 4096 + Math.floor(z / 16);
+for (let r of rooms)
+  for (let a = Math.floor((r.x - 7) / 16); a <= Math.floor((r.x + 7) / 16); a++)
+    for (let b = Math.floor((r.z - 5) / 16); b <= Math.floor((r.z + 5) / 16); b++) {
+      let key = a * 4096 + b;
+      nearRooms.has(key) || nearRooms.set(key, []), nearRooms.get(key).push(r);
+    }
+var roomAt = (p) => nearRooms.get(roomKey(p.x, p.z))?.find((r) => Math.abs(p.x - r.x) < 7 && Math.abs(p.z - r.z) < 5), outer = (p) => Math.abs(p.x) > 75 || p.z < -22 || p.z > 21;
 function coastZone(p) {
   if (p.x > 133) return p.x < 172 ? 11 : 12;
+  if (p.x < -122) {
+    let r = roomAt(p);
+    if (r) return r.zone;
+  }
+  if (p.x < -615) return township(p.x, p.z).zone;
   let best = 1 / 0, zone = 0;
-  for (let s of sites) {
+  for (let s of p.x < -120 ? allSites : sites) {
     let ds = (s.x - p.x) ** 2 + (s.z - p.z) ** 2;
     ds < best && (best = ds, zone = s.zone);
   }
@@ -123,15 +2435,16 @@ function outerColliders(box2) {
     for (let sign of [-1, 1]) box2(cave.x + sign * 4.05, cave.z, 1.9, 17.5, "roca", cave.zone);
     box2(cave.x, cave.z - 8.3, 9.3, 1.85, "roca", cave.zone);
   }
-  for (let r of rooms) {
+  function interior(r) {
     let add = (dx, dz, w, d, kind) => box2(r.x + dx, r.z + dz, w, d, kind, r.zone);
     for (let s of [-1, 1]) {
       add(6.88 * s, 0, 0.24, 10, "muro");
-      for (let v of [-1, 1]) add(4.05 * v, 4.88 * s, 5.9, 0.24, "muro");
+      for (let v2 of [-1, 1]) add(4.05 * v2, 4.88 * s, 5.9, 0.24, "muro");
       add(6.1 * s, -2 * s, 1.05, 3.8, "armario");
     }
     add(0, 0.15, 4, 0.22, "tabique"), add(-3.9, -2.5, 2.1, 1.1, "mesa"), add(3.9, 2.7, 2.2, 1.15, "mesa");
   }
+  rooms.slice(0, 12).forEach(interior);
   for (let [x, z, w, d, kind] of [
     [-88, -44, 3, 11, "carga"],
     [-79, -34, 11, 3, "carga"],
@@ -186,9 +2499,14 @@ function outerColliders(box2) {
     let trees2 = [];
     for (let j = 0; j < n; j++) {
       let a = rand() * 6.28, radius2 = Math.sqrt(rand()) * d, x = cx + Math.cos(a) * radius2, z = cz + Math.sin(a) * radius2;
-      !onLand(x, z) || caveAt({ x, z }) || caves.some((c) => Math.abs(c.x - x) < 5.5 && Math.abs(c.z - z) < 9.7) || x > 143 && Math.abs(x - 156) < 2 && z < 15 || roads.some((path) => path.some(([u, v]) => Math.hypot(u - x, v - z) < 3.05)) || rooms.some((r) => Math.abs(x - r.x) < 9 && Math.abs(z - r.z) < 7) || trees2.some((t) => Math.hypot(t.x - x, t.z - z) < 2.6) || (trees2.push({ x, z }), box2(x, z, 0.72, 0.72, rand() < 0.52 ? "pino" : "roble", coastZone({ x, z })));
+      !onLand(x, z) || caveAt({ x, z }) || caves.some((c) => Math.abs(c.x - x) < 5.5 && Math.abs(c.z - z) < 9.7) || x > 143 && Math.abs(x - 156) < 2 && z < 15 || roads.slice(0, 14).some((path2) => path2.some(([u, v2]) => Math.hypot(u - x, v2 - z) < 3.05)) || rooms.some((r) => Math.abs(x - r.x) < 9 && Math.abs(z - r.z) < 7) || trees2.some((t) => Math.hypot(t.x - x, t.z - z) < 2.6) || (trees2.push({ x, z }), box2(x, z, 0.72, 0.72, rand() < 0.52 ? "pino" : "roble", coastZone({ x, z })));
     }
   }
+  westernRooms.forEach(interior);
+  for (let entry of scenery) box2(...entry);
+  for (let [x, z, id] of groves) box2(x, z, 0.72, 0.72, id ? "roble" : "pino", coastZone({ x, z }));
+  farmsteads.forEach(interior);
+  for (let p of roadProps) box2(p.x, p.z, p.w, p.d, p.kind, p.zone);
 }
 function smooth(points) {
   let out = [];
@@ -351,19 +2669,187 @@ var roads = [
     [186, 15],
     [186, 9],
     [188, 5]
-  ]
-].map(smooth), widthAt = (i) => i === 0 ? 5.25 : i === 1 ? 4.6 : i === 11 ? 4.2 : i > 11 ? 3.5 : 4.22;
-function roadDistance(x, z, ignore = -1) {
-  let closest = 1 / 0;
-  for (let [k, path] of roads.entries())
-    if (k !== ignore)
-      for (let i = 1; i < path.length; i++) {
-        let a = path[i - 1], b = path[i];
-        if (Math.abs(x - a[0]) > 12 || Math.abs(z - a[1]) > 12) continue;
-        let u = b[0] - a[0], v = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * u + (z - a[1]) * v) / (u * u + v * v || 1))), dist = Math.sqrt((x - a[0] - t * u) ** 2 + (z - a[1] - t * v) ** 2) - widthAt(k) * 0.5;
-        closest = Math.min(closest, dist);
+  ],
+  ...westernRoads
+].map(smooth), widthAt = (i) => i >= 14 ? westernWidth(i - 14) : i === 0 ? 5.25 : i === 1 ? 4.6 : i === 11 ? 4.2 : i > 11 ? 3.5 : 4.22, roadTiles = /* @__PURE__ */ new Map(), cell = (x) => Math.floor(x / 16);
+for (let [k, path2] of roads.entries())
+  for (let i = 1; i < path2.length; i++) {
+    let [x, z] = path2[i - 1], [xx, zz] = path2[i], u = xx - x, v2 = zz - z, seg = { k, x, z, u, v: v2, inv: 1 / (u * u + v2 * v2 || 1), width: widthAt(k) * 0.5 };
+    for (let a = cell(Math.min(x, xx) - 12); a <= cell(Math.max(x, xx) + 12); a++)
+      for (let b = cell(Math.min(z, zz) - 12); b <= cell(Math.max(z, zz) + 12); b++) {
+        let key = a * 4096 + b;
+        roadTiles.has(key) || roadTiles.set(key, []), roadTiles.get(key).push(seg);
       }
+  }
+function roadDistance(x, z, ignore = -1) {
+  let closest = x < -498 ? distanceToLane(x, z) : 1 / 0, paths = roadTiles.get(cell(x) * 4096 + cell(z));
+  if (!paths) return closest;
+  for (let s of paths) {
+    if (s.k === ignore) continue;
+    let dx = x - s.x, dz = z - s.z, t = Math.max(0, Math.min(1, (dx * s.u + dz * s.v) * s.inv)), dist = Math.sqrt((dx - t * s.u) ** 2 + (dz - t * s.v) ** 2) - s.width;
+    dist < closest && (closest = dist);
+  }
   return closest;
+}
+
+// game/regions.js
+var city = [
+  ["Instituto Arce", -60, 1, -2],
+  ["Las Torres", -30, 1, -1],
+  ["Distrito 06", 0, 13, 0],
+  ["Estaci\xF3n Sur", 30, 1, 1],
+  ["Parque del Este", 60, 1, 2]
+].map(([name2, x, z, zone]) => ({ name: name2, x, z, zone, region: "Distrito" })), destinations = [
+  city[2],
+  ...city.filter((t) => t.zone !== 0),
+  ...sites.map((o) => ({ ...o, region: "Costa" })),
+  ...caves.map((o) => ({ ...o, region: "Islas" })),
+  ...westernSites.map((o) => ({ ...o, region: "Oeste" })),
+  ...ruralHubs.map((o) => ({ ...o, region: biomes[o.biome][0] }))
+], destinationsByZone = new Map(destinations.map((o) => [o.zone, o]));
+function arrival(zone) {
+  let o = destinationsByZone.get(zone) || destinations[0];
+  return o.zone >= 3 && ![11, 12].includes(o.zone) ? { x: o.x, z: o.z + 2.35, yaw: Math.PI } : o.zone === 11 || o.zone === 12 ? { x: o.x, z: o.z + 3.1, yaw: Math.PI } : { x: o.x, z: o.z, yaw: 0 };
+}
+
+// game/local-index.js
+function localIndex(list, size = 24) {
+  let cells2 = /* @__PURE__ */ new Map(), cell2 = (x) => Math.floor(x / size);
+  list.forEach((v2, i) => {
+    let key = cell2(v2.x) * 4096 + cell2(v2.z);
+    cells2.has(key) || cells2.set(key, []), cells2.get(key).push(i);
+  });
+  let index = {
+    visit(x, z, r, callback) {
+      for (let a = cell2(x - r); a <= cell2(x + r); a++) for (let b = cell2(z - r); b <= cell2(z + r); b++) {
+        let bucket = cells2.get(a * 4096 + b);
+        if (bucket)
+          for (let i of bucket) {
+            let v2 = list[i];
+            Math.abs(v2.x - x) <= r && Math.abs(v2.z - z) <= r && callback(v2, i);
+          }
+      }
+    },
+    find(x, z, r, predicate) {
+      let best = -1;
+      return index.visit(x, z, r, (v2, i) => {
+        (best < 0 || i < best) && predicate(v2, i) && (best = i);
+      }), best;
+    },
+    at(x, z, r, predicate) {
+      return list[index.find(x, z, r, predicate)];
+    }
+  };
+  return index;
+}
+
+// game/woods.js
+var patches = /* @__PURE__ */ new Map(), vegetation = {
+  bosque: 54,
+  pinar: 44,
+  sierra: 19,
+  paramo: 7,
+  costa: 15,
+  ruina: 18,
+  vega: 12,
+  valle: 27
+};
+function canopy(i, j) {
+  if (i >= -13) return [];
+  let key = tileId(i, j);
+  if (patches.has(key)) return patches.get(key);
+  let out = [];
+  patches.size >= 512 && patches.delete(patches.keys().next().value), patches.set(key, out);
+  let px = i * tileSize, pz = j * tileSize, t = township(px + 24, pz + 24), rand = seededStream(key ^ 348778), count = Math.floor(vegetation[t.biome] * (0.48 + rand() * 0.84));
+  for (let a = 0; a < count; a++) {
+    let x = px + 1.5 + rand() * 45, z = pz + 1.5 + rand() * 45;
+    if (x > -664 || !onLand(x, z) || atPlot(x, z, 3.8) || distanceToLane(x, z) < 2.13 || out.some((v2) => (v2.x - x) ** 2 + (v2.z - z) ** 2 < 8))
+      continue;
+    let type = rand() < 0.12 ? 2 : rand() < 0.14 ? 3 : ["pinar", "sierra", "costa"].includes(t.biome) ? 0 : 1, ref = 1e6 + ((i + 120) * 128 + j + 60) * 128 + a;
+    out.push({
+      x,
+      z,
+      w: 0.68,
+      d: 0.68,
+      h: 4.6 + rand() * 6.7,
+      zone: t.zone,
+      kind: type === 1 ? "roble" : "pino",
+      type,
+      ref
+    });
+  }
+  return out;
+}
+function wildTree(x, z, r, state) {
+  if (x > -653) return;
+  let tree;
+  return cellsAround(x, z, r + 0.34, r + 0.34, (key, i, j) => {
+    for (let t of canopy(i, j))
+      if (Math.abs(t.x - x) < r + 0.34 && Math.abs(t.z - z) < r + 0.34 && !state?.cut?.includes(t.ref))
+        return tree = t, !0;
+  }), tree;
+}
+function woodsBlock(a, b, r, state) {
+  if (Math.min(a.x, b.x) > -652) return !1;
+  let dx = b.x - a.x, dz = b.z - a.z;
+  return cellsAround(
+    (a.x + b.x) / 2,
+    (a.z + b.z) / 2,
+    Math.abs(dx) / 2 + r + 0.34,
+    Math.abs(dz) / 2 + r + 0.34,
+    (key, i, j) => {
+      for (let t of canopy(i, j)) {
+        let x = t.x - a.x, z = t.z - a.z, w = 0.34 + r;
+        if (Math.abs(x - dx / 2) <= w + Math.abs(dx) / 2 && Math.abs(z - dz / 2) <= w + Math.abs(dz) / 2 && Math.abs(x * dz - z * dx) <= w * (Math.abs(dx) + Math.abs(dz)) && !state?.cut?.includes(t.ref))
+          return !0;
+      }
+    }
+  );
+}
+
+// game/local-nav.js
+var directions = [
+  [1, 0],
+  [0, 1],
+  [-1, 0],
+  [0, -1],
+  [1, 1],
+  [1, -1],
+  [-1, 1],
+  [-1, -1]
+];
+function ruralStep(a, goal, clear, blocked2, state) {
+  let grid = /* @__PURE__ */ new Map(), heap = [], step2 = 1.15, best, dest = goal;
+  function offer(parent, i, j, d) {
+    let key = i * 512 + j;
+    if ((grid.get(key) ?? 1 / 0) <= d) return;
+    let x = a.x + i * step2, z = a.z + j * step2, dist = Math.hypot(x - dest.x, z - dest.z), q = { x, z, i, j, d, parent, dist, f: d + dist / step2 };
+    if (parent && (blocked2(x, z, 0.326, state) || !clear(parent, q, 0.32, state))) return;
+    grid.set(key, d);
+    let lo = 0, hi = heap.length;
+    for (; lo < hi; ) {
+      let n2 = lo + hi >> 1;
+      heap[n2].f > q.f ? lo = n2 + 1 : hi = n2;
+    }
+    heap.splice(lo, 0, q);
+  }
+  offer(null, 0, 0, 0);
+  let n = 0;
+  for (; heap.length && n++ < 900; ) {
+    let q = heap.pop();
+    if (!(grid.get(q.i * 512 + q.j) < q.d)) {
+      if ((!best || q.dist < best.dist) && (best = q), q.parent && q.dist < 30 && clear(q, dest, 0.32, state)) {
+        best = q;
+        break;
+      }
+      for (let [i, j] of directions) offer(q, q.i + i, q.j + j, q.d + (i && j ? Math.SQRT2 : 1));
+    }
+  }
+  if (best && best.parent) {
+    for (; best.parent.parent && !clear(a, best, 0.32, state); ) best = best.parent;
+    return { x: best.x, z: best.z };
+  }
+  return goal;
 }
 
 // game/world.js
@@ -376,6 +2862,8 @@ var shelter = { x: 0, z: 13 }, clamp = (n, min, max) => Math.max(min, Math.min(m
 ];
 zones.push(...sites.map((s) => [s.name, s.label]));
 zones.push(...caves.map((c) => [c.name, c.name]));
+zones.push(...westernSites.map((s) => [s.name, s.label]));
+zones.push(...townships.map((t) => [t.name, t.label]));
 var district = (p) => outer(p) ? coastZone(p) : clamp(Math.floor((p.x + 15) / 30), -2, 2), districts = [-2, -1, 0, 1, 2], obstacles = [], box = (x, z, w, d, kind, zone) => obstacles.push({ x, z, w, d, kind, zone });
 for (let n of districts) {
   let u = n * 30;
@@ -434,7 +2922,7 @@ var loot = [
   ["tent", -2, 56, "Recoger caja", "pack"],
   ["bunker", -95, 42, "Abrir equipaje", "pack"],
   ["drift", -77, -61, "Recoger caja", "pack"]
-].map(([id, x, z, label, kind]) => ({ id, x, z, label, kind })), missions = [
+].map(([id, x, z, label, kind]) => ({ id, x, z, label, kind })), lootNear = localIndex(loot), missions = [
   [
     "Frecuencia muerta",
     "Recupera la radio en Urgencias",
@@ -471,7 +2959,7 @@ var indoor = (p) => outer(p) ? !!roomAt(p) || !!caveAt(p) : Math.abs(p.x - distr
 function query(x, z, w, d, cb) {
   for (let i = Math.floor((x - w) / 8); i <= Math.floor((x + w) / 8); i++)
     for (let j = Math.floor((z - d) / 8); j <= Math.floor((z + d) / 8); j++)
-      if (cb(i * 100 + j)) return !0;
+      if (cb(i * 4096 + j)) return !0;
   return !1;
 }
 for (let o of obstacles)
@@ -479,16 +2967,19 @@ for (let o of obstacles)
     cells.has(key) || cells.set(key, []), cells.get(key).push(o);
   });
 var edges = /* @__PURE__ */ new Map(), terrain = /* @__PURE__ */ new Map();
-for (let e of coastEdges)
+for (let e of shoreEdges)
   query((e.x + e.bx) / 2, (e.z + e.bz) / 2, Math.abs(e.dx) / 2 + 1, Math.abs(e.dz) / 2 + 1, (k) => {
     edges.has(k) || edges.set(k, []), edges.get(k).push(e);
   });
 function obstacleAt(w, x, z, r = 0.32) {
-  return w?.structures?.find((o) => ![0, 4, 16].includes(o.k) && !o.open && Math.abs(x - o.x) < o.w * 0.5 + r && Math.abs(z - o.z) < o.d * 0.5 + r);
+  return w?.structures?.find(
+    (o) => ![0, 4, 16].includes(o.k) && !o.open && Math.abs(x - o.x) < o.w * 0.5 + r && Math.abs(z - o.z) < o.d * 0.5 + r
+  );
 }
 function blocked(x, z, r = 0.32, state, ignoreBuild = !1) {
-  if (!ignoreBuild && obstacleAt(state, x, z, r) || !Number.isFinite(x + z) || x < -122 || x > 201 || Math.abs(z) > 91) return !0;
-  let key = Math.floor(x / 8) * 100 + Math.floor(z / 8), border = edges.get(key);
+  if (!ignoreBuild && obstacleAt(state, x, z, r) || !Number.isFinite(x + z) || x < continentBounds.left || x > continentBounds.right || z < continentBounds.top || z > continentBounds.bottom)
+    return !0;
+  let key = Math.floor(x / 8) * 4096 + Math.floor(z / 8), border = edges.get(key);
   if (border) {
     if (!onLand(x, z)) return !0;
     for (let e of border) {
@@ -496,12 +2987,14 @@ function blocked(x, z, r = 0.32, state, ignoreBuild = !1) {
       if ((x - e.x - e.dx * t) ** 2 + (z - e.z - e.dz * t) ** 2 < r * r) return !0;
     }
   } else if (terrain.has(key) || terrain.set(key, onLand(x, z)), !terrain.get(key)) return !0;
-  return query(
+  return x < -650 && wildTree(x, z, r, state) ? !0 : query(
     x,
     z,
     r,
     r,
-    (k) => cells.get(k)?.some((o) => !state?.cut?.includes(o.ref) && Math.abs(x - o.x) < o.w / 2 + r && Math.abs(z - o.z) < o.d / 2 + r)
+    (k) => cells.get(k)?.some(
+      (o) => !state?.cut?.includes(o.ref) && Math.abs(x - o.x) < o.w / 2 + r && Math.abs(z - o.z) < o.d / 2 + r
+    )
   );
 }
 function move(p, x, z, doors, state) {
@@ -509,7 +3002,7 @@ function move(p, x, z, doors, state) {
 }
 function line(a, b, r = 0, state) {
   let dx = b.x - a.x, dz = b.z - a.z;
-  return state?.structures?.some((o) => {
+  return woodsBlock(a, b, r, state) || state?.structures?.some((o) => {
     if (![1, 2, 3, 14].includes(o.k) || o.open) return !1;
     let x = o.x - a.x, z = o.z - a.z, w = o.w / 2 + r, d = o.d / 2 + r;
     return Math.abs(x - dx / 2) <= w + Math.abs(dx) / 2 && Math.abs(z - dz / 2) <= d + Math.abs(dz) / 2 && Math.abs(x * dz - z * dx) <= w * Math.abs(dz) + d * Math.abs(dx);
@@ -522,8 +3015,8 @@ function line(a, b, r = 0, state) {
       let coast2 = edges.get(k);
       if (coast2)
         for (let edge of coast2) {
-          let { x, z, dx: u, dz: v, length } = edge, l = Math.hypot(dx, dz), sa = (x - a.x) * dz - (z - a.z) * dx, sb = sa + u * dz - v * dx, da = (a.x - x) * v - (a.z - z) * u, db = da + dx * v - dz * u;
-          if (Math.min(sa, sb) <= r * l && Math.max(sa, sb) >= -r * l && Math.min(da, db) <= r * length && Math.max(da, db) >= -r * length && Math.max(a.x, b.x) + r >= Math.min(x, x + u) && Math.min(a.x, b.x) - r <= Math.max(x, x + u) && Math.max(a.z, b.z) + r >= Math.min(z, z + v) && Math.min(a.z, b.z) - r <= Math.max(z, z + v))
+          let { x, z, dx: u, dz: v2, length } = edge, l = Math.hypot(dx, dz), sa = (x - a.x) * dz - (z - a.z) * dx, sb = sa + u * dz - v2 * dx, da = (a.x - x) * v2 - (a.z - z) * u, db = da + dx * v2 - dz * u;
+          if (Math.min(sa, sb) <= r * l && Math.max(sa, sb) >= -r * l && Math.min(da, db) <= r * length && Math.max(da, db) >= -r * length && Math.max(a.x, b.x) + r >= Math.min(x, x + u) && Math.min(a.x, b.x) - r <= Math.max(x, x + u) && Math.max(a.z, b.z) + r >= Math.min(z, z + v2) && Math.min(a.z, b.z) - r <= Math.max(z, z + v2))
             return !0;
         }
       let list = cells.get(k);
@@ -541,14 +3034,23 @@ function line(a, b, r = 0, state) {
 var corners = [], net = /* @__PURE__ */ new Map();
 function addCorner(p) {
   if (blocked(p.x, p.z, 0.37)) return;
-  p.links = [];
-  let k = Math.floor(p.x / 12) * 100 + Math.floor(p.z / 12);
+  p.links = null;
+  let k = Math.floor(p.x / 12) * 4096 + Math.floor(p.z / 12);
   net.has(k) || net.set(k, []), net.get(k).push(p), corners.push(p);
 }
 for (let o of obstacles)
-  for (let i of [-1, 1])
-    for (let j of [-1, 1]) addCorner({ x: o.x + i * (o.w / 2 + 0.56), z: o.z + j * (o.d / 2 + 0.56) });
-for (let x = -120; x <= 200; x += 10) for (let z = -85; z <= 86; z += 10) addCorner({ x, z });
+  if (!(o.zone >= 31)) {
+    if (o.zone >= 13 && (o.kind === "pino" || o.kind === "roble")) {
+      let sign = o.ref % 2 ? 1 : -1;
+      addCorner({ x: o.x + 1, z: o.z + sign }), addCorner({ x: o.x - 1, z: o.z - sign });
+      continue;
+    }
+    for (let i of [-1, 1])
+      for (let j of [-1, 1]) addCorner({ x: o.x + i * (o.w / 2 + 0.56), z: o.z + j * (o.d / 2 + 0.56) });
+  }
+for (let x = Math.ceil(islandBounds.left / 10) * 10; x <= islandBounds.right; x += 10)
+  for (let z = Math.ceil(islandBounds.top / 10) * 10 + 5; z <= islandBounds.bottom; z += 10)
+    addCorner({ x, z });
 for (let e of coastEdges)
   for (let t of [0.2, 0.5, 0.8])
     addCorner({
@@ -556,21 +3058,36 @@ for (let e of coastEdges)
       z: e.z + e.dz * t + e.dx * 1.1 / e.length
     });
 function adjacent(a, visit) {
-  let key = Math.floor(a.x / 12) * 100 + Math.floor(a.z / 12);
+  let key = Math.floor(a.x / 12) * 4096 + Math.floor(a.z / 12);
   for (let i = -1; i <= 1; i++)
     for (let j = -1; j <= 1; j++) {
-      let list = net.get(key + i * 100 + j);
-      if (list) for (let v of list) visit(v);
+      let list = net.get(key + i * 4096 + j);
+      if (list) for (let v2 of list) visit(v2);
     }
 }
-for (let a of corners)
-  adjacent(a, (b) => {
-    if (a.x < b.x || a.x === b.x && a.z <= b.z) return;
-    let d = distance(a, b);
-    d < 15 && line(a, b, 0.334) && (a.links.push({ b, d }), b.links.push({ b: a, d }));
-  });
+function connections(a) {
+  if (a.links) return a.links;
+  let links = a.links = [];
+  return adjacent(a, (b) => {
+    let d2 = (a.x - b.x) ** 2 + (a.z - b.z) ** 2;
+    d2 > 4e-4 && d2 < 225 && line(a, b, 0.334) && links.push({ b, d: Math.sqrt(d2) });
+  }), links;
+}
 function pinAt(x, z) {
   if (!blocked(x, z, 0.4) && !doorsBlock(x, z, barriers())) return { x, z };
+  if (x < -540) {
+    for (let d = 0.7; d <= 19; d += 0.7)
+      for (let k = 0; k < 24; k++) {
+        let u = x + Math.sin(k * Math.PI / 12) * d, v2 = z + Math.cos(k * Math.PI / 12) * d;
+        if (!blocked(u, v2, 0.4)) return { x: u, z: v2 };
+      }
+    let best2 = 1 / 0, point4;
+    for (let t of townships) {
+      let d = (t.x - x) ** 2 + (t.z - z) ** 2;
+      d < best2 && (point4 = { x: t.x, z: t.z }, best2 = d);
+    }
+    return point4;
+  }
   let best = 1 / 0, point3 = shelter;
   for (let a of corners) {
     let d = (x - a.x) ** 2 + (z - a.z) ** 2;
@@ -579,8 +3096,9 @@ function pinAt(x, z) {
   return { x: point3.x, z: point3.z };
 }
 var search = 0;
-function waypoint(a, b) {
-  if (line(a, b, 0.319)) return b;
+function waypoint(a, b, state) {
+  if (line(a, b, 0.319, state)) return b;
+  if (a.x < -540 || b.x < -540) return ruralStep(a, b, line, blocked, state);
   let q = [], stamp = ++search, enqueue = (n, cost, first) => {
     if (n.stamp === stamp && cost >= n.cost) return;
     n.stamp = stamp, n.cost = cost, n.first = first;
@@ -591,15 +3109,15 @@ function waypoint(a, b) {
     }
     q.splice(l, 0, { n, f, cost });
   };
-  for (adjacent(a, (v) => {
-    let d = distance(v, a);
-    d > 0.082 && line(a, v, 0.319) && enqueue(v, d, v);
+  for (adjacent(a, (v2) => {
+    let d = distance(v2, a);
+    d > 0.082 && line(a, v2, 0.319) && enqueue(v2, d, v2);
   }); q.length; ) {
     let { n, cost } = q.pop();
     if (!(n.cost < cost)) {
       if (Math.abs(b.x - n.x) < 19 && Math.abs(b.z - n.z) < 19 && line(n, b, 0.319))
         return { x: n.first.x, z: n.first.z };
-      for (let e of n.links) enqueue(e.b, cost + e.d, n.first);
+      for (let e of connections(n)) enqueue(e.b, cost + e.d, n.first);
     }
   }
   return b;
@@ -626,11 +3144,133 @@ function doorsBlock(x, z, doors = []) {
 }
 function materialAt(x, z, doors) {
   if (doorsBlock(x, z, doors)) return "cristal";
-  let o = obstacles.find(
-    (o2) => Math.abs(x - o2.x) < o2.w * 0.5 + 0.09 && Math.abs(z - o2.z) < o2.d * 0.5 + 0.09
-  );
+  let o = cells.get(Math.floor(x / 8) * 4096 + Math.floor(z / 8))?.find((o2) => Math.abs(x - o2.x) < o2.w * 0.5 + 0.09 && Math.abs(z - o2.z) < o2.d * 0.5 + 0.09);
   return o?.kind === "auto" || o?.kind === "tren" ? "metal" : o?.kind === "caja" || o?.kind === "estante" ? "madera" : o?.kind === "arbol" ? "hojas" : "piedra";
 }
+
+// game/starting-kit.js
+var professions = {
+  civil: ["Equipo est\xE1ndar, sin bonificaciones.", {}, []],
+  doctor: ["Botiquines, ant\xEDdoto y m\xE1s curaci\xF3n.", { rescate: 2, serum: 1, bandage: 2 }, [5]],
+  carpenter: ["Herramientas, materiales extra y m\xE1s madera al talar.", { kit: 3 }, [2, 7]],
+  courier: ["Mochila, provisiones y menor consumo de energ\xEDa.", { water: 2, food: 2 }, [2, 7]],
+  ranger: ["Botas, bengalas y pisada m\xE1s silenciosa.", { flare: 2, lure: 2 }, [6]],
+  mechanic: ["Piezas y menor consumo de combustible.", { kit: 4 }, [7]],
+  rescuer: ["Chaleco, casco y suministros de emergencia.", { rescate: 1, shield: 1 }, [0, 1]],
+  nomad: ["Mochila, agua y menor consumo de provisiones.", { water: 2, food: 2 }, [2]]
+};
+function spawnPoint(w, slot = 0, coop = !1, p) {
+  let zone = w.rules?.region || 0, pos = arrival(zone), test = (x, z) => !blocked(x, z, 0.39, w) && !Object.values(w.players).some((q) => q !== p && q.online && distance(q, { x, z }) < 0.625), adjust = (dx, dz) => ({ x: pos.x + dx, z: pos.z + dz, yaw: pos.yaw });
+  if (!zone) {
+    let first = adjust(coop ? (slot - 2.5) * 0.62 : slot * 0.65, 0);
+    if (!blocked(first.x, first.z, 0.35, w)) return first;
+  }
+  let offsets = [[0, 0], [0.75, 0], [-0.75, 0], [0, 0.78], [0.75, 0.78], [-0.75, 0.78], [0, -0.8], [0.75, -0.8], [-0.75, -0.8]];
+  for (let i = 0; i < offsets.length; i++) {
+    let v2 = adjust(...offsets[(i + slot) % offsets.length]);
+    if (test(v2.x, v2.z)) return v2;
+  }
+  for (let r = 1; r < 14; r++) for (let j = 0; j < 20; j++) {
+    let v2 = adjust(r * Math.sin(j * Math.PI / 10), r * Math.cos(j * Math.PI / 10));
+    if (test(v2.x, v2.z)) return v2;
+  }
+  return pos;
+}
+function applyKit(p, r) {
+  let [, add, gear] = professions[r.task] || professions.civil;
+  if (p.role = r.task, p.hp = r.health, p.stress = r.trauma, p.infection = r.fever, p.energy = r.energy, p.credits = r.credits, p.wood = r.wood + (r.task === "carpenter" ? 8 : 0), p.fuel = r.cans, r.bag) p.inventory = { ...r.bag };
+  else for (let [k, v2] of Object.entries(add)) p.inventory[k] += v2;
+  return p.gear = r.armor ? [...r.armor] : [.../* @__PURE__ */ new Set([...p.gear, ...gear])], p.owned = [.../* @__PURE__ */ new Set([...p.owned, ...p.gear])], p.stock = p.stock.map((n) => Math.round(n * r.reserves)), p.paint = r.paint, p.slot = r.primary, p.wheel = p.slot < 4 ? [0, 1, 2, 3] : [p.slot, 1, 2, 3], p.slot >= 7 && p.licenses.push(p.slot), p.config[p.slot] = { paint: p.paint, optic: p.optic, brace: p.brace }, p;
+}
+function startPlayer(w, p, slot) {
+  w.mode === "practice" || w.pitch || (Object.assign(p, spawnPoint(w, slot, !!w.coop, p)), p.explored = [w.rules.region], p.camps = [0], applyKit(p, w.rules));
+}
+
+// game/rules.js
+var percent = (label, values, base = 1) => [label, values, values.map((v2) => v2 === 0 ? "Sin efecto" : Math.round(v2 * 100) + " %"), base], numbers = (label, values, base, unit = "") => [label, values, values.map((v2) => String(v2) + unit), base], pace = [0.5, 0.75, 1, 1.25, 1.5, 2], multiplier = [0, 0.5, 1, 1.5, 2], choices = {
+  region: ["Lugar de aparici\xF3n", destinations.map((o) => o.zone), destinations.map((o) => o.name), 0],
+  start: ["Hora de inicio", [7, 16, 22, 0, 3, 5, 9, 12, 14, 18, 19, 20], ["07 h \xB7 Amanecer", "16 h \xB7 Tarde", "22 h \xB7 Noche", "00 h \xB7 Medianoche", "03 h \xB7 Madrugada", "05 h \xB7 Alba", "09 h \xB7 Ma\xF1ana", "12 h \xB7 Mediod\xEDa", "14 h \xB7 Sol alto", "18 h \xB7 Ocaso", "19 h \xB7 Crep\xFAsculo", "20 h \xB7 Anochecer"], 16],
+  weather: ["Clima", ["seco", "variable", "lluvia", "niebla", "tormenta"], ["Despejado", "Variable por regiones", "Lluvia", "Niebla", "Tormenta"], "variable"],
+  time: ["Ciclo de 24 horas", [0.5, 1, 2, 5, 10, 0], ["6 min", "12 min", "24 min", "60 min", "120 min", "Hora fija"], 1],
+  fronts: ["Cambio de clima", [900, 2400, 5400, 10800], ["Cada 30 s", "Cada 80 s", "Cada 3 min", "Cada 6 min"], 2400],
+  moon: ["Luz de noche", [0.038, 0.09, 0.19, 0.32], ["Sin luna", "Creciente", "Luna llena", "Noche clara"], 0.09],
+  events: ["Sucesos imprevistos", [0, 1, 0.5, 2], ["Desactivados", "Habituales", "Espaciados", "Frecuentes"], 1],
+  density: ["Cantidad de zombis", [0, 0.55, 1, 1.6, 2], ["Ninguno", "Pocos", "Normal", "Muchos", "Extrema"], 1],
+  damage: ["Da\xF1o recibido", [0.6, 1, 1.45, 0.25, 2.1], ["Suave", "Normal", "Cr\xEDtico", "Muy bajo", "Letal"], 1],
+  vitality: percent("Resistencia del infectado", [0.5, 0.75, 1, 1.5, 2, 3, 5]),
+  pace: percent("Velocidad del infectado", pace),
+  vision: percent("Alcance visual", pace),
+  hearing: percent("Sensibilidad al ruido", multiplier),
+  persistence: percent("Memoria de rastreo", [0.4, 0.7, 1, 1.5, 2.5]),
+  hive: ["Coordinaci\xF3n de horda", [0, 1, 2], ["Aislados", "Cooperan", "Alerta extendida"], 1],
+  rush: ["Velocidad nocturna", [1, 1.16, 1.34, 1.7], ["Como de d\xEDa", "Mayor", "R\xE1pida", "Fren\xE9tica"], 1.16],
+  arrivals: ["Nuevos encuentros", [0, 0.5, 1, 1.6, 2.5], ["Solo residentes", "Raros", "Normales", "Frecuentes", "Constantes"], 1],
+  strain: ["Variedad dominante", ["all", "walkers", "runners", "stalkers", "armoured", "mutants"], ["Todas", "Errantes", "Corredores", "Acechadores", "Blindados", "Mutantes"], "all"],
+  safety: ["Radio inicial protegido", [5, 9, 16, 26, 38], ["5 m", "9 m", "16 m", "26 m", "38 m"], 9],
+  task: ["Oficio", ["civil", "doctor", "carpenter", "courier", "ranger", "mechanic", "rescuer", "nomad"], ["Civil", "Sanitario", "Carpintero", "Mensajero", "Guardabosques", "Mec\xE1nico", "Rescatista", "N\xF3mada"], "civil"],
+  health: numbers("Salud inicial", [25, 50, 75, 90, 100], 100, " PV"),
+  trauma: numbers("Estr\xE9s inicial", [0, 15, 35, 60, 85], 15, " %"),
+  fever: numbers("Infecci\xF3n inicial", [0, 10, 25, 50, 70], 0, " %"),
+  energy: numbers("Energ\xEDa inicial", [30, 60, 80, 100], 100, " %"),
+  credits: numbers("Cr\xE9ditos iniciales", [0, 120, 360, 600, 1e3, 2500, 5e3], 360, " CR"),
+  wood: numbers("Madera inicial", [0, 4, 8, 16, 32, 64, 128], 8),
+  cans: numbers("Bidones iniciales", [0, 1, 2, 4, 8], 1),
+  supplies: ["Hambre y sed", [0, 1, 1.6, 0.5, 2.3], ["Desactivadas", "Normales", "Intensas", "Reducidas", "Extremas"], 1],
+  fatigue: percent("Acumulaci\xF3n de fatiga", multiplier),
+  stress: percent("Presi\xF3n psicol\xF3gica", multiplier),
+  infection: percent("Contagio y fiebre", multiplier),
+  medical: percent("Eficacia de curas", pace),
+  xenTime: percent("Duraci\xF3n del alivio Xen", pace),
+  stride: percent("Ritmo a pie", [0.75, 0.9, 1, 1.12, 1.25, 1.5]),
+  drain: percent("Coste de correr y saltar", multiplier),
+  recharge: percent("Recuperar energ\xEDa", pace),
+  footstep: percent("Ruido de pasos", multiplier),
+  loot: ["Bot\xEDn", [0.6, 1, 1.75, 2.5], ["Escaso", "Normal", "Abundante", "Reservas m\xE1ximas"], 1],
+  reserves: percent("Reservas iniciales", [0, 0.25, 0.5, 1, 2, 4]),
+  wear: percent("Desgaste del equipo", multiplier),
+  primary: ["Equipo inicial", Array.from({ length: 14 }, (_, i) => i), ["Carabina", "Pistola", "Escopeta", "Porra", "Bruma", "D\xE1rsena", "Centinela", "Sniper", "Vector", "Lince", "Atlas", "Cuervo", "Mistral", "Basti\xF3n"], 0],
+  paint: ["Acabado", [0, 1, 2, 3, 4, 5, 6], ["Pizarra", "Arena", "Acero", "Bosque", "\xD3xido", "Nieve", "Costa"], 0],
+  harvest: ["Materiales de tala", [1, 2, 4, 6], ["Normal", "Doble", "Cu\xE1druple", "Seis veces"], 1],
+  build: percent("Coste de construcci\xF3n", [0, 0.5, 1, 1.5, 2]),
+  reinforce: percent("Solidez de estructuras", [0.5, 1, 2, 4]),
+  refund: percent("Recuperar al desmontar", [0, 0.25, 0.5, 0.75, 1], 0.5),
+  growing: ["Tiempo de cosecha", [600, 1200, 2400, 5400], ["20 s", "40 s", "80 s", "3 min"], 2400],
+  fuel: percent("Dep\xF3sitos al crear el mundo", [0, 0.1, 0.25, 0.5, 0.75, 1]),
+  consumption: percent("Consumo de veh\xEDculos", [0, 0.25, 0.5, 1, 1.5, 2]),
+  handling: ["Ayuda al conducir", ["tour", "safe", "sport", "classic"], ["Ruta \xB7 alta", "Paseo \xB7 sin ca\xEDda por giro", "Deportiva", "Cl\xE1sica \xB7 exigente"], "tour"],
+  falls: percent("Da\xF1o al caer de la moto", multiplier),
+  travel: ["Viaje entre refugios", ["off", "ration", "free"], ["A pie o en veh\xEDculo", "Una raci\xF3n", "Gratis"], "ration"],
+  recovery: numbers("Reaparici\xF3n en sala", [10, 20, 45, 5, 90], 20, " s"),
+  rescue: numbers("Tiempo de auxilio", [1, 2, 4, 6, 9], 2, " s"),
+  seats: numbers("Tama\xF1o de sala", [2, 3, 4, 5, 6], 6, " plazas"),
+  voiceRange: numbers("Distancia de voz", [6, 12, 19, 24, 36, 48], 19, " m")
+};
+var goods = { xen: 1, xenB: 0, rescate: 1, bandage: 2, water: 1, food: 1, serum: 0, kit: 0, lure: 2, echo: 3, flare: 1, smoke: 1, stun: 1, shield: 1 };
+function normalizeRules(raw) {
+  let out = {};
+  for (let [key, [, list, , fallback]] of Object.entries(choices)) out[key] = list.includes(raw?.[key]) ? raw[key] : fallback;
+  if (raw?.bag && typeof raw.bag == "object" && !Array.isArray(raw.bag)) {
+    out.bag = {};
+    for (let [key, value] of Object.entries(goods)) {
+      let v2 = raw.bag[key];
+      out.bag[key] = Number.isInteger(v2) && v2 >= 0 && v2 <= 12 ? v2 : value;
+    }
+  }
+  return Array.isArray(raw?.armor) && (out.armor = [...new Set(raw.armor.filter((v2) => Number.isInteger(v2) && v2 >= 0 && v2 <= 7))].sort((a, b) => a - b)), out;
+}
+function chooseSeed(raw, fallback = 0) {
+  return Number.isInteger(raw) && raw >= 0 && raw <= 999999 ? raw : fallback;
+}
+var presets = [
+  ["Costa cl\xE1sica", "La campa\xF1a original desde el Distrito 06.", {}],
+  ["Kil\xF3metro cero", "Mec\xE1nico en El Desfiladero con autonom\xEDa extra.", { region: 31, task: "mechanic", consumption: 0.25, cans: 4, start: 7, weather: "variable", time: 5, primary: 8, credits: 600, armor: [2, 3, 4, 5] }],
+  ["La \xFAltima guardia", "Noche sin luna entre infectados que cazan en grupo.", { region: 18, task: "rescuer", start: 22, moon: 0.038, weather: "niebla", density: 1.6, hive: 2, vitality: 1.5, hearing: 1.5, arrivals: 1.6, primary: 10, loot: 0.6 }],
+  ["Colonia", "Reserva de madera y cosechas r\xE1pidas en Los Girasoles.", { region: 62, task: "carpenter", wood: 64, build: 0.5, harvest: 4, growing: 600, refund: 1, reinforce: 2, density: 0.55, time: 5, weather: "seco", start: 9 }],
+  ["Zona cero", "Mutantes, recursos escasos y fiebre en la f\xE1brica.", { region: 43, task: "doctor", health: 75, fever: 25, density: 1.6, strain: "mutants", infection: 1.5, loot: 0.6, weather: "tormenta", start: 5, credits: 120 }],
+  ["Ruta libre", "Explora y construye sin infectados ni necesidades.", { region: 34, task: "nomad", density: 0, supplies: 0, fatigue: 0, drain: 0, build: 0, weather: "seco", start: 12, time: 0, travel: "free", consumption: 0, falls: 0 }],
+  ["Contrarreloj", "Cruza la cordillera hacia la costa antes de la noche.", { region: 68, task: "courier", weather: "variable", start: 14, drain: 0.5, consumption: 0.5, footstep: 0.5, density: 1.6, arrivals: 1.6, safety: 16, primary: 11 }],
+  ["Sin margen", "Empiezas herido, casi sin material y sin viaje r\xE1pido.", { region: 69, health: 25, energy: 60, trauma: 60, credits: 0, wood: 0, primary: 3, reserves: 0.25, armor: [], loot: 0.6, travel: "off", bag: Object.fromEntries(Object.keys(goods).map((k) => [k, k === "bandage" || k === "food" ? 1 : 0])) }]
+];
 
 // game/modtools.js
 var objectNames = [
@@ -665,34 +3305,34 @@ var objectNames = [
   recarga: "reload"
 };
 function toolsMod(raw) {
-  let num2 = (v, a, b, d) => {
-    if (v === void 0 && d !== void 0) return d;
-    if (!Number.isFinite(v) || v < a || v > b) throw Error("Valor de mod fuera del rango");
-    return v;
-  }, pick = (v, list2) => {
-    if (!list2.includes(v)) throw Error("Opci\xF3n de bloque no v\xE1lida");
-    return v;
-  }, label = (v) => {
-    if (typeof v != "string" || !v.trim() || v.length > 42 || /[<>\p{C}]/u.test(v))
+  let num2 = (v2, a, b, d) => {
+    if (v2 === void 0 && d !== void 0) return d;
+    if (!Number.isFinite(v2) || v2 < a || v2 > b) throw Error("Valor de mod fuera del rango");
+    return v2;
+  }, pick = (v2, list2) => {
+    if (!list2.includes(v2)) throw Error("Opci\xF3n de bloque no v\xE1lida");
+    return v2;
+  }, label = (v2) => {
+    if (typeof v2 != "string" || !v2.trim() || v2.length > 42 || /[<>\p{C}]/u.test(v2))
       throw Error("Texto de bloque inv\xE1lido");
-    return v.trim();
-  }, list = (v, n) => {
-    if (v === void 0) return [];
-    if (!Array.isArray(v) || v.length > n) throw Error("Demasiados bloques");
-    return v;
-  }, pos = (v) => ({ x: num2(v.x, -118, 199), z: num2(v.z, -87, 86) }), zonas = list(raw.zonas, 8).map((v) => ({
-    nombre: label(v.nombre),
-    ...pos(v),
-    radio: num2(v.radio, 1, 65, 6)
-  })), objetos = list(raw.objetos, 32).map((v) => ({
-    tipo: pick(v.tipo, objectNames),
-    ...pos(v),
-    giro: pick(v.giro ?? 0, [0, 1, 2, 3])
+    return v2.trim();
+  }, list = (v2, n) => {
+    if (v2 === void 0) return [];
+    if (!Array.isArray(v2) || v2.length > n) throw Error("Demasiados bloques");
+    return v2;
+  }, pos = (v2) => ({ x: num2(v2.x, continentBounds.left, continentBounds.right), z: num2(v2.z, continentBounds.top, continentBounds.bottom) }), zonas = list(raw.zonas, 8).map((v2) => ({
+    nombre: label(v2.nombre),
+    ...pos(v2),
+    radio: num2(v2.radio, 1, 65, 6)
+  })), objetos = list(raw.objetos, 32).map((v2) => ({
+    tipo: pick(v2.tipo, objectNames),
+    ...pos(v2),
+    giro: pick(v2.giro ?? 0, [0, 1, 2, 3])
   }));
-  if (objetos.filter((v) => ["tanque", "moto"].includes(v.tipo)).length > 8)
+  if (objetos.filter((v2) => ["tanque", "moto"].includes(v2.tipo)).length > 8)
     throw Error("M\xE1ximo ocho veh\xEDculos adicionales");
-  let funciones = list(raw.funciones, 16).map((v) => {
-    let funcion = pick(v.funcion, [
+  let funciones = list(raw.funciones, 16).map((v2) => {
+    let funcion = pick(v2.funcion, [
       "ocultar",
       "renombrar",
       "crearBoton",
@@ -704,24 +3344,24 @@ function toolsMod(raw) {
       "ritmo"
     ]), b = {
       funcion,
-      cuando: pick(v.cuando ?? "siempre", [
+      cuando: pick(v2.cuando ?? "siempre", [
         "siempre",
         "estadio",
         "refugio",
         ...zonas.map((o) => o.nombre)
       ])
     };
-    return ["renombrar", "ocultar"].includes(funcion) && (b.boton = pick(v.boton, Object.keys(buttons))), ["renombrar", "crearBoton", "alEntrar"].includes(funcion) && (b.texto = label(v.texto)), funcion === "crearBoton" && (b.accion = pick(v.accion, ["saltar", "luz", "chutar", "eco", "usar", "postura"])), funcion === "suministro" && (b.objeto = pick(v.objeto, ["water", "food", "bandage", "echo", "wood"]), b.cantidad = pick(v.cantidad ?? 1, [1, 2, 3, 4, 5])), funcion === "alarma" && (b.radio = num2(v.radio, 3, 42, 18)), funcion === "clima" && (b.tiempo = pick(v.tiempo, ["seco", "lluvia", "niebla", "tormenta"])), funcion === "ritmo" && (b.factor = num2(v.factor, 0.55, 1.35, 1)), funcion === "camara" && Object.assign(b, {
-      vista: pick(v.vista, ["primera", "tercera", "cenital"]),
-      distancia: num2(v.distancia, 1, 9, 3.8),
-      altura: num2(v.altura, 0, 5, 1.3),
-      lateral: num2(v.lateral, -2, 2, 0.4),
-      fov: num2(v.fov, 55, 98, 73)
+    return ["renombrar", "ocultar"].includes(funcion) && (b.boton = pick(v2.boton, Object.keys(buttons))), ["renombrar", "crearBoton", "alEntrar"].includes(funcion) && (b.texto = label(v2.texto)), funcion === "crearBoton" && (b.accion = pick(v2.accion, ["saltar", "luz", "chutar", "eco", "usar", "postura"])), funcion === "suministro" && (b.objeto = pick(v2.objeto, ["water", "food", "bandage", "echo", "wood"]), b.cantidad = pick(v2.cantidad ?? 1, [1, 2, 3, 4, 5])), funcion === "alarma" && (b.radio = num2(v2.radio, 3, 42, 18)), funcion === "clima" && (b.tiempo = pick(v2.tiempo, ["seco", "lluvia", "niebla", "tormenta"])), funcion === "ritmo" && (b.factor = num2(v2.factor, 0.55, 1.35, 1)), funcion === "camara" && Object.assign(b, {
+      vista: pick(v2.vista, ["primera", "tercera", "cenital"]),
+      distancia: num2(v2.distancia, 1, 9, 3.8),
+      altura: num2(v2.altura, 0, 5, 1.3),
+      lateral: num2(v2.lateral, -2, 2, 0.4),
+      fov: num2(v2.fov, 55, 98, 73)
     }), b;
   });
-  if (funciones.filter((v) => v.funcion === "crearBoton").length > 3)
+  if (funciones.filter((v2) => v2.funcion === "crearBoton").length > 3)
     throw Error("M\xE1ximo tres botones nuevos");
-  if (new Set(zonas.map((v) => v.nombre)).size !== zonas.length || zonas.some((v) => ["siempre", "estadio", "refugio"].includes(v.nombre)))
+  if (new Set(zonas.map((v2) => v2.nombre)).size !== zonas.length || zonas.some((v2) => ["siempre", "estadio", "refugio"].includes(v2.nombre)))
     throw Error("Usa nombres de zona \xFAnicos y no reservados");
   return { objetos, zonas, funciones };
 }
@@ -749,8 +3389,8 @@ function generateObjects(w, m) {
     });
   }
 }
-function applies(w, p, v) {
-  return v.cuando === "siempre" || v.cuando === "estadio" && w.pitch || v.cuando === "refugio" && distance(p, { x: 0, z: 13 }) < 5 || w.mod.zonas.some((z) => z.nombre === v.cuando && distance(z, p) <= z.radio);
+function applies(w, p, v2) {
+  return v2.cuando === "siempre" || v2.cuando === "estadio" && w.pitch || v2.cuando === "refugio" && distance(p, { x: 0, z: 13 }) < 5 || w.mod.zonas.some((z) => z.nombre === v2.cuando && distance(z, p) <= z.radio);
 }
 function localRule(w, p, kind) {
   let rules = w.mod?.funciones;
@@ -797,47 +3437,56 @@ function surfaceAt(b) {
 function steadyVehicle(b) {
   b.steer = 0, b.course = b.yaw, b.lean = 0, b.slip = 0, b.load = 0, b.speed = 0, b.brake = !1;
 }
-function integrateBike(b, c, weather, surface2 = surfaceAt(b), grade = 0) {
-  let wet = weather === "lluvia" || weather === "tormenta", road = surfaces[surface2], heavy = b.kind !== "moto", grip = (wet ? road.wet : road.dry) * g, forward = clamp(c.z || 0, -1, 1), steering = clamp(c.x || 0, -1, 1);
+function integrateBike(b, c, weather, surface2 = surfaceAt(b), grade = 0, consumption = 1, handling = "tour") {
+  let wet = weather === "lluvia" || weather === "tormenta", road = surfaces[surface2], heavy = b.kind !== "moto", grip = (wet ? road.wet : road.dry) * g, soft = handling === "tour" || handling === "safe", assisted = !heavy && handling !== "classic", forward = clamp(c.z || 0, -1, 1), steering = clamp(c.x || 0, -1, 1);
   b.surface = surface2, b.wet = wet, b.brake = !!(c.fire || c.stance || b.speed * forward < -0.25), b.course ??= b.yaw, b.steer = towards(b.steer || 0, steering, dt * (Math.abs(steering) < 0.1 ? 10 : 6.8));
-  let top = heavy ? 7 : 15.5, motor = (b.fuel ? 1 : 0) * forward * (heavy ? 3.9 : 6.7) * clamp(1.38 - Math.abs(b.speed) / top, 0.32, 1), drag = road.roll + 35e-4 * b.speed * b.speed, prev = b.speed, target = b.brake ? 0 : b.speed + dt * (motor - grade * g), force = b.brake ? towards(b.speed, 0, 9.3 * dt) : towards(target, 0, drag * dt);
-  b.speed = clamp(towards(b.speed, force, grip * dt), -3.8, top);
+  let top = heavy ? 7 : 15.5, motor = (b.fuel ? 1 : 0) * forward * (heavy ? 3.9 : 6.7) * clamp(1.38 - Math.abs(b.speed) / top, 0.32, 1), drag = road.roll + 35e-4 * b.speed * b.speed, prev = b.speed, target = b.brake ? 0 : b.speed + dt * (motor - grade * g), force = b.brake ? towards(b.speed, 0, 9.3 * dt) : towards(target, 0, drag * dt), steeringEffort = Math.abs(b.steer) * clamp(Math.abs(b.speed) / 5, 0, 1), reserve = assisted ? 1 - (soft ? 0.56 : 0.33) * steeringEffort : 1;
+  b.speed = clamp(towards(b.speed, force, grip * dt * reserve), -3.8, top);
   let forwardAccel = (b.speed - prev) / dt, capacity = Math.sqrt(Math.max(0, grip * grip - forwardAccel * forwardAccel)), speed = Math.abs(b.speed);
-  b.fuel = Math.max(0, b.fuel - speed * 96e-5);
+  b.fuel = Math.max(0, b.fuel - speed * 96e-5 * consumption);
   let turn = heavy ? 0.51 * b.steer * clamp(b.speed / 2, -1, 1) : b.speed / 1.39 * Math.tan(0.55 * b.steer / (1 + Math.pow(speed / 6, 1.66)));
+  if (assisted && speed > 1.4) {
+    let exposure = clamp((speed - (soft ? 10 : 7)) / (soft ? 4 : 5), 0, 1), corner = Math.pow(Math.abs(b.steer), soft ? 4 : 2), loss = (soft ? 0.54 : 0.97) * exposure * corner, maxRate = capacity / speed * 0.982 + loss * (wet ? 0.83 : 0.46);
+    turn = clamp(turn, -maxRate, maxRate);
+    let oversteer = angle(b.yaw - b.course), correcting = turn * oversteer <= 0 || Math.abs(steering) < 0.68;
+    if (correcting || handling === "safe" || speed < (soft ? 10 : 7)) {
+      let recover2 = clamp(oversteer * (correcting ? 3.8 : 1.5), -0.7, 0.7);
+      turn -= recover2;
+    }
+  }
   b.yaw += turn * dt;
   let diff = angle(b.yaw - b.course), limit = capacity * dt / Math.max(0.05, speed);
   heavy || speed < 1.4 ? b.course = b.yaw : b.course += clamp(diff, -limit, limit);
   let lateral = speed * turn;
   b.load = clamp(Math.hypot(lateral, forwardAccel) / grip, 0, 2.4);
-  let skid = angle(b.yaw - b.course);
-  b.slip = heavy ? 0 : clamp(Math.abs(skid) * Math.min(1, speed / 6) / 0.28, 0, 1.2), b.slip > 0 && (b.speed = towards(b.speed, 0, b.slip * 1.3 * dt));
+  let skid = angle(b.yaw - b.course), tolerance = assisted ? soft ? 0.59 : 0.42 : 0.28;
+  b.slip = heavy ? 0 : clamp(Math.abs(skid) * Math.min(1, speed / 6) / tolerance, 0, 1.2), b.slip > 0 && (b.speed = towards(b.speed, 0, b.slip * 1.3 * dt));
   let lean = heavy ? 0 : clamp(-Math.atan2(lateral, g), -0.83, 0.83);
-  return b.lean = (b.lean || 0) + (lean - (b.lean || 0)) * (1 - Math.exp(-dt * 7)), !heavy && speed > 4.5 && b.slip >= 1;
+  return b.lean = (b.lean || 0) + (lean - (b.lean || 0)) * (1 - Math.exp(-dt * 7)), !heavy && handling !== "safe" && speed > (soft ? 10 : assisted ? 7 : 4.5) && b.slip >= 1;
 }
 function travelBike(w, b, c, weather) {
-  let ahead = elevation(b.x + Math.sin(b.yaw) * 0.65, b.z - Math.cos(b.yaw) * 0.65), grade = clamp((ahead - elevation(b.x, b.z)) / 0.65, -0.26, 0.26), skid = integrateBike(b, c, weather, surfaceAt(b), grade), heavy = b.kind !== "moto", impact = 0;
+  let ahead = elevation(b.x + Math.sin(b.yaw) * 0.65, b.z - Math.cos(b.yaw) * 0.65), grade = clamp((ahead - elevation(b.x, b.z)) / 0.65, -0.26, 0.26), handling = w.rules?.handling ?? "tour", crashSpeed = handling === "classic" ? 6.2 : handling === "sport" ? 8.5 : handling === "safe" ? 14 : 11, skid = integrateBike(b, c, weather, surfaceAt(b), grade, (w.rules?.consumption ?? 1) * (w.players?.[b.rider]?.role === "mechanic" ? 0.65 : 1), handling), heavy = b.kind !== "moto", impact = 0;
   for (let k = 0; k < 4; k++) {
     let dx = Math.sin(b.course) * b.speed / 120, dz = -Math.cos(b.course) * b.speed / 120, x = b.x + dx, z = b.z + dz, hit = (x2, z2) => blocked(x2, z2, heavy ? 0.95 : 0.455, w) || doorsBlock(x2, z2, w.doors);
     if (hit(x, z)) {
       let a = hit(x, b.z), d = hit(b.x, z);
-      impact = a === d ? Math.abs(b.speed) : 120 * Math.abs(a ? dx : dz), !skid && (heavy || impact < 6.2) && steadyVehicle(b);
+      impact = a === d ? Math.abs(b.speed) : 120 * Math.abs(a ? dx : dz), !skid && (heavy || impact < crashSpeed) && (!heavy && handling !== "classic" && a !== d && impact < Math.abs(b.speed) * 0.53 ? (a ? b.z = z : b.x = x, b.speed *= 0.85, b.course = b.yaw = a ? Math.round(b.course / Math.PI) * Math.PI : Math.PI * 0.5 + Math.round((b.course - Math.PI * 0.5) / Math.PI) * Math.PI, b.slip = b.steer = 0) : steadyVehicle(b));
       break;
     }
     b.x = x, b.z = z;
   }
-  return !heavy && (skid || impact >= 6.2) ? impact >= 6.2 ? "impact" : "slip" : "";
+  return !heavy && (skid || impact >= crashSpeed) ? impact >= crashSpeed ? "impact" : "slip" : "";
 }
 function releaseBike(b, reason) {
   b.rider = null, b.skid = b.lean < 0 ? -1 : 1, b.spin = clamp(angle(b.yaw - b.course) * 4, -1.3, 1.3), b.speed *= reason === "impact" ? 0.15 : 0.57, b.lean = b.steer = b.slip = b.load = 0;
 }
 function slideBike(w, b) {
-  let wet = b.wet, v = towards(b.speed, 0, (wet ? 4.7 : 6.6) * dt), d = 0.5 * (b.speed + v) * dt, course = b.course ?? b.yaw, x = b.x + Math.sin(course) * d, z = b.z - Math.cos(course) * d;
+  let wet = b.wet, v2 = towards(b.speed, 0, (wet ? 4.7 : 6.6) * dt), d = 0.5 * (b.speed + v2) * dt, course = b.course ?? b.yaw, x = b.x + Math.sin(course) * d, z = b.z - Math.cos(course) * d;
   if (blocked(x, z, 0.44, w) || doorsBlock(x, z, w.doors)) {
     b.speed = 0;
     return;
   }
-  b.x = x, b.z = z, b.speed = v, b.yaw += (b.spin || 0) * dt, b.spin = (b.spin || 0) * 0.94;
+  b.x = x, b.z = z, b.speed = v2, b.yaw += (b.spin || 0) * dt, b.spin = (b.spin || 0) * 0.94;
 }
 
 // game/expedition.js
@@ -848,7 +3497,7 @@ var trees = obstacles.filter((o) => ["pino", "roble"].includes(o.kind)), fair = 
   { x: 5, z: 61.5, y: 2.5 },
   { x: 31.08, z: 9.2, y: 1.55, shirt: !0 },
   ...rooms.map((r, i) => ({ x: r.x - 2.22, z: r.z + 5.33, y: i % 2 ? 2.36 : 2.66, shirt: i % 2 === 0 }))
-], panes = rooms.flatMap((r) => [-1, 1].flatMap((sign) => [-1, 1].map((s) => ({ x: r.x + s * 4.3, z: r.z + sign * 5.172, y: 1.8 })))), pieces = [
+], panes = rooms.flatMap((r) => [-1, 1].flatMap((sign) => [-1, 1].map((s) => ({ x: r.x + s * 4.3, z: r.z + sign * 5.172, y: 1.8 })))), windowsNear = localIndex(panes), fabricNear = localIndex(curtains), treesNear = localIndex(trees), pieces = [
   ["Suelo", 2, 2, 0.082, 2],
   ["Pared", 3, 2, 2.38, 0.13],
   ["Ventana", 3, 2, 2.38, 0.14],
@@ -866,9 +3515,11 @@ var trees = obstacles.filter((o) => ["pino", "roble"].includes(o.kind)), fair = 
   ["Estante", 3, 1.19, 1.85, 0.49],
   ["Sof\xE1", 4, 1.7, 0.98, 0.79],
   ["Trampa de pulso", 3, 1.28, 0.05, 1.28]
-], poses = [[2.45, 10.05], [-1.95, -8], [8.3, 3.8], [63, -38], [-9.5, 50], [97, 2], [151, 15]], vehicle = (x, z, i, kind = "moto", yaw = 0) => ({ id: "m" + i, x, z, yaw, kind, speed: 0, fuel: 100, skid: 0 });
+], poses = [[2.45, 10.05], [-1.95, -8], [8.3, 3.8], [63, -38], [-9.5, 50], [97, 2], [151, 15], ...westernBikes, ...townBikes], vehicle = (x, z, i, kind = "moto", yaw = 0) => ({ id: "m" + i, x, z, yaw, kind, speed: 0, fuel: 100, skid: 0 });
 function initExpedition(w) {
-  w.cut ??= [], w.structures ??= [], w.structureId ??= 0, w.holes ??= {}, w.shattered ??= [], w.rags ??= [], w.harms ??= {}, w.fairUntil ??= 0, w.bikes ??= w.mode === "practice" ? [] : poses.filter(([x, z]) => !blocked(x, z, 0.59)).map(([x, z], i) => vehicle(x, z, i));
+  w.cut ??= [], w.structures ??= [], w.structureId ??= 0, w.holes ??= {}, w.shattered ??= [], w.rags ??= [], w.harms ??= {}, w.fairUntil ??= 0, w.territoryVersion || (w.bikes ??= [], w.mode !== "practice" && !w.pitch && poses.filter(([x, z]) => !blocked(x, z, 0.59)).forEach(([x, z], i) => {
+    !w.bikes.some((b) => b.id === "m" + i || distance(b, { x, z }) < 1.4) && !blocked(x, z, 0.59, w) && w.bikes.push({ ...vehicle(x, z, i), fuel: 100 * (w.rules?.fuel ?? 1) });
+  }), w.territoryVersion = 1);
   for (let p of Object.values(w.players))
     p.wood ??= 8, p.fuel ??= 1;
 }
@@ -878,21 +3529,28 @@ function localWeather(w, p, weather) {
 }
 function storms(w) {
   let time = w.tick / 1160 + w.seed % 6 * 0.41;
-  return [{ x: 46 * Math.sin(time), z: 26 * Math.cos(0.8 * time), r: 39 }, { x: 118 + 31 * Math.cos(time), z: -8 + 47 * Math.sin(time), r: 33 }, { x: -79 + 12 * Math.sin(time), z: 44 * Math.cos(time), r: 29 }];
+  return [
+    { x: 46 * Math.sin(time), z: 26 * Math.cos(0.8 * time), r: 39 },
+    { x: 118 + 31 * Math.cos(time), z: -8 + 47 * Math.sin(time), r: 33 },
+    { x: -79 + 12 * Math.sin(time), z: 44 * Math.cos(time), r: 29 },
+    { x: -220 + 57 * Math.sin(0.63 * time), z: 126 * Math.sin(0.42 * time), r: 67 },
+    { x: -357 + 58 * Math.cos(time * 0.7), z: -93 + 82 * Math.sin(time * 0.77), r: 82 },
+    { x: -448 + 74 * Math.cos(time * 0.56), z: 66 + 94 * Math.sin(time * 0.7), r: 88 }
+  ];
 }
 function plan(w, p, index, rot = 0) {
   let row = pieces[index];
   if (!row) return;
-  let [, cost, a, h, b] = row, r = rot % 2, x = p.x + Math.sin(p.yaw) * 2.22, z = p.z - Math.cos(p.yaw) * 2.22;
+  let [, base, a, h, b] = row, cost = Math.ceil(base * (w.rules?.build ?? 1)), maxLife = Math.ceil((index <= 4 ? 9 : 5) * (w.rules?.reinforce || 1)), r = rot % 2, x = p.x + Math.sin(p.yaw) * 2.22, z = p.z - Math.cos(p.yaw) * 2.22;
   [0, 4].includes(index) ? (x = Math.round(x / 2) * 2, z = Math.round(z / 2) * 2) : [1, 2, 3, 12].includes(index) ? (x = r ? Math.round((x - 1) / 2) * 2 + 1 : Math.round(x / 2) * 2, z = r ? Math.round(z / 2) * 2 : Math.round((z - 1) / 2) * 2 + 1) : (x = Math.round(x * 4) / 4, z = Math.round(z * 4) / 4);
-  let o = { x, z, w: r ? b : a, d: r ? a : b, h, k: index, rot, life: index <= 4 ? 9 : 5, cost }, why = "", bad = (text) => {
+  let o = { x, z, w: r ? b : a, d: r ? a : b, h, k: index, rot, life: maxLife, maxLife, cost }, why = "", bad = (text) => {
     why || (why = text);
   };
   w.structures.length >= 128 && bad("L\xEDmite de 128 piezas"), (!outer(o) || indoor(o) || onBridge(x, z) || roadDistance(x, z) < Math.max(a, b) * 0.51) && bad("Busca terreno libre fuera de la calzada"), Math.abs(elevation(x - 1, z - 1) - elevation(x + 1, z + 1)) > 0.32 && bad("Demasiada pendiente");
   for (let i of [-0.49, 0, 0.49]) for (let j of [-0.49, 0, 0.49]) blocked(x + o.w * i, z + o.d * j, 0.07, w, !0) && bad("Terreno ocupado");
   index !== 0 && index !== 4 && Object.values(w.players).some((q) => q.hp && Math.abs(q.x - x) < o.w / 2 + 0.38 && Math.abs(q.z - z) < o.d / 2 + 0.38) && bad("Apartaos un poco"), ![0, 4].includes(index) && w.enemies.some((e) => e.hp && Math.abs(e.x - x) < o.w * 0.5 + 0.38 && Math.abs(e.z - z) < o.d * 0.5 + 0.38) && bad("Hay un infectado en la zona"), (loot.some((q) => distance(q, o) < 1.43) || w.bikes.some((q) => distance(q, o) < 1.2)) && bad("Acceso reservado");
-  for (let v of w.structures)
-    v.k !== index && ([0, 4].includes(v.k) || [0, 4].includes(index)) || Math.abs(x - v.x) < (v.w + o.w) / 2 - 0.09 && Math.abs(z - v.z) < (v.d + o.d) / 2 - 0.09 && bad("Otra pieza ocupa ese lugar");
+  for (let v2 of w.structures)
+    v2.k !== index && ([0, 4].includes(v2.k) || [0, 4].includes(index)) || Math.abs(x - v2.x) < (v2.w + o.w) / 2 - 0.09 && Math.abs(z - v2.z) < (v2.d + o.d) / 2 - 0.09 && bad("Otra pieza ocupa ese lugar");
   return w.mode !== "free" && p.wood < cost && bad("Falta madera"), { o, why };
 }
 function worldAction(w, p) {
@@ -904,11 +3562,11 @@ function worldAction(w, p) {
   if (bike) return { act: "ride", bike, label: bike.skid ? "Levantar moto" : bike.fuel < 1 ? "Repostar" : "Subir \xB7 " + (bike.kind === "moto" ? "Moto" : "Blindado") };
   let build = w.structures.filter((o) => distance(o, p) < 2.06 && [3, 7, 8, 9, 11, 13].includes(o.k)).sort((a, b) => distance(a, p) - distance(b, p))[0];
   if (build) return { act: "furniture", build, label: { 3: build.open ? "Cerrar puerta" : "Abrir puerta", 7: "Descansar", 8: build.wood ? "Recoger reserva" : "Guardar 4 maderas", 9: "Conmutar farol", 11: "Cosechar", 13: "Fabricar piezas" }[build.k] };
-  let tree = trees.find((v) => Math.abs(p.x - v.x) < 2.2 && distance(p, v) < 2.15 && !w.cut.includes(v.ref));
-  if (tree) return { act: "tree", tree, label: "Talar \xE1rbol \xB7 +" + 6 * w.rules.harvest };
-  let rag = curtains.findIndex((v, i) => distance(p, v) < 1.81 && !w.rags.includes(i));
+  let tree = p.x < -654 ? wildTree(p.x, p.z, 1.52, w) : treesNear.at(p.x, p.z, 2.2, (v2) => distance(p, v2) < 2.15 && !w.cut.includes(v2.ref));
+  if (tree) return { act: "tree", tree, label: "Talar \xE1rbol \xB7 +" + (p.role === "carpenter" ? 8 : 6) * w.rules.harvest };
+  let rag = fabricNear.find(p.x, p.z, 1.81, (v2, i) => distance(p, v2) < 1.81 && !w.rags.includes(i));
   if (rag >= 0) return { act: "rag", rag, label: "Recuperar tela para vendas" };
-  let pane = panes.findIndex((v, i) => distance(p, v) < 1.7 && !w.shattered.includes(i));
+  let pane = windowsNear.find(p.x, p.z, 1.7, (v2, i) => distance(p, v2) < 1.7 && !w.shattered.includes(i));
   if (pane >= 0) return { act: "pane", pane, label: "Romper ventana" };
   let tent = tents.find((o) => distance(o, p) < 3.69 && !w.cut.includes(o.ref));
   if (tent) return { act: "tent", tent, label: "Desmontar carpa" };
@@ -925,7 +3583,7 @@ function act(sim, p, c) {
   }
   if (c.remove || c.repair) {
     let o2 = nearestBuild(w, p);
-    o2 ? c.remove ? (w.structures.splice(w.structures.indexOf(o2), 1), w.mode !== "free" && (p.wood += Math.ceil(o2.cost * 0.5)), sim.emit("rotura", o2), say("Materiales recuperados")) : p.wood && o2.life < 9 ? (p.wood--, o2.life = 9, say("Reparaci\xF3n terminada")) : say("Necesitas una madera y una pieza da\xF1ada") : say("Mira hacia una pieza a menos de 3,6 m");
+    o2 ? c.remove ? (w.structures.splice(w.structures.indexOf(o2), 1), w.mode !== "free" && (p.wood += Math.ceil(o2.cost * (w.rules?.refund ?? 0.5))), sim.emit("rotura", o2), say("Materiales recuperados")) : p.wood && o2.life < (o2.maxLife || 9) ? (p.wood--, o2.life = o2.maxLife || 9, say("Reparaci\xF3n terminada")) : say("Necesitas una madera y una pieza da\xF1ada") : say("Mira hacia una pieza a menos de 3,6 m");
   }
   if (!c.use && !c.ride) return !1;
   let item = worldAction(w, p);
@@ -934,7 +3592,7 @@ function act(sim, p, c) {
   if (act2 === "tree" || act2 === "tent") {
     let source = tree || tent;
     if (w.cut.includes(source.ref)) return !0;
-    w.cut.push(source.ref), p.wood += tree ? 6 * w.rules.harvest : 3, p.pickup = 0.55, sim.noise(source, 18), sim.emit("rotura", p), say("Madera \xB7 " + p.wood);
+    w.cut.push(source.ref), p.wood += tree ? (p.role === "carpenter" ? 8 : 6) * w.rules.harvest : 3, p.pickup = 0.55, sim.noise(source, 18), sim.emit("rotura", p), say("Madera \xB7 " + p.wood);
   } else if (act2 === "rag")
     w.rags.push(rag), p.inventory.bandage += 2, say("Dos vendas recuperadas");
   else if (act2 === "pane")
@@ -956,7 +3614,7 @@ function act(sim, p, c) {
     if (!b || b.rider !== p.id)
       return p.riding = null, !0;
     b && Math.abs(b.speed) > 2.7 ? say("Frena antes de bajar") : (b && (b.rider = null, steadyVehicle(b)), p.riding = null);
-  } else o && (o.k === 3 && (o.open && Object.values(w.players).some((q) => Math.abs(q.x - o.x) < o.w / 2 + 0.32 && Math.abs(q.z - o.z) < o.d / 2 + 0.32) ? say("Paso ocupado") : o.open = !o.open), o.k === 7 && (!o.rest || w.tick >= o.rest) && (p.energy = 100, p.fatigue = 0, p.stress = Math.max(0, p.stress - 45), o.rest = w.tick + 900, say("Has descansado")), o.k === 8 && (o.wood ? (p.wood += o.wood, o.wood = 0) : p.wood >= 4 ? (o.wood = 4, p.wood -= 4) : say("Necesitas cuatro maderas")), o.k === 9 && (o.on = !o.on), o.k === 11 && (!o.rest || o.rest < w.tick ? (p.inventory.food++, o.rest = w.tick + 2400, say("Una raci\xF3n")) : say("La cosecha est\xE1 creciendo")), o.k === 13 && (p.wood >= 3 ? (p.wood -= 3, p.inventory.kit++, say("Piezas fabricadas")) : say("Necesitas tres maderas")));
+  } else o && (o.k === 3 && (o.open && Object.values(w.players).some((q) => Math.abs(q.x - o.x) < o.w / 2 + 0.32 && Math.abs(q.z - o.z) < o.d / 2 + 0.32) ? say("Paso ocupado") : o.open = !o.open), o.k === 7 && (!o.rest || w.tick >= o.rest) && (p.energy = 100, p.fatigue = 0, p.stress = Math.max(0, p.stress - 45), o.rest = w.tick + 900, say("Has descansado")), o.k === 8 && (o.wood ? (p.wood += o.wood, o.wood = 0) : p.wood >= 4 ? (o.wood = 4, p.wood -= 4) : say("Necesitas cuatro maderas")), o.k === 9 && (o.on = !o.on), o.k === 11 && (!o.rest || o.rest < w.tick ? (p.inventory.food++, o.rest = w.tick + (w.rules?.growing || 2400), say("Una raci\xF3n")) : say("La cosecha est\xE1 creciendo")), o.k === 13 && (p.wood >= 3 ? (p.wood -= 3, p.inventory.kit++, say("Piezas fabricadas")) : say("Necesitas tres maderas")));
   return !0;
 }
 function nearestBuild(w, p) {
@@ -987,7 +3645,7 @@ function ride(sim, p, c, weather) {
   p.x = b.x, p.z = b.z, p.moving = !!b.speed, p.running = !1;
   let turn = Math.atan2(Math.sin(b.yaw - p.yaw), Math.cos(b.yaw - p.yaw));
   if (p.yaw += turn * (c.lookX ? 0.028 : 0.125), w.tick % 18 === 0 && Math.abs(b.speed) > 1 && sim.noise(b, b.kind !== "moto" ? 37 : 16 + Math.abs(b.speed)), fall) {
-    let injury = Math.round(4 + 0.113 * b.speed * b.speed);
+    let injury = Math.round((4 + 0.113 * b.speed * b.speed) * (w.rules?.falls ?? 1));
     p.fall = 1.18, p.hp = Math.max(1, p.hp - injury), p.riding = null, releaseBike(b, fall), sim.noise(p, 31, !0), sim.emit("caida", p, { speed: Math.abs(b.speed), reason: fall }), sim.emit("aviso", p, (fall === "impact" ? "Impacto" : "P\xE9rdida de agarre") + " \xB7 \u2212" + injury + " PV");
   }
   return !0;
@@ -1005,17 +3663,17 @@ function damageAt(sim, x, y, z) {
   let w = sim.state, o = obstacleAt(w, x, z, 0.08);
   if (o && y < o.h)
     return --o.life <= 0 ? (w.structures.splice(w.structures.indexOf(o), 1), sim.emit("rotura", o)) : sim.emit("golpe", o), !0;
-  let pane = panes.findIndex((v, i) => !w.shattered.includes(i) && Math.abs(v.z - z) < 0.11 && Math.abs(v.x - x) < 1.82 && Math.abs(v.y - y) < 0.65);
+  let pane = windowsNear.find(x, z, 1.82, (v2, i) => !w.shattered.includes(i) && Math.abs(v2.z - z) < 0.11 && Math.abs(v2.x - x) < 1.82 && Math.abs(v2.y - y) < 0.65);
   if (pane >= 0)
     return w.shattered.push(pane), sim.emit("rotura", { x, z }), sim.noise({ x, z }, 20), !0;
-  let rag = curtains.findIndex((v, i) => !w.rags.includes(i) && Math.abs(v.z - z) < 0.16 && Math.abs(v.x - x) < (v.shirt ? 0.48 : 1.07) && y > v.y - (v.shirt ? 0.89 : 1.75) && y < v.y);
+  let rag = fabricNear.find(x, z, 1.07, (v2, i) => !w.rags.includes(i) && Math.abs(v2.z - z) < 0.16 && Math.abs(v2.x - x) < (v2.shirt ? 0.48 : 1.07) && y > v2.y - (v2.shirt ? 0.89 : 1.75) && y < v2.y);
   if (rag >= 0) {
-    let v = curtains[rag], holes = w.holes[rag] ??= [];
-    return holes.length < 20 && holes.push([Math.round((x - v.x) * 100), Math.round((y - v.y) * 100)]), holes.length >= 9 && w.rags.push(rag), sim.emit("golpe", { x, z }), !0;
+    let v2 = curtains[rag], holes = w.holes[rag] ??= [];
+    return holes.length < 20 && holes.push([Math.round((x - v2.x) * 100), Math.round((y - v2.y) * 100)]), holes.length >= 9 && w.rags.push(rag), sim.emit("golpe", { x, z }), !0;
   }
-  for (let v of tents) if (!w.cut.includes(v.ref) && Math.abs(v.x - x) < 2.55 && Math.abs(v.z - z) < 2.55 && y > 0.02 && y < 3.32) {
-    let n = w.harms[v.ref] = (w.harms[v.ref] || 0) + 1;
-    return n >= 4 && w.cut.push(v.ref), sim.emit(n >= 4 ? "rotura" : "golpe", { x, z }), !0;
+  for (let v2 of tents) if (!w.cut.includes(v2.ref) && Math.abs(v2.x - x) < 2.55 && Math.abs(v2.z - z) < 2.55 && y > 0.02 && y < 3.32) {
+    let n = w.harms[v2.ref] = (w.harms[v2.ref] || 0) + 1;
+    return n >= 4 && w.cut.push(v2.ref), sim.emit(n >= 4 ? "rotura" : "golpe", { x, z }), !0;
   }
   return !1;
 }
@@ -1035,37 +3693,10 @@ function spend(p, i) {
   return !item || !Number.isInteger(i) || p.licenses.includes(i) || p.credits < item.cost ? !1 : (p.credits -= item.cost, p.licenses.push(i), p.config[i] = { paint: item.shade, optic: item.optic, brace: !1, auto: !0 }, !0);
 }
 
-// game/rules.js
-var choices = {
-  damage: ["Da\xF1o recibido", [0.6, 1, 1.45], ["Suave", "Normal", "Cr\xEDtico"]],
-  density: [
-    "Cantidad de zombis",
-    [0, 0.55, 1, 1.6, 2],
-    ["Ninguno", "Pocos", "Normal", "Muchos", "Extrema"]
-  ],
-  loot: ["Bot\xEDn", [0.6, 1, 1.75], ["Escaso", "Normal", "Abundante"]],
-  time: ["Ciclo de 24 horas", [0.5, 1, 2], ["6 min", "12 min", "24 min"]],
-  supplies: ["Hambre y sed", [0, 1, 1.6], ["Desactivadas", "Normales", "Intensas"]],
-  weather: [
-    "Clima",
-    ["seco", "variable", "lluvia", "niebla", "tormenta"],
-    ["Despejado", "Variable", "Lluvia", "Niebla", "Tormenta"]
-  ],
-  start: ["Hora de inicio", [7, 16, 22], ["Amanecer", "Tarde", "Noche"]],
-  harvest: ["Materiales de tala", [1, 2, 4], ["Normal", "Doble", "Cu\xE1druple"]],
-  recovery: ["Reaparici\xF3n", [10, 20, 45], ["10 segundos", "20 segundos", "45 segundos"]]
-};
-function normalizeRules(raw) {
-  let out = {};
-  for (let [key, [, list]] of Object.entries(choices))
-    out[key] = list.includes(raw?.[key]) ? raw[key] : ["harvest", "density"].includes(key) ? 1 : list[1];
-  return out;
-}
-
 // game/debris.js
 var radius = 0.149, floorY = (o) => (indoor(o) ? 0.105 : 0.022) + (o.piece && o.piece !== "Head" ? 0.074 : radius);
-function addPart(w, v) {
-  w.parts.length >= 16 && w.parts.shift(), w.parts.push(v);
+function addPart(w, v2) {
+  w.parts.length >= 16 && w.parts.shift(), w.parts.push(v2);
 }
 function breakAway(sim, p, e, piece = "Head") {
   let w = sim.state;
@@ -1179,16 +3810,16 @@ var bases = [
   "silbador",
   "blindado",
   "mutado"
-], modes = ["normal", "futbol", "caceria", "expedicion", "ruta"], number = (v, min, max, d) => {
-  if (v === void 0) return d;
-  if (!Number.isFinite(v) || v < min || v > max)
+], modes = ["normal", "futbol", "caceria", "expedicion", "ruta"], number = (v2, min, max, d) => {
+  if (v2 === void 0) return d;
+  if (!Number.isFinite(v2) || v2 < min || v2 > max)
     throw Error("Valor fuera del intervalo " + min + " a " + max);
-  return Math.round(v * 100) / 100;
+  return Math.round(v2 * 100) / 100;
 };
-function name(v, size = 32) {
-  if (typeof v != "string" || !v.trim() || v.length > size || /[<>\p{C}]/u.test(v))
+function name(v2, size = 32) {
+  if (typeof v2 != "string" || !v2.trim() || v2.length > size || /[<>\p{C}]/u.test(v2))
     throw Error("Texto no v\xE1lido");
-  return v.trim();
+  return v2.trim();
 }
 function normalizeMod(raw) {
   if (!raw) return null;
@@ -1251,7 +3882,7 @@ function normalizeMod(raw) {
 function adaptEnemy(w, e, index) {
   let list = w.mod?.infectados;
   if (!list?.length) return e;
-  let weight = list.reduce((s, v) => s + v.peso, 0), n = (index * 43 + w.seed * 13) % 100 * Math.max(1, weight / 100), i = list.findIndex((v) => (n -= v.peso) < 0);
+  let weight = list.reduce((s, v2) => s + v2.peso, 0), n = (index * 43 + w.seed * 13) % 100 * Math.max(1, weight / 100), i = list.findIndex((v2) => (n -= v2.peso) < 0);
   if (i < 0) return e;
   let a = list[i];
   return Object.assign(e, {
@@ -1263,12 +3894,57 @@ function adaptEnemy(w, e, index) {
   }), e;
 }
 function applyMod(w, raw) {
-  w.mod = normalizeMod(raw), w.mod && (generateObjects(w, w.mod), w.enemies.forEach((v, i) => adaptEnemy(w, v, i)), w.mod.modo === "futbol" && (w.enemies = [], w.pitch = {
+  w.mod = normalizeMod(raw), w.mod && (generateObjects(w, w.mod), w.enemies.forEach((v2, i) => adaptEnemy(w, v2, i)), w.mod.modo === "futbol" && (w.enemies = [], w.pitch = {
     score: [0, 0],
     ball: { x: 0, z: 0, y: 0.27, vx: 0, vz: 0, vy: 0, roll: 0 },
     until: 0,
     timer: 0
   }));
+}
+
+// game/residents.js
+var variation = { runners: "corredor", walkers: "errante", stalkers: "acechador", mutants: "mutado", armoured: "blindado" };
+function adaptWild(w, e, i) {
+  let r = w.rules, type = variation[r.strain];
+  return type && (i * 37 + w.seed) % 10 < 7 && (e.type = type, e.hp = kinds[type][0], e.crawl = !1), e.hp = Math.max(1, Math.round(e.hp * r.vitality)), e;
+}
+var plots2 = localIndex(farmsteads, 72), around = ["blindado", "durmiente", "mutado", "errante", "acechador", "reptante", "imitador", "silbador", "corredor", "errante", "febril", "rastreador"];
+function residents(w, live, create) {
+  if (w.pitch || w.mode === "practice" || w.mode === "free" || !w.rules.density || !live.length || w.tick % 15 !== 1 || !live.some((p) => p.x < -562) && !w.ruralActive) return;
+  let existing = /* @__PURE__ */ new Set(), cleared = w.cleared ??= [], retained = [];
+  for (let e of w.enemies) {
+    if (e.resident == null) {
+      retained.push(e);
+      continue;
+    }
+    !e.hp && !cleared.includes(e.resident) && cleared.push(e.resident), !(!live.some((p) => (p.x - e.x) ** 2 + (p.z - e.z) ** 2 <= 110 ** 2) || !e.hp && w.tick - e.fell > 81) && (existing.add(e.resident), retained.push(e));
+  }
+  w.enemies = retained;
+  let start = arrival(w.rules.region), density = w.rules.density, skip = new Set(cleared);
+  function add(cx, cz, uid, indoor2) {
+    if (existing.has(uid) || skip.has(uid)) return;
+    let rng = seededStream(w.seed + uid * 271), which = Math.floor(rng() * around.length);
+    for (let j = 0; j < 21; j++) {
+      let a = rng() * Math.PI * 2, d = indoor2 && j === 0 ? 0 : 4 + rng() * 9, x = cx + Math.sin(a) * d, z = cz + Math.cos(a) * d, pos = { x, z };
+      if (blocked(x, z, 0.46, w) || distance(pos, start) < w.rules.safety || live.some((p) => distance(p, pos) < (w.tick < 5 ? w.rules.safety : 19)) || w.enemies.some((e2) => e2.hp && Math.abs(e2.x - x) < 2 && distance(e2, pos) < 1.9)) continue;
+      let e = create(x, z, around[which], "r" + uid);
+      e.resident = uid, e.heading = a, e.patrolAt = w.tick + 36 + Math.floor(rng() * 255), adaptEnemy(w, adaptWild(w, e, uid), uid), w.enemies.push(e), existing.add(uid);
+      return;
+    }
+  }
+  for (let p of live) {
+    if (p.x > -562) continue;
+    plots2.visit(p.x, p.z, 78, (v3, i) => {
+      let count = density < 1 ? 1 : density === 1 ? 2 : density < 2 ? 3 : 4;
+      for (let n = 0; n < count; n++) add(v3.x + 2.6, v3.z + n * 4 - 2, i * 4 + n, !0);
+    });
+    let u = Math.floor(p.x / 64), v2 = Math.floor(p.z / 64);
+    for (let i = u - 1; i <= u + 1; i++) for (let j = v2 - 1; j <= v2 + 1; j++) {
+      let uid = 1e4 + (i + 90) * 96 + j + 42;
+      seededStream(uid + w.seed)() < 0.41 * density && add((i + 0.5) * 64, (j + 0.5) * 64, uid, !1);
+    }
+  }
+  w.ruralActive = existing.size > 0;
 }
 
 // game/modes.js
@@ -1284,14 +3960,14 @@ function hidden(pos, p, w) {
 }
 function arrivals(sim, players, spawn2, env) {
   let w = sim.state;
-  if (w.rules?.density === 0 || !players.length || !resident(w.mode) || w.tick < w.nextArrival) return;
+  if (w.rules?.arrivals === 0 || w.rules?.density === 0 || !players.length || !resident(w.mode) || w.tick < w.nextArrival) return;
   let center = players[w.serial % players.length], tough = w.mode === "extreme", wild = w.mode === "survival", near = w.enemies.filter((e) => e.hp && distance(e, center) < 26).length, pressured = center.hp < 39 || center.stress > 76 || near > 4 || center.stock[0] + center.stock[1] < 5, recent = w.tick - w.lastFight < 225, budget = clamp(
     4 + Number(wild) + Number(tough) * 2 + +(env.light < 0.24) + Math.floor(center.explored.length / 6) - (pressured ? 3 : 0),
     2,
     11
   );
   if (w.nextArrival = w.tick + Math.round(
-    (70 + random(w) * 120) * (tough ? 0.69 : wild ? 0.84 : 1) * (pressured ? 1.82 : 1) / (w.rules?.density || 1)
+    (70 + random(w) * 120) * (tough ? 0.69 : wild ? 0.84 : 1) * (pressured ? 1.82 : 1) / ((w.rules?.density || 1) * (w.rules?.arrivals || 1))
   ), near >= Math.round(budget * (w.rules?.density || 1)) || recent && pressured) return;
   let id = "roam" + w.serial % 32, current = w.enemies.find((e) => e.id === id);
   if (w.serial++, !(current && (current.hp && players.some((p) => distance(p, current) < 46) || w.tick - current.fell < 46)))
@@ -1313,7 +3989,7 @@ function arrivals(sim, players, spawn2, env) {
         "blindado",
         env.light < 0.24 || tough ? "mutado" : "corredor"
       ], kind = types[Math.floor(random(w) * types.length)], e = spawn2(pos.x, pos.z, kind, id);
-      adaptEnemy(w, e, w.serial), e.id = id, e.heading = a, e.patrolAt = w.tick + 20, current ? w.enemies[w.enemies.indexOf(current)] = e : w.enemies.push(e);
+      adaptEnemy(w, adaptWild(w, e, w.serial), w.serial), e.id = id, e.heading = a, e.patrolAt = w.tick + 20, current ? w.enemies[w.enemies.indexOf(current)] = e : w.enemies.push(e);
       return;
     }
 }
@@ -1321,9 +3997,9 @@ function patrol(w, e, i) {
   if (!(e.type === "durmiente" || e.type === "acechador" || w.tick < (e.patrolAt ?? 120 + i * 17))) {
     e.patrolAt = w.tick + 240 + Math.floor(random(w) * 240);
     for (let j = 0; j < 6; j++) {
-      let angle2 = random(w) * 6.283, d = 3 + random(w) * 7, v = { x: e.x + Math.sin(angle2) * d, z: e.z + Math.cos(angle2) * d };
-      if (!blocked(v.x, v.z, 0.4, w) && !doorsBlock(v.x, v.z, w.doors) && line(e, v, 0.32, w) && !crossing(e, v, w.doors)) {
-        e.target = e.way = v, e.memory = 8, e.mode = "ronda";
+      let angle2 = random(w) * 6.283, d = 3 + random(w) * 7, v2 = { x: e.x + Math.sin(angle2) * d, z: e.z + Math.cos(angle2) * d };
+      if (!blocked(v2.x, v2.z, 0.4, w) && !doorsBlock(v2.x, v2.z, w.doors) && line(e, v2, 0.32, w) && !crossing(e, v2, w.doors)) {
+        e.target = e.way = v2, e.memory = 8, e.mode = "ronda";
         return;
       }
     }
@@ -1333,7 +4009,7 @@ function hear(w, e, env) {
   let best = 0, heard;
   for (let n of w.sounds) {
     if (e.lastSound >= n.no) continue;
-    let d = distance(n, e), sensitivity = e.type === "rastreador" ? 1.42 : e.type === "durmiente" ? 0.74 : 1;
+    let d = distance(n, e), sensitivity = (w.rules?.hearing ?? 1) * (e.type === "rastreador" ? 1.42 : e.type === "durmiente" ? 0.74 : 1);
     if (d > n.r * sensitivity * 1.15) continue;
     let attenuation = (line(n, e, 0, w) ? 1 : 0.46) * (crossing(n, e, w.doors) ? 0.57 : 1), score = n.r * sensitivity * attenuation * (env.weather === "tormenta" ? 0.72 : env.weather === "lluvia" ? 0.88 : 1) * (indoor(n) && indoor(e) ? 1.09 : 1) - d;
     score > best && (best = score, heard = n);
@@ -1341,7 +4017,7 @@ function hear(w, e, env) {
   if (!heard) return;
   e.lastSound = heard.no;
   let loud = heard.priority || heard.r >= 20;
-  !loud && (e.mode === "caza" && e.memory > 2.6 || e.rush) || (e.mode = "investiga", e.rush = !!loud, e.target = { x: heard.x, z: heard.z }, e.memory = loud ? 19 : 6, e.searchDuration = loud ? 5.8 + (e.type === "rastreador" ? 3 : 0) : 2.6);
+  !loud && (e.mode === "caza" && e.memory > 2.6 || e.rush) || (e.mode = "investiga", e.rush = !!loud, e.target = { x: heard.x, z: heard.z }, e.memory = (loud ? 19 : 6) * (w.rules?.persistence || 1), e.searchDuration = (loud ? 5.8 + (e.type === "rastreador" ? 3 : 0) : 2.6) * (w.rules?.persistence || 1));
 }
 function search2(w, e, step2) {
   return e.mode === "investiga" && e.target && distance(e, e.target) < 1.55 && line(e, e.target, 0, w) && !crossing(e, e.target, w.doors) && (e.mode = "busca", e.memory = e.searchDuration ?? 4, e.way = null, e.scan = e.heading), e.mode !== "busca" ? !1 : (e.heading = e.scan + Math.sin(e.memory * 1.66) * 1.63, !0);
@@ -1382,9 +4058,9 @@ function throwEcho(sim, p) {
 }
 function echoes(sim) {
   let w = sim.state;
-  for (let v of w.throws)
-    w.tick === v.land && (sim.noise(v, 39, !0), sim.emit("estallido", v, "Eco \xB7 se\xF1al ac\xFAstica"), w.effects.push({ kind: "echo", x: v.x, z: v.z, until: w.tick + 14 }), w.effects.length > 12 && w.effects.shift());
-  w.throws = w.throws.filter((v) => v.land > w.tick);
+  for (let v2 of w.throws)
+    w.tick === v2.land && (sim.noise(v2, 39, !0), sim.emit("estallido", v2, "Eco \xB7 se\xF1al ac\xFAstica"), w.effects.push({ kind: "echo", x: v2.x, z: v2.z, until: w.tick + 14 }), w.effects.length > 12 && w.effects.shift());
+  w.throws = w.throws.filter((v2) => v2.land > w.tick);
 }
 function hitZone(e, y) {
   let height = y / sizeOf(e);
@@ -1693,7 +4369,7 @@ function combat(sim, p, c, dt4) {
     return;
   }
   if (c.reload && cat.cap && !p.stock[p.slot] && emit("aviso", "Sin reservas"), !(c.fire && (!cat.cap || p.cells > 0) && !p.cooldown && !p.consume && (p.auto || !p.held))) return;
-  p.inspect = 0, cat.cap && (p.rounds[p.slot] = --p.cells), p.shots++, practice || (p.condition[p.slot] = Math.max(20, p.condition[p.slot] - 0.28)), p.cooldown = cat.delay * (1 + (100 - p.condition[p.slot]) * 2e-3), sim.noise(p, cat.noise), emit("disparo", p.slot);
+  p.inspect = 0, cat.cap && (p.rounds[p.slot] = --p.cells), p.shots++, practice || (p.condition[p.slot] = Math.max(20, p.condition[p.slot] - 0.28 * (sim.state.rules?.wear ?? 1))), p.cooldown = cat.delay * (1 + (100 - p.condition[p.slot]) * 2e-3), sim.noise(p, cat.noise), emit("disparo", p.slot);
   let best = cat.reach, target, zone, side, sin = Math.sin(p.yaw), cos = Math.cos(p.yaw), error = (1 - p.energy / 100) * 8e-3 + p.stress * 12e-5 + (100 - p.hp) * 8e-5, assist = (p.aim ? 0.044 : 0.032) + (p.brace ? 7e-3 : 0) + (p.breath ? 6e-3 : 0) + (c.assist ? 0.02 : 0) - error;
   for (let e of sim.state.enemies) {
     if (e.hp <= 0) continue;
@@ -1723,17 +4399,18 @@ function combat(sim, p, c, dt4) {
 
 // game/identity.js
 var wardrobe = {
+  face: ["Iria", "Bruno", "Alex", "Vera"],
   style: ["Degradado", "Corto", "Recogido", "Rapado", "Ondulado", "Cresta"],
   hair: ["Negro", "Casta\xF1o", "Miel", "Cobre", "Plata", "Granate"],
   skin: ["Claro", "Oliva", "Moreno", "Oscuro"],
   jacket: ["Selva", "Pizarra", "Arena", "\xD3xido", "Oc\xE9ano", "Nieve"],
   pack: ["Carb\xF3n", "Verde", "Coyote", "Granate"]
 };
-function avatar(v) {
+function avatar(v2) {
   let out = {};
   for (let [k, list] of Object.entries(wardrobe)) {
-    let n = v?.[k];
-    out[k] = Number.isInteger(n) && n >= 0 && n < list.length ? n : 0;
+    let n = v2?.[k];
+    out[k] = Number.isInteger(n) && n >= 0 && n < list.length ? n : k === "face" ? 2 : 0;
   }
   return out;
 }
@@ -1753,7 +4430,7 @@ function crc(data) {
 }
 function readZip(bytes) {
   (bytes.length > 24576 || bytes.length < 118) && fail();
-  let v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), i = (p) => v.getUint16(p, !0), u = (p) => v.getUint32(p, !0), end = bytes.length - 22;
+  let v2 = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), i = (p) => v2.getUint16(p, !0), u = (p) => v2.getUint32(p, !0), end = bytes.length - 22;
   (u(end) !== 101010256 || i(end + 20) !== 0 || i(end + 8) !== 1 || i(end + 10) !== 1 || u(end + 4) !== 0) && fail();
   let o = u(end + 16);
   (o >= end - 45 || o + u(end + 12) !== end || u(o) !== 33639248 || u(o + 42) !== 0 || u(0) !== 67324752) && fail();
@@ -1777,22 +4454,366 @@ function parseMod(raw) {
   return readZip(Uint8Array.from(atob(raw), (c) => c.charCodeAt(0)));
 }
 
+// game/archive.js
+var records = [
+  "Nave 12 \xB7 \xABPintamos una franja naranja en el \xFAltimo remolcador. Si la ves, avisa a Mara\xBB.",
+  "Radio Costa \xB7 \xABEl repetidor funciona. Eva, estamos grabando a todos los que a\xFAn pueden decir su nombre\xBB.",
+  "Guardabosques \xB7 \xABMi hija recuerda este pinar. He atado cintas a los troncos para que encuentre el camino\xBB.",
+  "Faro \xB7 \xABLa luz no se averi\xF3. La apagu\xE9 yo cuando vi que tambi\xE9n ellos la segu\xEDan\xBB.",
+  "Bombeo \xB7 \xABEl agua volvi\xF3 a las siete. Las tuber\xEDas llevan voces desde el otro lado del canal\xBB.",
+  "Taquillas \xB7 \xABTengo dos entradas. Una es para mi hermano. La otra la guardo por si vuelve a ser \xE9l\xBB.",
+  "Pensi\xF3n R\xEDo \xB7 \xABHab\xEDa trece hu\xE9spedes. Dejaron las llaves colgadas y la cena en la mesa\xBB.",
+  "Aduana \xB7 \xABPuedo escuchar los nombres por la radio. Si conservas las cintas, todav\xEDa tenemos una ciudad\xBB."
+], memories = (w) => w.taken.filter((id) => id.startsWith("voice-")).length, trader = { id: "mara", x: 35, z: 35.6, label: "Hablar con Mara", kind: "trader" }, outposts = [
+  { x: -41.3, z: -39.4 },
+  { x: 29.5, z: -50.6 },
+  { x: -35.5, z: 37.4 },
+  ...[0, 2, 5, 6, 8, 9, 10, 12, 14, 16].map((i) => ({ x: westernSites[i].x - 1.42, z: westernSites[i].z + 2.6 })),
+  ...ruralHubs.map((r) => ({ x: r.x - 1.42, z: r.z + 2.6, zone: r.zone, name: r.name }))
+], atBase = (p) => outposts.some((o) => distance(o, p) < 1.9 && line(p, o)), deals = [
+  ["water", 1, 2],
+  ["rescate", 2, 1],
+  ["echo", 1, 2],
+  ["serum", 2, 1]
+];
+function trade(sim, p, c) {
+  let w = sim.state;
+  if (!(w.mode === "practice" || distance(p, trader) >= 2.1 || !line(p, trader)) && (c.report && memories(w) === 8 && !w.reported && (w.reported = !0, p.inventory.serum += 2, p.inventory.rescate += 2, p.inventory.kit += 5, sim.emit(
+    "historia",
+    p,
+    "Mara \xB7 \xABLos ocho mensajes est\xE1n en el aire. Escucha. La ciudad est\xE1 contestando\xBB. Recibes el acabado Costa y una reserva m\xE9dica."
+  ), sim.emit("objeto", p, "report")), Number.isInteger(c.trade) && deals[c.trade] && w.trade < 6)) {
+    let [key, cost, n] = deals[c.trade];
+    if (p.inventory.kit < cost) return;
+    p.inventory.kit -= cost, p.inventory[key] += n, w.trade++, sim.emit("aviso", p, "Mara \xB7 " + itemNames[key] + " \xD7" + n), sim.emit("objeto", p, "mara");
+  }
+}
+function supply(sim, p, o) {
+  let w = sim.state, list = o.kind === "locker" ? ["echo", "lure", "shield", "smoke", "flare", "stun"] : ["water", "bandage", "food", "rescate", "serum", "xenB"], index = Number(o.id.split("-").at(-1)) || 0, key = list[(index * 5 + w.seed) % list.length];
+  p.inventory[key] += Math.round(2 * w.rules.loot), p.inventory.kit++;
+  let bonus = (index + w.seed) % 5 === 0;
+  bonus && (p.inventory.rescate++, p.inventory.echo++), p.stock = p.stock.map(
+    (s, i) => s + Math.round(([9, 5, 3, 0, 9, 6, 4, 3, 12, 6, 4][i] || 0) * w.rules.loot)
+  ), sim.emit(
+    "aviso",
+    p,
+    (bonus ? "Alijo especial \xB7 botiqu\xEDn, granada de sonido y " : "") + itemNames[key] + " \xD7" + Math.round(2 * w.rules.loot) + " \xB7 pieza y reservas"
+  );
+}
+function leaveBag(sim, p, key) {
+  let w = sim.state;
+  return !Object.hasOwn(itemNames, key) || !p.inventory[key] || w.drops.length >= 32 || w.mode === "practice" ? !1 : (p.inventory[key]--, w.drops.push({
+    x: p.x,
+    z: p.z,
+    id: "bolsa-" + ++w.dropSerial,
+    label: "Recuperar " + itemNames[key],
+    kind: key,
+    dropped: !0,
+    personal: !0
+  }), sim.noise(p, 3), sim.emit("objeto", p, key), !0);
+}
+
+// game/journey.js
+var stations = [{ ...shelter, name: "Refugio del Distrito 06" }, ...outposts.map((o) => ({ ...o, name: o.name || roomAt(o)?.label || zones[district(o) + 2][0] }))];
+function currentStation(p) {
+  return distance(p, shelter) < 2.65 ? 0 : stations.findIndex((o, i) => i > 0 && Math.abs(o.x - p.x) < 1.9 && distance(o, p) < 1.9 && line(p, o));
+}
+function checkIn(w, p) {
+  if (w.pitch || w.mode === "practice" || w.rules.travel === "off") return;
+  let i = currentStation(p);
+  p.camps ??= [0], i >= 0 && !p.camps.includes(i) && p.camps.push(i);
+}
+function transfer(w, p, key) {
+  let target = stations[key];
+  if (!target || w.pitch || w.mode === "practice" || w.rules.travel === "off" || p.riding || p.fair || p.carried || !p.hp) return "Viaje no disponible";
+  let current = currentStation(p);
+  if (current < 0 || !p.camps?.includes(key)) return "Registra primero el refugio";
+  if (current === key) return "Ya est\xE1s aqu\xED";
+  if ((p.nextTrip || 0) > w.tick) return "Descansa unos segundos antes de seguir";
+  if (w.enemies.some((e) => e.hp > 0 && (distance(e, p) < 6 && line(e, p) || distance(e, target) < 3.3 && line(e, target)))) return "Ruta bloqueada por infectados";
+  if (w.rules.travel === "ration" && !p.inventory.food) return "Necesitas una raci\xF3n";
+  let slot = [[0, 0], [0.71, 0], [0.71, -0.73], [0, -0.73], [1.42, 0], [1.42, -0.73]].map(([x, z]) => ({ x: target.x + x, z: target.z + z })).find((o) => !blocked(o.x, o.z, 0.4, w) && !Object.values(w.players).some((q) => q.online && q !== p && distance(o, q) < 0.64));
+  return slot ? (w.rules.travel === "ration" && p.inventory.food--, Object.assign(p, slot, { jump: 0, slide: 0, fall: 0, stance: 0, moving: !1, running: !1, yaw: key === 0 ? 0 : Math.PI, pitch: 0, nextTrip: w.tick + 90 }), p.pin && distance(p, p.pin) < 5 && (p.pin = null), "Llegada \xB7 " + target.name) : "Destino ocupado";
+}
+
+// game/rest.js
+function sheltered(p) {
+  return !!p.hp && !p.riding && !p.fair && (distance(p, shelter) < 2.65 || atBase(p));
+}
+function sleep(sim, players) {
+  let w = sim.state;
+  w.rest += 4, w.restVote = null;
+  for (let p of players)
+    p.energy = 100, p.fatigue = p.stress = 0, p.hp = Math.min(100, p.hp + (w.upgrades.includes("bed") ? 48 : 15)), p.charge = 100, p.hunger = Math.min(100, p.hunger + 3), p.thirst = Math.min(100, p.thirst + 5), sim.emit("aviso", p, "Descanso de cuatro horas");
+}
+function participants(w) {
+  return Object.values(w.players).filter((p) => p.online);
+}
+function voteRest(sim, p) {
+  let w = sim.state;
+  if (!sheltered(p) || w.mode === "practice" || w.pitch || !p.online) return;
+  if (!w.coop) return sleep(sim, [p]);
+  let active = participants(w);
+  if (active.some((q) => !q.hp)) return sim.emit("aviso", p, "Reanima al equipo antes de descansar");
+  let vote = w.restVote ??= { until: w.tick + 900, yes: [], size: active.length };
+  if (vote.yes.includes(p.id)) {
+    vote.yes = vote.yes.filter((id) => id !== p.id), vote.yes.length || (w.restVote = null), sim.emit("aviso", p, "Voto retirado");
+    return;
+  }
+  vote.yes.push(p.id);
+  for (let q of active) vote.yes.includes(q.id) || sim.emit("aviso", q, "El equipo propone descansar. Vota en un refugio.");
+}
+function settleRest(sim) {
+  let w = sim.state, vote = w.restVote;
+  if (!vote) return;
+  let active = participants(w);
+  if (w.tick > vote.until || vote.size !== active.length || active.some((p) => !p.hp) || !active.length) {
+    w.restVote = null;
+    for (let p of active) sim.emit("aviso", p, "Descanso cancelado");
+    return;
+  }
+  for (let id of vote.yes) {
+    let player = w.players[id];
+    if (!player?.online || !sheltered(player)) {
+      w.restVote = null;
+      for (let q of active) sim.emit("aviso", q, "Descanso cancelado al salir del refugio");
+      return;
+    }
+  }
+  active.every((p) => vote.yes.includes(p.id)) && sleep(sim, active);
+}
+
+// game/story.js
+function daylight(state, p) {
+  let hour = ((state.rules?.start ?? 16) + (state.rules?.time === 0 ? 0 : state.tick / (900 * (state.rules?.time || 1)) + state.rest)) % 24, light = clamp(0.5 + 0.69 * Math.sin((hour - 6) * Math.PI / 12), state.rules?.moon ?? 0.09, 1), weather = state.rules?.weather && state.rules.weather !== "variable" ? state.rules.weather : ["seco", "lluvia", "niebla", "tormenta", "seco"][Math.floor(state.tick / (state.rules?.fronts || 2400) + state.seed % 3) % 5];
+  return { hour, light, weather: localWeather(state, p, weather), regional: weather };
+}
+function nearby(state, p) {
+  if (state.mode === "practice") return;
+  let extra = worldAction(state, p);
+  if (extra) return { id: extra.act, ...extra };
+  let close = (o) => distance(p, o) < 1.88 && !crossing(o, p, state.doors) && line(o, p, 0, state), bag = state.drops.filter(close).sort((a, b) => distance(a, p) - distance(b, p))[0];
+  if (bag && distance(bag, p) < 0.96) return bag;
+  if (close(trader)) return trader;
+  if (distance(p, shelter) < 2.65)
+    return state.chapter === 6 ? { id: "exit", label: "Emitir el archivo" } : { id: "home", label: "Gestionar refugio" };
+  let gate = state.doors.find(
+    (o) => Math.abs(o.z - p.z) < 3.15 && Math.abs(o.x - p.x) < 1.85 && !(o.glass && o.open)
+  );
+  if (gate)
+    return {
+      id: gate.id,
+      label: gate.glass ? "Romper cristal" : gate.open ? "Cerrar persiana" : "Abrir persiana"
+    };
+  let found = lootNear.at(
+    p.x,
+    p.z,
+    2.1,
+    (o, i) => (i > 5 || i === state.chapter && state.mode !== "survival") && !state.taken.includes(o.id) && distance(o, p) < 2.1 && !crossing(o, p, state.doors) && line(o, p, 0, state)
+  );
+  if (found || bag) return found || bag;
+  if (atBase(p)) return { id: "home", label: "Abrir puesto de descanso" };
+}
+function interact(sim, p, c) {
+  let w = sim.state, practice = w.mode === "practice", emit = (type, detail) => sim.emit(type, p, detail), say = (msg) => emit("aviso", msg), inv = p.inventory, home = distance(p, shelter) < 2.65 || atBase(p);
+  if (Number.isInteger(c.travel)) {
+    say(transfer(w, p, c.travel));
+    return;
+  }
+  if ((c.trade !== void 0 || c.report) && trade(sim, p, c), c.leave) {
+    leaveBag(sim, p, c.leave) || say("No se puede dejar el objeto aqu\xED");
+    return;
+  }
+  if (c.item === "echo" || c.echo) {
+    !p.inventory.echo && !practice ? say("Sin granadas de sonido") : throwEcho(sim, p);
+    return;
+  }
+  if (c.pin === null && (p.tracking = !1), c.pin === null ? p.pin = null : c.pin && Number.isFinite(c.pin.x) && Number.isFinite(c.pin.z) && (p.pin = pinAt(c.pin.x, c.pin.z)), c.equip !== void 0 && p.owned.includes(c.equip) && (p.gear.includes(c.equip) ? p.gear = p.gear.filter((i) => i !== c.equip) : p.gear.push(c.equip), say(armor[c.equip][0] + " \xB7 equipo actualizado")), c.optic >= 0 && c.optic <= 2 && Number.isInteger(c.optic) && (p.optic = c.optic), c.paint >= 0 && c.paint <= (w.reported || practice ? 6 : 5) && Number.isInteger(c.paint) && (p.paint = c.paint), c.brace && (p.brace = !p.brace), c.rest && home && !practice && voteRest(sim, p), c.build && home && ["bed", "light", "bench", "store"].includes(c.build) && !w.upgrades.includes(c.build) && inv.kit && (inv.kit--, w.upgrades.push(c.build), say("Mejora instalada")), home && w.upgrades.includes("bench") && c.restore && inv.kit && (inv.kit--, p.condition.fill(100), say("Equipo renovado")), home && w.upgrades.includes("store") && Object.hasOwn(itemNames, c.store) && (c.withdraw && w.stash[c.store] ? (w.stash[c.store]--, inv[c.store]++) : !c.withdraw && inv[c.store] && (inv[c.store]--, w.stash[c.store] = (w.stash[c.store] || 0) + 1)), c.use) {
+    let o = nearby(w, p), door = w.doors.find((d) => d.id === o?.id);
+    if (door) {
+      if (door.open && [...Object.values(w.players), ...w.enemies].some(
+        (e) => e.hp > 0 && Math.abs(e.x - door.x) < 0.46 && Math.abs(e.z - door.z) < 3.18
+      )) {
+        say("El paso est\xE1 ocupado");
+        return;
+      }
+      door.open = !door.open, p.pickup = 0.55, sim.noise(door, door.glass ? 24 : p.stance ? 5 : 13), emit(door.glass ? "rotura" : "golpe");
+      return;
+    }
+    if (o?.id === "mara") {
+      emit("panel", "trade");
+      return;
+    }
+    if (o?.id === "home") {
+      emit("panel", "home");
+      return;
+    }
+    if (o?.id === "eva" && !w.choice) {
+      emit("panel", "eva");
+      return;
+    }
+    if (o?.id === "exit") {
+      emit("panel", "ending");
+      return;
+    }
+    if (o) {
+      if (p.pickup = 0.55, o.dropped ? w.drops.splice(w.drops.indexOf(o), 1) : (w.taken.push(o.id), p.credits += o.kind === "voice" ? 65 : o.kind === "supply" || o.kind === "locker" ? 35 : 15), p.pin && distance(p.pin, o) < 1.5 && (p.pin = null), o === loot[w.chapter] && w.chapter < 6) {
+        let idx = w.chapter++;
+        idx === 2 && (sim.noise(o, 35), w.blackout = 0), idx === 4 && (p.infection = Math.max(p.infection, 18)), idx === 5 && inv.serum++, inv.kit++, emit("historia", missions[idx][2]);
+      } else {
+        let k2 = o.kind;
+        if (k2 === "supply" || k2 === "locker") supply(sim, p, o);
+        else if (k2 === "voice") {
+          let i = +o.id.split("-")[1];
+          emit("historia", records[i] + " \xB7 " + memories(w) + "/8"), memories(w) === 8 && (p.pin = { x: trader.x, z: trader.z }), inv.kit++;
+        } else if (k2 === "pack")
+          p.stock = p.stock.map((s, i) => s + [18, 9, 5, 0, 12, 8, 6, 6, 20, 11, 8][i]), inv.bandage++, inv.kit++, inv.lure++, inv[["water", "food", "xen"][w.seed % 3]]++, say("Suministros, venda, se\xF1uelo y piezas");
+        else if (k2 === "coat")
+          p.owned = [0, 1, 2, 3, 4, 5, 6, 7], say("Equipo de rescate disponible en la mochila");
+        else if (k2 === "file")
+          emit(
+            "historia",
+            "\xABSi escuchas a mi hermano repetir las mismas palabras, d\xE9jale terminar la frase. A veces recuerda mi nombre\xBB."
+          );
+        else {
+          let id = o.id === "xenB" ? "xenB" : k2;
+          inv[id] += k2 === "kit" && !o.dropped ? 2 : 1, say(itemNames[id] + " en la mochila");
+        }
+      }
+      emit("objeto", o.id);
+    }
+  }
+  c.choice && nearby(w, p)?.id === "eva" && !w.choice && ["give", "leave"].includes(c.choice) && (w.choice = c.choice, c.choice === "give" && inv.rescate ? (inv.rescate--, inv.xenB++, p.owned = [0, 1, 2, 3, 4, 5, 6, 7]) : w.choice = "leave", interact(sim, p, { use: !0 })), distance(p, shelter) < 2.65 && w.chapter === 6 && ["broadcast", "private"].includes(c.end) && (w.ending = c.end, w.won = !0, emit("final", c.end));
+  let k = c.xen ? "xen" : c.heal ? "rescate" : c.item;
+  if (Object.hasOwn(itemNames, k)) {
+    if (!inv[k] && !practice) {
+      say("Sin " + itemNames[k]);
+      return;
+    }
+    if (k === "xen" || k === "xenB") {
+      if (p.consume || p.relief) {
+        say("Xen activo");
+        return;
+      }
+      p.consume = 0.83, p.grey = k === "xenB", emit("xen");
+    } else if (["rescate", "bandage"].includes(k)) {
+      if (p.hp >= 100) {
+        say("Salud completa");
+        return;
+      }
+      p.hp = Math.min(100, p.hp + (k === "rescate" ? 44 : 18) * w.rules.medical * (p.role === "doctor" ? 1.25 : 1)), emit("cura");
+    } else if (k === "serum") {
+      if (!p.infection) {
+        say("Sin infecci\xF3n");
+        return;
+      }
+      p.infection = Math.max(0, p.infection - 50), say("La fiebre remite");
+    } else if (k === "water" || k === "food") {
+      let stat = k === "water" ? "thirst" : "hunger";
+      if (!p[stat]) {
+        say("Sin necesidad ahora");
+        return;
+      }
+      p[stat] = Math.max(0, p[stat] - 55), p.pickup = 0.5, say(itemNames[k] + " consumida");
+    } else if (k === "shield")
+      p.shield = 12, say("Protecci\xF3n temporal");
+    else if (["lure", "smoke", "flare", "stun"].includes(k)) {
+      let v2 = { x: p.x, z: p.z, kind: k, until: w.tick + (k === "stun" ? 18 : 300) };
+      for (let j = 1; j <= 16; j++) {
+        let x = p.x + Math.sin(p.yaw) * j * 0.5, z = p.z - Math.cos(p.yaw) * j * 0.5;
+        if (blocked(x, z, 0.2, w) || crossing(p, { x, z }, w.doors)) break;
+        v2.x = x, v2.z = z;
+      }
+      if (w.effects.push(v2), w.effects.length > 12 && w.effects.shift(), k === "lure" && sim.noise(v2, 28), k === "stun")
+        for (let e of w.enemies)
+          distance(e, v2) < 6 && line(e, v2, 0, w) && !crossing(e, v2, w.doors) && (e.stagger = 3);
+      emit("efecto", k), say(itemNames[k]);
+    } else return;
+    practice || inv[k]--;
+  }
+}
+function survival(sim, p, dt4, env) {
+  let w = sim.state, zone = district(p);
+  p.explored.includes(zone) || (p.explored.push(zone), p.credits += 30, sim.emit("aviso", p, zones[zone + 2][0])), p.consume > 0 && (p.consume = Math.max(0, p.consume - dt4), p.consume || (p.relief = ((p.grey ? 6 : 4) + w.tick % 21 * 0.05) * w.rules.xenTime, p.tolerance++, p.after = p.tolerance > 1 ? 12 : 0));
+  for (let k of ["after", "shield", "panic", "pickup", "phantom"]) p[k] = Math.max(0, p[k] - dt4);
+  let room = roomAt(p);
+  if (room && !w.visited.includes(room.label) && (w.visited.push(room.label), sim.emit("aviso", p, room.label + " \xB7 " + w.visited.length + "/" + rooms.length + " interiores")), w.tick % 18 === 0)
+    for (let e of w.enemies)
+      e.hp && distance(p, e) < 12 && !p.scans.includes(e.type) && line(p, e, 0, w) && !crossing(p, e, w.doors) && p.scans.push(e.type);
+  let home = distance(p, shelter) < 3 || atBase(p);
+  home && checkIn(w, p);
+  let indoorNow = indoor(p), wet = env.weather === "lluvia" || env.weather === "tormenta", near = w.enemies.filter((e) => e.hp > 0 && distance(e, p) < 8 && line(e, p, 0, w)).length, danger = near ? near * 3.9 + (p.hp < 55 ? 2 : 0) + (p.cells < 2 ? 2 : 0) : home ? -9 : -2.2, lit = p.light || w.effects.some((v2) => v2.kind === "flare" && distance(v2, p) < 9);
+  !home && !lit && (env.light < 0.24 || w.blackout > w.tick) && (danger += 2.6), !home && p.infection > 30 && (danger += 1.3), p.energy < 18 && (danger += 1.2), p.breath && !near && (danger -= 3), p.relief > 0 && (danger -= (p.grey ? 12 : 17) / (1 + 0.24 * (p.tolerance - 1)), p.relief = Math.max(0, p.relief - dt4)), w.mode === "practice" && (p.hp = p.energy = 100, danger = -8), p.stress = clamp(p.stress + dt4 * danger * (danger > 0 ? w.rules.stress : 1), 0, 100), p.stress >= 96 && !p.panic && (p.panic = 2.3, p.stress = 88, sim.emit("aviso", p, "P\xE1nico \xB7 busca un lugar tranquilo")), (p.stress > 75 || p.after > 0) && w.tick % 426 === 0 && (p.phantom = 2.3, w.tick % 852 === 0 && sim.emit("fantasma", {
+    id: p.id,
+    x: p.x + Math.sin(p.yaw + 1.9) * 3,
+    z: p.z - Math.cos(p.yaw + 1.9) * 3
+  }), sim.emit("eco", p, "\xABT\xFA ya has estado aqu\xED\u2026\xBB")), p.temperature += ((wet && !indoorNow && !home ? 12 : env.light * 6 + 18) - p.temperature) * dt4 * 0.022;
+  let needs = (w.rules?.supplies ?? 1) * (p.role === "nomad" ? 0.7 : 1);
+  p.hunger = clamp(p.hunger + dt4 * 0.11 * needs, 0, 100), p.thirst = clamp(p.thirst + dt4 * (p.running ? 0.29 : 0.16) * needs, 0, 100), p.fatigue = clamp(p.fatigue + dt4 * (p.running ? 0.41 * w.rules.fatigue : home ? -0.75 : 0.07 * w.rules.fatigue), 0, 100), p.infection > 0 && (p.infection = Math.min(100, p.infection + dt4 * 0.032 * w.rules.infection)), p.infection > 68 && w.tick % 460 === 0 && (p.fatigue = Math.min(100, p.fatigue + 4), sim.noise(p, 7), sim.emit("tos", p, "La fiebre empeora")), p.hp > 1 && (p.hunger > 85 || p.thirst > 85) && (p.hp = Math.max(1, p.hp - dt4 * 0.3));
+}
+
+// game/movement.js
+var dt2 = 1 / 30, num = (n) => Number.isFinite(n) ? clamp(n, -1, 1) : 0, point = (p) => ({ x: p.x, z: p.z });
+function movePlayer(world, p, c) {
+  let stamina = (world.rules?.drain ?? 1) * (p.role === "courier" ? 0.68 : 1), x = num(c.x), z = num(c.z), norm = Math.hypot(x, z);
+  c.run && c.runStart && !c.stance && !c.aim && (p.stance = 0, p.slide = 0), c.stance && (p.running && !p.jump && (p.slide = 0.46), p.stance = (p.stance + 1) % 3), c.jump && (p.jumpBuffer = 0.16), p.jumpBuffer > 0 && !p.jump && p.energy >= 14 * stamina && (p.jumpBuffer = 0, p.slide = 0, p.jump = 0.69, p.energy -= 14 * stamina, p.stance = 0), p.jumpBuffer = Math.max(0, (p.jumpBuffer || 0) - dt2), p.lean = num(c.lean), p.jump = Math.max(0, p.jump - dt2), p.slide = Math.max(0, p.slide - dt2);
+  let gear = equipment(p);
+  p.energy <= 1 && (p.winded = !0), p.energy > 14 && (p.winded = !1);
+  let run = p.running = !!(c.run && !p.winded && norm > 0.16 && !p.stance && !c.aim);
+  p.moving = norm > 0.12;
+  let speed = (p.slide ? 6.6 : run ? 5.4 : p.stance === 1 ? 1.88 : p.stance === 2 ? 1.1 : c.aim ? 2 : 2.9) * (p.hp < 30 ? 0.78 : 1) * gear.mobility * (world.rules?.stride || 1) * (world.mod?.velocidad || 1) * (localRule(world, p, "ritmo")?.factor || 1) * dt2 / Math.max(1, norm), sin = Math.sin(p.yaw), cos = Math.cos(p.yaw), old = point(p);
+  move(p, (x * cos + z * sin) * speed, (x * sin - z * cos) * speed, world.doors, world), world.mode === "practice" && (p.x = clamp(p.x, -6, 6), p.z = clamp(p.z, -17.5, 16.5)), p.moving = distance(p, old) > 9e-3, p.moving || (p.running = !1);
+  let drain = (p.fatigue > 75 ? 2 : 0) + (p.temperature < 15 ? 1 : 0) + (p.infection > 60 ? 3 : 0);
+  return p.energy = clamp(
+    p.energy + (p.running ? (-16 - drain) * stamina : 9 * (world.rules?.recharge || 1) - drain) * dt2,
+    0,
+    Math.max(55, 100 - p.infection * 0.32)
+  ), run;
+}
+function stepPitch(w, p, c, x, z, ai = !1) {
+  if (w.pitch.result || w.tick < w.pitch.until)
+    return p.moving = p.running = !1, !1;
+  let norm = Math.hypot(x, z);
+  p.moving = norm > 0.12, p.running = !!(p.moving && c.run && p.energy > 1), p.energy = clamp((p.energy || 0) + dt2 * (p.running ? -12 : 8), 0, 100), p.jump = Math.max(0, p.jump - dt2), c.jump && !p.jump && (p.jump = 0.65), p.slide = Math.max(0, p.slide - dt2), c.stance && !p.slide && (p.slide = 0.4);
+  let a = Math.sin(p.yaw), b = Math.cos(p.yaw), speed = (p.slide ? 8 : p.running ? 6.6 : ai ? 3.5 : 4.7) * (w.mod?.velocidad || 1) * dt2 / Math.max(1, norm);
+  return p.x = clamp(p.x + speed * (x * b + z * a), -11.52, 11.52), p.z = clamp(p.z + speed * (x * a - z * b), -17.5, 17.5), !0;
+}
+
 // game/match.js
 var step = 1 / 30;
 function formation(p, index) {
   let team = index % 2;
-  p.team = team, p.x = Math.floor(index / 2) * 3.2 * (index > 3 ? -1 : 1), p.z = team ? -6 : 6, p.yaw = team ? Math.PI : 0, p.pitch = -0.22, p.hp = 100, p.cooldown = p.kickBuffer = 0, p.passing = !1, p.stance = 0, p.slide = 0, p.jump = 0;
+  p.team = team, p.x = Math.floor(index / 2) * 3.2 * (index > 3 ? -1 : 1), p.z = team ? -6 : 6, p.yaw = team ? Math.PI : 0, p.pitch = -0.22, p.hp = 100, p.cooldown = p.kickBuffer = 0, p.passing = !1, p.running = p.moving = !1, p.energy = 100, delete p.kicked, p.stance = 0, p.slide = 0, p.jump = 0;
 }
 function lineUp(w, p, slot) {
-  w.pitch && formation(p, slot);
+  if (!w.pitch) return;
+  let side = slot % 2;
+  freeStart(p, side, Object.values(w.players).filter((q) => q.online && q !== p), Math.floor(slot / 2));
+}
+function freeStart(p, side, others, preferred = 0) {
+  let z = side ? -6 : 6, places = [0, 3.2, -6.4, 6.4, -3.2, 9.6, -9.6];
+  for (let k = 0; k < places.length; k++) {
+    let x = places[(k + preferred) % places.length];
+    if (!others.some((q) => Math.hypot(q.x - x, q.z - z) < 1.02)) {
+      formation(p, side), p.x = x;
+      return;
+    }
+  }
+  formation(p, side);
 }
 function restart(w) {
   let match = w.pitch;
-  match.score = [0, 0], match.timer = 0, match.started = !1, match.result = null, match.ball = { x: 0, z: 0, y: 0.27, vx: 0, vz: 0, vy: 0, roll: 0 }, match.until = w.tick + 36, Object.values(w.players).forEach(formation);
+  match.score = [0, 0], match.timer = 0, match.started = !1, match.result = null, match.ball = { x: 0, z: 0, y: 0.27, vx: 0, vz: 0, vy: 0, roll: 0 }, match.until = w.tick + 36, match.control = null;
+  let active = Object.values(w.players).filter((p) => p.online);
+  active.forEach(formation), active.length === 1 ? (match.bot = { id: "portero", online: !0 }, formation(match.bot, 1)) : delete match.bot;
 }
 function football(sim, live) {
   let w = sim.state, m = w.pitch, b = m.ball, spec = w.mod;
   if (m.result) {
+    for (let p of live) {
+      let cmd = sim.commands.get(p.id);
+      cmd?.seq != null && (p.seq = cmd.seq), p.moving = p.running = !1;
+    }
     w.tick > m.until && restart(w);
     return;
   }
@@ -1806,7 +4827,7 @@ function football(sim, live) {
       let group = teams[side], other = teams[1 - side];
       for (; group.length > other.length + 1; ) {
         let p = group.pop();
-        formation(p, 2 * other.length + 1 - side), other.push(p);
+        freeStart(p, 1 - side, players.filter((q) => q !== p)), other.push(p);
       }
     }
   }
@@ -1827,10 +4848,9 @@ function football(sim, live) {
       p.yaw = Math.atan2(targetX - p.x, p.z - targetZ), z = m.started && w.tick >= m.until ? clamp(Math.hypot(targetX - p.x, targetZ - p.z) * 2, 0, 1) : 0;
     } else
       p.yaw += clamp(c.lookX || 0, -1, 1), p.pitch = clamp(p.pitch + (c.lookY || 0), -1.22, 1);
-    let l = Math.max(1, Math.hypot(x, z));
-    p.moving = Math.hypot(x, z) > 0.12, p.running = !!(p.moving && c.run && p.energy > 1), p.energy = clamp((p.energy || 0) + step * (p.running ? -12 : 8), 0, 100), p.jump = Math.max(0, p.jump - step), c.jump && !p.jump && (p.jump = 0.65), p.slide = Math.max(0, p.slide - step), c.stance && !p.slide && (p.slide = 0.4), p.cooldown = Math.max(0, p.cooldown - step);
-    let v = (p.slide ? 8 : p.running ? 6.6 : ai ? 3.5 : 4.7) * spec.velocidad * step / l, a = Math.sin(p.yaw), d = Math.cos(p.yaw);
-    if (p.x = clamp(p.x + v * (x * d + z * a), -11.52, 11.52), p.z = clamp(p.z + v * (x * a - z * d), -17.5, 17.5), m.until > w.tick || !m.started) continue;
+    if (!stepPitch(w, p, c, x, z, ai) || !m.started) continue;
+    p.cooldown = Math.max(0, p.cooldown - step);
+    let a = Math.sin(p.yaw), d = Math.cos(p.yaw);
     !ai && (c.fire || c.echo || c.use) ? (p.passing = !!c.echo, p.kickBuffer = 8, p.power = !!c.aim) : p.kickBuffer = Math.max(0, (p.kickBuffer || 0) - 1);
     let range = distance(p, b);
     if (!p.cooldown && range < (ai ? 1.18 : 1.75 + spec.balon * 0.14) && b.y < (p.jump ? 2.16 : 1.55) && (p.kickBuffer || ai)) {
@@ -1947,7 +4967,7 @@ function archive(room) {
         state,
         profiles: [...returning].slice(-12)
       },
-      (_, v) => typeof v == "number" && !Number.isInteger(v) ? Math.round(v * 1e5) / 1e5 : v
+      (_, v2) => typeof v2 == "number" && !Number.isInteger(v2) ? Math.round(v2 * 1e5) / 1e5 : v2
     )
   ), nonce = randomBytes(12), cipher = createCipheriv("aes-256-gcm", secret, nonce), bytes = Buffer.concat([
     nonce,
@@ -1982,113 +5002,9 @@ import { createServer } from "node:http";
 import { randomBytes as randomBytes2, randomInt } from "node:crypto";
 import { WebSocketServer } from "ws";
 
-// game/archive.js
-var records = [
-  "Nave 12 \xB7 \xABPintamos una franja naranja en el \xFAltimo remolcador. Si la ves, avisa a Mara\xBB.",
-  "Radio Costa \xB7 \xABEl repetidor funciona. Eva, estamos grabando a todos los que a\xFAn pueden decir su nombre\xBB.",
-  "Guardabosques \xB7 \xABMi hija recuerda este pinar. He atado cintas a los troncos para que encuentre el camino\xBB.",
-  "Faro \xB7 \xABLa luz no se averi\xF3. La apagu\xE9 yo cuando vi que tambi\xE9n ellos la segu\xEDan\xBB.",
-  "Bombeo \xB7 \xABEl agua volvi\xF3 a las siete. Las tuber\xEDas llevan voces desde el otro lado del canal\xBB.",
-  "Taquillas \xB7 \xABTengo dos entradas. Una es para mi hermano. La otra la guardo por si vuelve a ser \xE9l\xBB.",
-  "Pensi\xF3n R\xEDo \xB7 \xABHab\xEDa trece hu\xE9spedes. Dejaron las llaves colgadas y la cena en la mesa\xBB.",
-  "Aduana \xB7 \xABPuedo escuchar los nombres por la radio. Si conservas las cintas, todav\xEDa tenemos una ciudad\xBB."
-], memories = (w) => w.taken.filter((id) => id.startsWith("voice-")).length, trader = { id: "mara", x: 35, z: 35.6, label: "Hablar con Mara", kind: "trader" }, outposts = [
-  { x: -41.3, z: -39.4 },
-  { x: 29.5, z: -50.6 },
-  { x: -35.5, z: 37.4 }
-], atBase = (p) => outposts.some((o) => distance(o, p) < 1.9 && line(p, o)), deals = [
-  ["water", 1, 2],
-  ["rescate", 2, 1],
-  ["echo", 1, 2],
-  ["serum", 2, 1]
-];
-function trade(sim, p, c) {
-  let w = sim.state;
-  if (!(w.mode === "practice" || distance(p, trader) >= 2.1 || !line(p, trader)) && (c.report && memories(w) === 8 && !w.reported && (w.reported = !0, p.inventory.serum += 2, p.inventory.rescate += 2, p.inventory.kit += 5, sim.emit(
-    "historia",
-    p,
-    "Mara \xB7 \xABLos ocho mensajes est\xE1n en el aire. Escucha. La ciudad est\xE1 contestando\xBB. Recibes el acabado Costa y una reserva m\xE9dica."
-  ), sim.emit("objeto", p, "report")), Number.isInteger(c.trade) && deals[c.trade] && w.trade < 6)) {
-    let [key, cost, n] = deals[c.trade];
-    if (p.inventory.kit < cost) return;
-    p.inventory.kit -= cost, p.inventory[key] += n, w.trade++, sim.emit("aviso", p, "Mara \xB7 " + itemNames[key] + " \xD7" + n), sim.emit("objeto", p, "mara");
-  }
-}
-function supply(sim, p, o) {
-  let w = sim.state, list = o.kind === "locker" ? ["echo", "lure", "shield", "smoke", "flare", "stun"] : ["water", "bandage", "food", "rescate", "serum", "xenB"], index = Number(o.id.split("-").at(-1)) || 0, key = list[(index * 5 + w.seed) % list.length];
-  p.inventory[key] += Math.round(2 * w.rules.loot), p.inventory.kit++;
-  let bonus = (index + w.seed) % 5 === 0;
-  bonus && (p.inventory.rescate++, p.inventory.echo++), p.stock = p.stock.map(
-    (s, i) => s + Math.round(([9, 5, 3, 0, 9, 6, 4, 3, 12, 6, 4][i] || 0) * w.rules.loot)
-  ), sim.emit(
-    "aviso",
-    p,
-    (bonus ? "Alijo especial \xB7 botiqu\xEDn, granada de sonido y " : "") + itemNames[key] + " \xD72 \xB7 pieza y reservas"
-  );
-}
-function leaveBag(sim, p, key) {
-  let w = sim.state;
-  return !Object.hasOwn(itemNames, key) || !p.inventory[key] || w.drops.length >= 32 || w.mode === "practice" ? !1 : (p.inventory[key]--, w.drops.push({
-    x: p.x,
-    z: p.z,
-    id: "bolsa-" + ++w.dropSerial,
-    label: "Recuperar " + itemNames[key],
-    kind: key,
-    dropped: !0,
-    personal: !0
-  }), sim.noise(p, 3), sim.emit("objeto", p, key), !0);
-}
-
-// game/rest.js
-function sheltered(p) {
-  return !!p.hp && !p.riding && !p.fair && (distance(p, shelter) < 2.65 || atBase(p));
-}
-function sleep(sim, players) {
-  let w = sim.state;
-  w.rest += 4, w.restVote = null;
-  for (let p of players)
-    p.energy = 100, p.fatigue = p.stress = 0, p.hp = Math.min(100, p.hp + (w.upgrades.includes("bed") ? 48 : 15)), p.charge = 100, p.hunger = Math.min(100, p.hunger + 3), p.thirst = Math.min(100, p.thirst + 5), sim.emit("aviso", p, "Descanso de cuatro horas");
-}
-function participants(w) {
-  return Object.values(w.players).filter((p) => p.online);
-}
-function voteRest(sim, p) {
-  let w = sim.state;
-  if (!sheltered(p) || w.mode === "practice" || w.pitch || !p.online) return;
-  if (!w.coop) return sleep(sim, [p]);
-  let active = participants(w);
-  if (active.some((q) => !q.hp)) return sim.emit("aviso", p, "Reanima al equipo antes de descansar");
-  let vote = w.restVote ??= { until: w.tick + 900, yes: [], size: active.length };
-  if (vote.yes.includes(p.id)) {
-    vote.yes = vote.yes.filter((id) => id !== p.id), vote.yes.length || (w.restVote = null), sim.emit("aviso", p, "Voto retirado");
-    return;
-  }
-  vote.yes.push(p.id);
-  for (let q of active) vote.yes.includes(q.id) || sim.emit("aviso", q, "El equipo propone descansar. Vota en un refugio.");
-}
-function settleRest(sim) {
-  let w = sim.state, vote = w.restVote;
-  if (!vote) return;
-  let active = participants(w);
-  if (w.tick > vote.until || vote.size !== active.length || active.some((p) => !p.hp) || !active.length) {
-    w.restVote = null;
-    for (let p of active) sim.emit("aviso", p, "Descanso cancelado");
-    return;
-  }
-  for (let id of vote.yes) {
-    let player = w.players[id];
-    if (!player?.online || !sheltered(player)) {
-      w.restVote = null;
-      for (let q of active) sim.emit("aviso", q, "Descanso cancelado al salir del refugio");
-      return;
-    }
-  }
-  active.every((p) => vote.yes.includes(p.id)) && sleep(sim, active);
-}
-
 // net/team.js
-function canHelp(w, p, v) {
-  return p && p.hp > 0 && v && v.hp === 0 && v.online && v.down > w.tick && distance(p, v) <= 2.24 && line(p, v, 0, w) && !crossing(p, v, w.doors);
+function canHelp(w, p, v2) {
+  return p && p.hp > 0 && v2 && v2.hp === 0 && v2.online && v2.down > w.tick && distance(p, v2) <= 2.24 && line(p, v2, 0, w) && !crossing(p, v2, w.doors);
 }
 function marker(w, p, mode) {
   let o = { x: p.x, z: p.z };
@@ -2113,12 +5029,12 @@ function recover(room) {
     let saved = [...room.members.values()].some(
       (m) => m.id !== p.id && m.help && m.active && canHelp(w, w.players[m.id], p)
     );
-    if (p.revive = saved ? (p.revive || 0) + 1 : 0, p.revive >= 60 || p.down <= w.tick) {
-      let rescue = p.revive >= 60;
+    p.revive = saved ? (p.revive || 0) + 1 : 0;
+    let required = 30 * (w.rules?.rescue || 2);
+    if (p.revive >= required || p.down <= w.tick) {
+      let rescue = p.revive >= required;
       rescue || Object.assign(p, {
-        x: (member.slot - 2.5) * 0.62,
-        z: 13,
-        yaw: 0,
+        ...spawnPoint(w, member.slot, !0, p),
         pitch: 0,
         infection: 0,
         thirst: 9,
@@ -2157,185 +5073,6 @@ function supplyTo(sim, p, c) {
   return src[item] >= 1 ? (dst[item] || 0) >= (item === "wood" ? 999 : 50) ? (notice("Tu compa\xF1ero no tiene espacio."), !1) : (src[item]--, dst[item] = (dst[item] || 0) + 1, p.pickup = q.pickup = 0.4, notice("Entregado \xB7 " + parcels[item]), sim.emit("aviso", q, "Has recibido \xB7 " + parcels[item]), !0) : (notice("Ya no queda " + parcels[item].toLowerCase()), !1);
 }
 
-// game/story.js
-function daylight(state, p) {
-  let hour = ((state.rules?.start ?? 16) + state.tick / (900 * (state.rules?.time || 1)) + state.rest) % 24, light = clamp(0.5 + 0.69 * Math.sin((hour - 6) * Math.PI / 12), 0.09, 1), weather = state.rules?.weather && state.rules.weather !== "variable" ? state.rules.weather : ["seco", "lluvia", "niebla", "tormenta", "seco"][Math.floor(state.tick / 2400 + state.seed % 3) % 5];
-  return { hour, light, weather: localWeather(state, p, weather), regional: weather };
-}
-function nearby(state, p) {
-  if (state.mode === "practice") return;
-  let extra = worldAction(state, p);
-  if (extra) return { id: extra.act, ...extra };
-  let close = (o) => distance(p, o) < 1.88 && !crossing(o, p, state.doors) && line(o, p, 0, state), bag = state.drops.filter(close).sort((a, b) => distance(a, p) - distance(b, p))[0];
-  if (bag && distance(bag, p) < 0.96) return bag;
-  if (close(trader)) return trader;
-  if (distance(p, shelter) < 2.65)
-    return state.chapter === 6 ? { id: "exit", label: "Emitir el archivo" } : { id: "home", label: "Gestionar refugio" };
-  let gate = state.doors.find(
-    (o) => Math.abs(o.z - p.z) < 3.15 && Math.abs(o.x - p.x) < 1.85 && !(o.glass && o.open)
-  );
-  if (gate)
-    return {
-      id: gate.id,
-      label: gate.glass ? "Romper cristal" : gate.open ? "Cerrar persiana" : "Abrir persiana"
-    };
-  let found = loot.find(
-    (o, i) => (i > 5 || i === state.chapter && state.mode !== "survival") && !state.taken.includes(o.id) && distance(o, p) < 2.1 && !crossing(o, p, state.doors) && line(o, p, 0, state)
-  );
-  if (found || bag) return found || bag;
-  if (atBase(p)) return { id: "home", label: "Abrir puesto de descanso" };
-}
-function interact(sim, p, c) {
-  let w = sim.state, practice = w.mode === "practice", emit = (type, detail) => sim.emit(type, p, detail), say = (msg) => emit("aviso", msg), inv = p.inventory, home = distance(p, shelter) < 2.65 || atBase(p);
-  if ((c.trade !== void 0 || c.report) && trade(sim, p, c), c.leave) {
-    leaveBag(sim, p, c.leave) || say("No se puede dejar el objeto aqu\xED");
-    return;
-  }
-  if (c.item === "echo" || c.echo) {
-    !p.inventory.echo && !practice ? say("Sin granadas de sonido") : throwEcho(sim, p);
-    return;
-  }
-  if (c.pin === null && (p.tracking = !1), c.pin === null ? p.pin = null : c.pin && Number.isFinite(c.pin.x) && Number.isFinite(c.pin.z) && (p.pin = pinAt(c.pin.x, c.pin.z)), c.equip !== void 0 && p.owned.includes(c.equip) && (p.gear.includes(c.equip) ? p.gear = p.gear.filter((i) => i !== c.equip) : p.gear.push(c.equip), say(armor[c.equip][0] + " \xB7 equipo actualizado")), c.optic >= 0 && c.optic <= 2 && Number.isInteger(c.optic) && (p.optic = c.optic), c.paint >= 0 && c.paint <= (w.reported || practice ? 6 : 5) && Number.isInteger(c.paint) && (p.paint = c.paint), c.brace && (p.brace = !p.brace), c.rest && home && !practice && voteRest(sim, p), c.build && home && ["bed", "light", "bench", "store"].includes(c.build) && !w.upgrades.includes(c.build) && inv.kit && (inv.kit--, w.upgrades.push(c.build), say("Mejora instalada")), home && w.upgrades.includes("bench") && c.restore && inv.kit && (inv.kit--, p.condition.fill(100), say("Equipo renovado")), home && w.upgrades.includes("store") && Object.hasOwn(itemNames, c.store) && (c.withdraw && w.stash[c.store] ? (w.stash[c.store]--, inv[c.store]++) : !c.withdraw && inv[c.store] && (inv[c.store]--, w.stash[c.store] = (w.stash[c.store] || 0) + 1)), c.use) {
-    let o = nearby(w, p), door = w.doors.find((d) => d.id === o?.id);
-    if (door) {
-      if (door.open && [...Object.values(w.players), ...w.enemies].some(
-        (e) => e.hp > 0 && Math.abs(e.x - door.x) < 0.46 && Math.abs(e.z - door.z) < 3.18
-      )) {
-        say("El paso est\xE1 ocupado");
-        return;
-      }
-      door.open = !door.open, p.pickup = 0.55, sim.noise(door, door.glass ? 24 : p.stance ? 5 : 13), emit(door.glass ? "rotura" : "golpe");
-      return;
-    }
-    if (o?.id === "mara") {
-      emit("panel", "trade");
-      return;
-    }
-    if (o?.id === "home") {
-      emit("panel", "home");
-      return;
-    }
-    if (o?.id === "eva" && !w.choice) {
-      emit("panel", "eva");
-      return;
-    }
-    if (o?.id === "exit") {
-      emit("panel", "ending");
-      return;
-    }
-    if (o) {
-      if (p.pickup = 0.55, o.dropped ? w.drops.splice(w.drops.indexOf(o), 1) : (w.taken.push(o.id), p.credits += o.kind === "voice" ? 65 : o.kind === "supply" || o.kind === "locker" ? 35 : 15), p.pin && distance(p.pin, o) < 1.5 && (p.pin = null), o === loot[w.chapter] && w.chapter < 6) {
-        let idx = w.chapter++;
-        idx === 2 && (sim.noise(o, 35), w.blackout = 0), idx === 4 && (p.infection = Math.max(p.infection, 18)), idx === 5 && inv.serum++, inv.kit++, emit("historia", missions[idx][2]);
-      } else {
-        let k2 = o.kind;
-        if (k2 === "supply" || k2 === "locker") supply(sim, p, o);
-        else if (k2 === "voice") {
-          let i = +o.id.split("-")[1];
-          emit("historia", records[i] + " \xB7 " + memories(w) + "/8"), memories(w) === 8 && (p.pin = { x: trader.x, z: trader.z }), inv.kit++;
-        } else if (k2 === "pack")
-          p.stock = p.stock.map((s, i) => s + [18, 9, 5, 0, 12, 8, 6, 6, 20, 11, 8][i]), inv.bandage++, inv.kit++, inv.lure++, inv[["water", "food", "xen"][w.seed % 3]]++, say("Suministros, venda, se\xF1uelo y piezas");
-        else if (k2 === "coat")
-          p.owned = [0, 1, 2, 3, 4, 5, 6, 7], say("Equipo de rescate disponible en la mochila");
-        else if (k2 === "file")
-          emit(
-            "historia",
-            "\xABSi escuchas a mi hermano repetir las mismas palabras, d\xE9jale terminar la frase. A veces recuerda mi nombre\xBB."
-          );
-        else {
-          let id = o.id === "xenB" ? "xenB" : k2;
-          inv[id] += k2 === "kit" && !o.dropped ? 2 : 1, say(itemNames[id] + " en la mochila");
-        }
-      }
-      emit("objeto", o.id);
-    }
-  }
-  c.choice && nearby(w, p)?.id === "eva" && !w.choice && ["give", "leave"].includes(c.choice) && (w.choice = c.choice, c.choice === "give" && inv.rescate ? (inv.rescate--, inv.xenB++, p.owned = [0, 1, 2, 3, 4, 5, 6, 7]) : w.choice = "leave", interact(sim, p, { use: !0 })), distance(p, shelter) < 2.65 && w.chapter === 6 && ["broadcast", "private"].includes(c.end) && (w.ending = c.end, w.won = !0, emit("final", c.end));
-  let k = c.xen ? "xen" : c.heal ? "rescate" : c.item;
-  if (Object.hasOwn(itemNames, k)) {
-    if (!inv[k] && !practice) {
-      say("Sin " + itemNames[k]);
-      return;
-    }
-    if (k === "xen" || k === "xenB") {
-      if (p.consume || p.relief) {
-        say("Xen activo");
-        return;
-      }
-      p.consume = 0.83, p.grey = k === "xenB", emit("xen");
-    } else if (["rescate", "bandage"].includes(k)) {
-      if (p.hp >= 100) {
-        say("Salud completa");
-        return;
-      }
-      p.hp = Math.min(100, p.hp + (k === "rescate" ? 44 : 18)), emit("cura");
-    } else if (k === "serum") {
-      if (!p.infection) {
-        say("Sin infecci\xF3n");
-        return;
-      }
-      p.infection = Math.max(0, p.infection - 50), say("La fiebre remite");
-    } else if (k === "water" || k === "food") {
-      let stat = k === "water" ? "thirst" : "hunger";
-      if (!p[stat]) {
-        say("Sin necesidad ahora");
-        return;
-      }
-      p[stat] = Math.max(0, p[stat] - 55), p.pickup = 0.5, say(itemNames[k] + " consumida");
-    } else if (k === "shield")
-      p.shield = 12, say("Protecci\xF3n temporal");
-    else if (["lure", "smoke", "flare", "stun"].includes(k)) {
-      let v = { x: p.x, z: p.z, kind: k, until: w.tick + (k === "stun" ? 18 : 300) };
-      for (let j = 1; j <= 16; j++) {
-        let x = p.x + Math.sin(p.yaw) * j * 0.5, z = p.z - Math.cos(p.yaw) * j * 0.5;
-        if (blocked(x, z, 0.2, w) || crossing(p, { x, z }, w.doors)) break;
-        v.x = x, v.z = z;
-      }
-      if (w.effects.push(v), w.effects.length > 12 && w.effects.shift(), k === "lure" && sim.noise(v, 28), k === "stun")
-        for (let e of w.enemies)
-          distance(e, v) < 6 && line(e, v, 0, w) && !crossing(e, v, w.doors) && (e.stagger = 3);
-      emit("efecto", k), say(itemNames[k]);
-    } else return;
-    practice || inv[k]--;
-  }
-}
-function survival(sim, p, dt4, env) {
-  let w = sim.state, zone = district(p);
-  p.explored.includes(zone) || (p.explored.push(zone), p.credits += 30, sim.emit("aviso", p, zones[zone + 2][0])), p.consume > 0 && (p.consume = Math.max(0, p.consume - dt4), p.consume || (p.relief = (p.grey ? 6 : 4) + w.tick % 21 * 0.05, p.tolerance++, p.after = p.tolerance > 1 ? 12 : 0));
-  for (let k of ["after", "shield", "panic", "pickup", "phantom"]) p[k] = Math.max(0, p[k] - dt4);
-  let room = roomAt(p);
-  if (room && !w.visited.includes(room.label) && (w.visited.push(room.label), sim.emit("aviso", p, room.label + " \xB7 " + w.visited.length + "/12 interiores")), w.tick % 18 === 0)
-    for (let e of w.enemies)
-      e.hp && distance(p, e) < 12 && !p.scans.includes(e.type) && line(p, e, 0, w) && !crossing(p, e, w.doors) && p.scans.push(e.type);
-  let home = distance(p, shelter) < 3 || atBase(p), indoorNow = indoor(p), wet = env.weather === "lluvia" || env.weather === "tormenta", near = w.enemies.filter((e) => e.hp > 0 && distance(e, p) < 8 && line(e, p, 0, w)).length, danger = near ? near * 3.9 + (p.hp < 55 ? 2 : 0) + (p.cells < 2 ? 2 : 0) : home ? -9 : -2.2, lit = p.light || w.effects.some((v) => v.kind === "flare" && distance(v, p) < 9);
-  !home && !lit && (env.light < 0.24 || w.blackout > w.tick) && (danger += 2.6), !home && p.infection > 30 && (danger += 1.3), p.energy < 18 && (danger += 1.2), p.breath && !near && (danger -= 3), p.relief > 0 && (danger -= (p.grey ? 12 : 17) / (1 + 0.24 * (p.tolerance - 1)), p.relief = Math.max(0, p.relief - dt4)), w.mode === "practice" && (p.hp = p.energy = 100, danger = -8), p.stress = clamp(p.stress + dt4 * danger, 0, 100), p.stress >= 96 && !p.panic && (p.panic = 2.3, p.stress = 88, sim.emit("aviso", p, "P\xE1nico \xB7 busca un lugar tranquilo")), (p.stress > 75 || p.after > 0) && w.tick % 426 === 0 && (p.phantom = 2.3, w.tick % 852 === 0 && sim.emit("fantasma", {
-    id: p.id,
-    x: p.x + Math.sin(p.yaw + 1.9) * 3,
-    z: p.z - Math.cos(p.yaw + 1.9) * 3
-  }), sim.emit("eco", p, "\xABT\xFA ya has estado aqu\xED\u2026\xBB")), p.temperature += ((wet && !indoorNow && !home ? 12 : env.light * 6 + 18) - p.temperature) * dt4 * 0.022;
-  let needs = w.rules?.supplies ?? 1;
-  p.hunger = clamp(p.hunger + dt4 * 0.11 * needs, 0, 100), p.thirst = clamp(p.thirst + dt4 * (p.running ? 0.29 : 0.16) * needs, 0, 100), p.fatigue = clamp(p.fatigue + dt4 * (p.running ? 0.41 : home ? -0.75 : 0.07), 0, 100), p.infection > 0 && (p.infection = Math.min(100, p.infection + dt4 * 0.032)), p.infection > 68 && w.tick % 460 === 0 && (p.fatigue = Math.min(100, p.fatigue + 4), sim.noise(p, 7), sim.emit("tos", p, "La fiebre empeora")), p.hp > 1 && (p.hunger > 85 || p.thirst > 85) && (p.hp = Math.max(1, p.hp - dt4 * 0.3));
-}
-
-// game/movement.js
-var dt2 = 1 / 30, num = (n) => Number.isFinite(n) ? clamp(n, -1, 1) : 0, point = (p) => ({ x: p.x, z: p.z });
-function movePlayer(world, p, c) {
-  let x = num(c.x), z = num(c.z), norm = Math.hypot(x, z);
-  c.run && c.runStart && !c.stance && !c.aim && (p.stance = 0, p.slide = 0), c.stance && (p.running && !p.jump && (p.slide = 0.46), p.stance = (p.stance + 1) % 3), c.jump && (p.jumpBuffer = 0.16), p.jumpBuffer > 0 && !p.jump && p.energy >= 14 && (p.jumpBuffer = 0, p.slide = 0, p.jump = 0.69, p.energy -= 14, p.stance = 0), p.jumpBuffer = Math.max(0, (p.jumpBuffer || 0) - dt2), p.lean = num(c.lean), p.jump = Math.max(0, p.jump - dt2), p.slide = Math.max(0, p.slide - dt2);
-  let gear = equipment(p);
-  p.energy <= 1 && (p.winded = !0), p.energy > 14 && (p.winded = !1);
-  let run = p.running = !!(c.run && !p.winded && norm > 0.16 && !p.stance && !c.aim);
-  p.moving = norm > 0.12;
-  let speed = (p.slide ? 6.6 : run ? 5.4 : p.stance === 1 ? 1.88 : p.stance === 2 ? 1.1 : c.aim ? 2 : 2.9) * (p.hp < 30 ? 0.78 : 1) * gear.mobility * (world.mod?.velocidad || 1) * (localRule(world, p, "ritmo")?.factor || 1) * dt2 / Math.max(1, norm), sin = Math.sin(p.yaw), cos = Math.cos(p.yaw), old = point(p);
-  move(p, (x * cos + z * sin) * speed, (x * sin - z * cos) * speed, world.doors, world), world.mode === "practice" && (p.x = clamp(p.x, -6, 6), p.z = clamp(p.z, -17.5, 16.5)), p.moving = distance(p, old) > 9e-3, p.moving || (p.running = !1);
-  let drain = (p.fatigue > 75 ? 2 : 0) + (p.temperature < 15 ? 1 : 0) + (p.infection > 60 ? 3 : 0);
-  return p.energy = clamp(
-    p.energy + (p.running ? -16 - drain : 9 - drain) * dt2,
-    0,
-    Math.max(55, 100 - p.infection * 0.32)
-  ), run;
-}
-
 // game/herd.js
 function herd(sim, e, players, i, step2) {
   let w = sim.state, smart = ["mutado", "rastreador", "acechador"].includes(e.type);
@@ -2353,9 +5090,9 @@ function herd(sim, e, players, i, step2) {
     if (smart && d < 2.39 && e.way && distance(e.way, o) < distance(e.way, e)) {
       let a = Math.atan2(e.x - o.x, e.z - o.z);
       for (let s of [i % 2 ? 1 : -1, i % 2 ? -1 : 1]) {
-        let v = { x: o.x + 1.91 * Math.sin(a + s * 0.81), z: o.z + 1.91 * Math.cos(a + s * 0.81) };
-        if (!(blocked(v.x, v.z, 0.34, w) || !line(e, v, 0.31, w)))
-          return e.heading = Math.atan2(v.x - e.x, v.z - e.z), move(e, Math.sin(e.heading) * step2 * 2.2, Math.cos(e.heading) * step2 * 2.2, w.doors, w), e.avoidAt = w.tick, !0;
+        let v2 = { x: o.x + 1.91 * Math.sin(a + s * 0.81), z: o.z + 1.91 * Math.cos(a + s * 0.81) };
+        if (!(blocked(v2.x, v2.z, 0.34, w) || !line(e, v2, 0.31, w)))
+          return e.heading = Math.atan2(v2.x - e.x, v2.z - e.z), move(e, Math.sin(e.heading) * step2 * 2.2, Math.cos(e.heading) * step2 * 2.2, w.doors, w), e.avoidAt = w.tick, !0;
       }
       return e.mode = "busca", e.scan = e.heading, e.memory = 0.7, !0;
     }
@@ -2365,14 +5102,14 @@ function herd(sim, e, players, i, step2) {
     let barrier = obstacleAt(w, e.x + 0.48 * Math.sin(e.heading), e.z + 0.48 * Math.cos(e.heading), 0.32);
     barrier && (!e.bash || e.bash < w.tick) && (e.bash = w.tick + 48, barrier.life -= e.type === "mutado" ? 3 : 1, sim.emit("golpe", barrier), barrier.life <= 0 && (w.structures.splice(w.structures.indexOf(barrier), 1), sim.emit("rotura", barrier)));
   }
-  if ((w.tick + i) % 10 !== 0 || e.mode !== "caza") return !1;
+  if (w.rules?.hive === 0 || (w.tick + i) % (w.rules?.hive === 2 ? 6 : 10) !== 0 || e.mode !== "caza") return !1;
   let p = players.find((q) => q.hp && distance(q, e) < 12 && line(q, e, 0.02, w));
   if (e.flank = null, !p || distance(e, p) < 2.21 || i % 3 === 0 || w.enemies.filter((o) => o.hp && o.mode === "caza" && distance(o, p) < 10).length < 2) return !1;
   let sign = i % 3 === 1 ? 1 : -1;
   for (let a of [1.32, 2.1, 0.84]) {
-    let v = { x: p.x + Math.sin(p.yaw + a * sign) * 1.69, z: p.z - Math.cos(p.yaw + a * sign) * 1.69 };
-    if (!blocked(v.x, v.z, 0.34, w) && line(e, v, 0.26, w)) {
-      e.flank = v;
+    let v2 = { x: p.x + Math.sin(p.yaw + a * sign) * 1.69, z: p.z - Math.cos(p.yaw + a * sign) * 1.69 };
+    if (!blocked(v2.x, v2.z, 0.34, w) && line(e, v2, 0.26, w)) {
+      e.flank = v2;
       break;
     }
   }
@@ -2400,8 +5137,10 @@ var bands = [
   [-21, 76, "feria"],
   [-55, 39, "bosque"],
   [-97, 35, "astillero"],
-  ...rooms.slice(8).map((o) => [o.x + 1.6, o.z - 2.9, "interior"]),
-  ...caves.map((o) => [o.x, o.z, "roca"])
+  ...rooms.slice(8, 12).map((o) => [o.x + 1.6, o.z - 2.9, "interior"]),
+  ...caves.map((o) => [o.x, o.z, "roca"]),
+  ...westernRooms.filter((r, i) => r.main || i % 3 !== 0).map((o) => [o.x + 1.6, o.z - 2.9, "interior"]),
+  ...westernSites.map((o, i) => [o.x, o.z + 9, ["astillero", "bosque", "feria", "roca"][i % 4]])
 ], pools = {
   astillero: ["errante", "blindado", "silbador", "reptante"],
   bosque: ["rastreador", "corredor", "errante", "acechador"],
@@ -2441,11 +5180,11 @@ function populate(w, spawn2) {
       place(spawn2(old[i].x, old[i].z, i % 2 ? "errante" : "reptante", "d" + i), old[i]);
 }
 function warnNeighbors(w, e, last) {
-  if (e.alertAt != null && w.tick - e.alertAt < 210) return;
+  if (w.rules.hive === 0 || e.alertAt != null && w.tick - e.alertAt < 210) return;
   e.alertAt = w.tick;
   let count = 0;
   for (let other of w.enemies)
-    if (!(e === other || !other.hp || other.type === "durmiente" || !["espera", "ronda"].includes(other.mode) || distance(e, other) > 6.3 || !line(e, other) || crossing(e, other, w.doors)) && (other.mode = "investiga", other.way = null, other.target = { x: last.x, z: last.z }, other.memory = 5.5, other.searchDuration = 3.4, other.alertAt = w.tick, other.rush = other.type === "corredor", ++count === 2))
+    if (!(e === other || !other.hp || other.type === "durmiente" || !["espera", "ronda"].includes(other.mode) || distance(e, other) > 6.3 * (w.rules.hive || 1) || !line(e, other) || crossing(e, other, w.doors)) && (other.mode = "investiga", other.way = null, other.target = { x: last.x, z: last.z }, other.memory = 5.5, other.searchDuration = 3.4, other.alertAt = w.tick, other.rush = other.type === "corredor", ++count === 2 * (w.rules.hive || 1)))
       break;
 }
 
@@ -2549,7 +5288,11 @@ function newWorld(mode = "campaign", seed = 0, rules) {
     eventIndex: 0,
     enemies: (mode === "free" ? [] : spawns).map(([x, z, k], i) => spawn(x, z, k, i))
   };
-  return migrate(w), populate(w, spawn), w;
+  if (migrate(w), populate(w, spawn), !practice) {
+    let origin = arrival(w.rules.region);
+    w.rules.events && (w.nextEvent = Math.round(w.nextEvent / w.rules.events)), w.enemies = w.enemies.filter((e) => distance(e, origin) > w.rules.safety), w.enemies.forEach((e, i) => adaptWild(w, e, i));
+  }
+  return w;
 }
 var Authority = class {
   constructor(state = newWorld()) {
@@ -2602,7 +5345,7 @@ var Authority = class {
         scans: [],
         config: {},
         ...initKit(this.state.mode === "practice")
-      };
+      }, startPlayer(this.state, players[id], Object.keys(players).length - 1);
     }
     return players[id].team == null && lineUp(this.state, players[id], Object.keys(players).indexOf(id)), players[id].online = !0, players[id];
   }
@@ -2644,18 +5387,18 @@ var Authority = class {
     let live = Object.values(w.players).filter((p) => p.online && p.hp > 0);
     if (w.pitch)
       return football(this, live), this.commands.clear(), this.events;
-    if (w.sounds = w.sounds.filter((v) => v.until > w.tick), w.effects = w.effects.filter((v) => v.until > w.tick), w.tick % 40 === 0) for (let v of w.effects) v.kind === "lure" && this.noise(v, 28);
+    if (w.sounds = w.sounds.filter((v2) => v2.until > w.tick), w.effects = w.effects.filter((v2) => v2.until > w.tick), w.tick % 40 === 0) for (let v2 of w.effects) v2.kind === "lure" && this.noise(v2, 28);
     advanceParts(this), coastBikes(w), echoes(this);
     let env = daylight(w);
     for (let p of live)
       this.player(p, this.commands.get(p.id) || {}, { ...env, weather: localWeather(w, p, env.weather) });
     if (this.commands.clear(), w.restVote && settleRest(this), challenge(this, live), w.won) return this.events;
     let practice = w.mode === "practice";
-    if (arrivals(this, live, spawn, env), this.buckets = null, w.enemies.length > 40) {
+    if (residents(w, live, spawn), arrivals(this, live, spawn, env), this.buckets = null, w.enemies.length > 40) {
       let grid = this.buckets = /* @__PURE__ */ new Map();
       for (let e of w.enemies)
-        if (e.hp) {
-          let key = Math.floor(e.x) * 100 + Math.floor(e.z);
+        if (e.hp && live.some((p) => Math.abs(p.x - e.x) < 18 && Math.abs(p.z - e.z) < 18)) {
+          let key = Math.floor(e.x) * 8192 + Math.floor(e.z);
           grid.has(key) || grid.set(key, []), grid.get(key).push(e);
         }
     }
@@ -2676,7 +5419,7 @@ var Authority = class {
       }
       practice || this.enemy(e, live, i, env);
     }
-    if (!practice && w.mode !== "free" && w.tick >= w.nextEvent && live.length) {
+    if (!practice && w.rules.events && w.mode !== "free" && w.tick >= w.nextEvent && live.length) {
       let p = live[w.eventIndex % live.length], danger = p.stress > 65 || p.hp < 40 || w.tick - w.lastFight < 390 || w.enemies.filter((e) => e.hp > 0 && distance(e, p) < 10).length > 2, type = danger ? 0 : (w.seed + w.eventIndex) % 4;
       if (type === 1)
         w.blackout = w.tick + 260, this.emit("aviso", p, "Corte el\xE9ctrico \xB7 usa la linterna");
@@ -2692,7 +5435,7 @@ var Authority = class {
           p,
           w.choice === "give" ? "Eva \xB7 \xABA\xFAn te escucho. Sigue conmigo\xBB." : "Canal 06 \xB7 \xABMant\xE9n la frecuencia abierta\xBB."
         );
-      w.eventIndex++, w.nextEvent = w.tick + (danger ? 1200 : w.mode === "extreme" ? 660 : 960) + w.tick % 171;
+      w.eventIndex++, w.nextEvent = w.tick + Math.round(((danger ? 1200 : w.mode === "extreme" ? 660 : 960) + w.tick % 171) / w.rules.events);
     }
     return this.events;
   }
@@ -2706,13 +5449,19 @@ var Authority = class {
     if (p.moving && !p.jump && (p.step += run ? 3.5 * dt3 : p.stance ? 1.4 * dt3 : 2.2 * dt3, p.step >= 1)) {
       p.step--;
       let { mat, radius: radius2 } = footfall(p, indoor(p));
-      this.emit("paso", p, mat), this.noise(p, radius2);
+      this.emit("paso", p, mat), this.noise(p, radius2 * this.state.rules.footstep * (p.role === "ranger" ? 0.6 : 1));
     }
     c.light && p.charge > 0 && (p.light = !p.light), p.light && (p.charge = Math.max(0, p.charge - dt3 * 0.42), p.charge || (p.light = !1)), c.give && supplyTo(this, p, c), c.carry && handlePart(this, p), act(this, p, c) || interact(this, p, c), survival(this, p, dt3, env), combat(this, p, c, dt3), p.held = !!c.fire;
   }
   enemy(e, live, i, env) {
-    let w = this.state, dist = Math.min(...live.map((p) => distance(e, p)));
-    if (e.tier = dist < 15 ? 1 : dist < 26 ? 2 : dist < 43 ? 3 : 4, e.tier === 4) return;
+    let w = this.state, nearest = 1 / 0;
+    for (let p of live) nearest = Math.min(nearest, (p.x - e.x) ** 2 + (p.z - e.z) ** 2);
+    if (nearest >= 1849) {
+      e.tier = 4;
+      return;
+    }
+    let dist = Math.sqrt(nearest);
+    if (w.rules.weather === "variable" && env.regional !== void 0 && (env = { ...env, weather: localWeather(w, e, env.regional) }), e.tier = dist < 15 ? 1 : dist < 26 ? 2 : dist < 43 ? 3 : 4, e.tier === 4) return;
     let rate = [0, 1, 2, 6][e.tier];
     if ((w.tick + i) % rate) return;
     let step2 = dt3 * rate;
@@ -2725,14 +5474,14 @@ var Authority = class {
     e.trip = Math.max(0, (e.trip || 0) - step2);
     let speed = e.crawl ? Math.min(1.13, variant?.velocidad ?? 0.86) * (e.missing?.some((q) => q.startsWith("LowerArm")) ? 0.65 : 1) : e.trip ? 0.41 : base, dark = env.light < 0.24;
     if ((w.tick + i) % (5 * rate) === 0) {
-      let fog = env.weather === "niebla" ? 0.65 : 1, smoke = w.effects.some((v) => v.kind === "smoke" && distance(v, e) < 5), seen = live.filter(
-        (p) => distance(p, e) < (e.mode === "caza" ? 17 : sight) * fog * (smoke ? 0.16 : p.light ? 1.3 : 1 - p.stance * 0.18) && (e.mode === "caza" || distance(p, e) < 2.45 || (p.x - e.x) * Math.sin(e.heading) + (p.z - e.z) * Math.cos(e.heading) > distance(e, p) * 0.14) && !crossing(e, p, w.doors) && !p.fair && line(e, p, 0, w)
+      let fog = env.weather === "niebla" ? 0.65 : 1, smoke = w.effects.some((v2) => v2.kind === "smoke" && distance(v2, e) < 5), seen = live.filter(
+        (p) => distance(p, e) < (e.mode === "caza" ? 17 : sight) * w.rules.vision * fog * (smoke ? 0.16 : p.light ? 1.3 : 1 - p.stance * 0.18) && (e.mode === "caza" || distance(p, e) < 2.45 || (p.x - e.x) * Math.sin(e.heading) + (p.z - e.z) * Math.cos(e.heading) > distance(e, p) * 0.14) && !crossing(e, p, w.doors) && !p.fair && line(e, p, 0, w)
       ).sort((a, b) => distance(a, e) - distance(b, e))[0];
-      seen ? (e.mode !== "caza" && (this.emit("alerta", e), warnNeighbors(w, e, seen)), e.mode = "caza", e.target = e.flank || point2(seen), e.memory = 4, e.rush = !1, !e.call && ["gritador", "imitador", "silbador"].includes(e.type) && (this.noise(e, e.type === "gritador" ? 33 : e.type === "silbador" ? 26 : 16), this.emit(
+      seen ? (e.mode !== "caza" && (this.emit("alerta", e), warnNeighbors(w, e, seen)), e.mode = "caza", e.target = e.flank || point2(seen), e.memory = 4 * w.rules.persistence, e.rush = !1, !e.call && ["gritador", "imitador", "silbador"].includes(e.type) && (this.noise(e, e.type === "gritador" ? 33 : e.type === "silbador" ? 26 : 16), this.emit(
         e.type === "silbador" ? "silbido" : "grito",
         e,
         e.type === "imitador" ? "\xABAqu\xED\u2026 aqu\xED\u2026\xBB" : "Un grito recorre la calle"
-      ), e.call = 9)) : (e.mode === "caza" && e.target && (e.mode = "investiga", e.memory = 7.6, e.searchDuration = e.type === "rastreador" ? 9.6 : 5.1, e.way = null), hear(w, e, env)), e.target && e.mode !== "busca" && (!e.way || distance(e, e.way) < 0.25 || e.mode === "caza" || !e.planned || distance(e.planned, e.target) > 0.4) && (e.way = waypoint(e, e.target), e.planned = point2(e.target));
+      ), e.call = 9)) : (e.mode === "caza" && e.target && (e.mode = "investiga", e.memory = 7.6, e.searchDuration = e.type === "rastreador" ? 9.6 : 5.1, e.way = null), hear(w, e, env)), e.target && e.mode !== "busca" && (!e.way || distance(e, e.way) < 0.25 || e.mode === "caza" || !e.planned || distance(e.planned, e.target) > 0.4) && (e.way = waypoint(e, e.target, w), e.planned = point2(e.target));
     }
     if (e.memory -= step2, e.memory <= 0) {
       e.mode = "espera", e.target = e.way = null, e.rush = !1, patrol(w, e, i);
@@ -2745,20 +5494,20 @@ var Authority = class {
     if (victim) {
       if (e.heading = Math.atan2(victim.x - e.x, victim.z - e.z), !e.cooldown) {
         let amount = (w.mode === "extreme" ? 19 : 12) * (w.rules?.damage || 1) * (1 - (e.missing?.filter((q) => q.startsWith("LowerArm")).length || 0) * 0.24) * (victim.shield ? 0.3 : 1) * (1 - equipment(victim).protection / 100);
-        victim.hp = Math.max(0, victim.hp - amount), victim.stress = Math.min(100, victim.stress + 8), ((w.tick + i) % 3 === 0 || e.type === "mutado") && (victim.infection = clamp(victim.infection + (victim.gear.includes(5) ? 6 : 16), 0, 100)), victim.hp || releasePart(w, victim), this.emit("herida", victim), w.lastFight = w.tick, e.cooldown = 1.25;
+        victim.hp = Math.max(0, victim.hp - amount), victim.stress = Math.min(100, victim.stress + 8 * w.rules.stress), ((w.tick + i) % 3 === 0 || e.type === "mutado") && (victim.infection = clamp(victim.infection + (victim.gear.includes(5) ? 6 : 16) * w.rules.infection, 0, 100)), victim.hp || releasePart(w, victim), this.emit("herida", victim), w.lastFight = w.tick, e.cooldown = 1.25;
       }
     } else if (e.way && distance(e, e.way) > 0.07) {
       e.heading = Math.atan2(e.way.x - e.x, e.way.z - e.z);
-      let stride = Math.min(
+      let stride2 = Math.min(
         distance(e, e.way),
-        step2 * (e.rush && !e.crawl ? Math.max(3.35, speed) : speed) * (e.mode === "caza" || e.rush ? 1 : e.mode === "ronda" ? 0.44 : 0.68) * (e.type === "febril" && !e.crawl ? (w.tick + i * 8) % 96 < 39 ? 1.89 : 0.69 : 1) * (dark ? 1.16 : 1) * (e.type === "mutado" && !e.crawl && w.tick % 120 < 31 ? 1.76 : 1)
-      ), x = Math.sin(e.heading) * stride, z = Math.cos(e.heading) * stride, neighbors = w.enemies;
+        step2 * (e.rush && !e.crawl ? Math.max(3.35, speed) : speed) * (e.mode === "caza" || e.rush ? 1 : e.mode === "ronda" ? 0.44 : 0.68) * (e.type === "febril" && !e.crawl ? (w.tick + i * 8) % 96 < 39 ? 1.89 : 0.69 : 1) * (dark ? w.rules.rush : 1) * w.rules.pace * (e.type === "mutado" && !e.crawl && w.tick % 120 < 31 ? 1.76 : 1)
+      ), x = Math.sin(e.heading) * stride2, z = Math.cos(e.heading) * stride2, neighbors = w.enemies;
       if (e.tier === 1 && this.buckets) {
         neighbors = [];
-        let key = Math.floor(e.x) * 100 + Math.floor(e.z);
+        let key = Math.floor(e.x) * 8192 + Math.floor(e.z);
         for (let j = -1; j <= 1; j++)
           for (let k = -1; k <= 1; k++) {
-            let list = this.buckets.get(key + j * 100 + k);
+            let list = this.buckets.get(key + j * 8192 + k);
             list && neighbors.push(...list);
           }
       }
@@ -2800,7 +5549,8 @@ var voiceSize = 245, continuous = ["run", "aim", "fire", "focus", "assist"], sin
   "ride",
   "remove",
   "repair"
-], axes = ["x", "z", "lookX", "lookY", "lean"], items = ["item", "store", "leave"], numbers = {
+], axes = ["x", "z", "lookX", "lookY", "lean"], items = ["item", "store", "leave"], numbers2 = {
+  travel: 61,
   place: 16,
   turn: 3,
   mode: 2,
@@ -2819,11 +5569,11 @@ function readCommand(cmd, after) {
   for (let k of axes) Number.isFinite(cmd[k]) && cmd[k] !== 0 && (c[k] = clamp(cmd[k], -1, 1));
   for (let k of continuous) cmd[k] === !0 && (c[k] = !0);
   for (let k of single) cmd[k] === !0 && (c[k] = !0);
-  for (let k in numbers)
-    Number.isInteger(cmd[k]) && cmd[k] >= 0 && cmd[k] <= numbers[k] && (c[k] = cmd[k]);
+  for (let k in numbers2)
+    Number.isInteger(cmd[k]) && cmd[k] >= 0 && cmd[k] <= numbers2[k] && (c[k] = cmd[k]);
   for (let k of items)
     typeof cmd[k] == "string" && (Object.hasOwn(itemNames, cmd[k]) || cmd[k] === "echo") && (c[k] = cmd[k]);
-  return ["bed", "store", "bench", "light"].includes(cmd.build) && (c.build = cmd.build), cmd.pin === null ? c.pin = null : Number.isFinite(cmd.pin?.x) && Number.isFinite(cmd.pin?.z) && (c.pin = { x: clamp(cmd.pin.x, -220, 220), z: clamp(cmd.pin.z, -160, 160) }), c;
+  return ["bed", "store", "bench", "light"].includes(cmd.build) && (c.build = cmd.build), cmd.pin === null ? c.pin = null : Number.isFinite(cmd.pin?.x) && Number.isFinite(cmd.pin?.z) && (c.pin = { x: clamp(cmd.pin.x, continentBounds.left, continentBounds.right), z: clamp(cmd.pin.z, continentBounds.top, continentBounds.bottom) }), c;
 }
 function heldInput(c) {
   let o = { x: c.x, z: c.z, lean: c.lean };
@@ -2837,7 +5587,7 @@ function fold(a, b) {
 }
 var shared = "version mode seed rules pitch challenge chapter rest restVote blackout upgrades stash doors taken marks choice ending visited relays reported trade drops throws effects parts bikes structures structureId cut holes rags shattered harms fairUntil bridges incidents rescued generators".split(
   " "
-), remote = "id x z yaw pitch hp moving running jump stance slide aim slot light kills online down revive carried riding paint team lift fair avatar nickname kicked gear".split(
+), remote = "id x z yaw pitch hp moving running jump stance slide aim slot light kills online down revive carried riding paint team lift fair avatar nickname kicked gear lean".split(
   " "
 ), infected = "id type x z hp heading mode crawl trip rush cooldown stagger hurtAt reaction hitSide fell dropAt separated tier alertAt windup custom scale missing".split(
   " "
@@ -2847,7 +5597,7 @@ function tuple(obj, keys) {
   for (; a.at(-1) == null && a.length; ) a.pop();
   return a;
 }
-var round = (v) => typeof v == "number" ? Math.round(v * 1e3) / 1e3 : v, movable = "id x z yaw kind speed fuel skid lean slip rider surface wet course load steer brake".split(" "), fixed = shared.filter((k) => k !== "bikes");
+var round = (v2) => typeof v2 == "number" ? Math.round(v2 * 1e3) / 1e3 : v2, movable = "id x z yaw kind speed fuel skid lean slip rider surface wet course load steer brake".split(" "), fixed = shared.filter((k) => k !== "bikes");
 function changedRows(objects, keys, before) {
   let active = /* @__PURE__ */ new Set(), updates = [];
   for (let item of objects) {
@@ -2855,12 +5605,12 @@ function changedRows(objects, keys, before) {
     active.add(id);
     let previous = before.get(id), row = previous || [], bits = 0, values = [];
     for (let i = 1; i < keys.length; i++) {
-      let v = round(item[keys[i]]) ?? null, cmp = v !== null && typeof v == "object" ? JSON.stringify(v) : v;
+      let v2 = round(item[keys[i]]) ?? null, cmp = v2 !== null && typeof v2 == "object" ? JSON.stringify(v2) : v2;
       if (row[i] === cmp || !previous && cmp === null) {
         row[i] = cmp;
         continue;
       }
-      row[i] = cmp, bits |= 1 << i - 1, values.push(v);
+      row[i] = cmp, bits |= 1 << i - 1, values.push(v2);
     }
     previous || before.set(id, row), (bits || !previous) && updates.push([id, bits, ...values]);
   }
@@ -2884,7 +5634,7 @@ function snapshot(w, p, cache, sparse = !1) {
     ), others2 = Object.values(w.players).filter((peer) => peer !== p && peer.online);
     return packet.a = changedRows(visible2, infected, cache.actors ??= /* @__PURE__ */ new Map()), packet.h = changedRows(others2, remote, cache.humans ??= /* @__PURE__ */ new Map()), packet.v = changedRows(w.bikes || [], movable, cache.vehicles ??= /* @__PURE__ */ new Map()), packet.d = 1, packet;
   }
-  let others = Object.values(w.players).filter((v) => v !== p && v.online).map((v) => tuple(v, remote)), raw = JSON.stringify(others);
+  let others = Object.values(w.players).filter((v2) => v2 !== p && v2.online).map((v2) => tuple(v2, remote)), raw = JSON.stringify(others);
   cache.o !== raw && (packet.o = others, cache.o = raw);
   let visible = /* @__PURE__ */ new Set(), delta = [], before = cache.e ??= /* @__PURE__ */ new Map();
   for (let e of w.enemies) {
@@ -2899,8 +5649,8 @@ function snapshot(w, p, cache, sparse = !1) {
 }
 
 // net/server.js
-var invite = () => Array.from({ length: 8 }, () => alphabet[randomInt(alphabet.length)]).join(""), sessionKey = () => randomBytes2(24).toString("base64url"), clean = (v, n) => typeof v == "string" ? Array.from(
-  v.normalize("NFKC").replace(/[\p{Cc}\p{Cf}<>]/gu, " ").replace(/\s+/gu, " ").trim()
+var invite = () => Array.from({ length: 8 }, () => alphabet[randomInt(alphabet.length)]).join(""), sessionKey = () => randomBytes2(24).toString("base64url"), clean = (v2, n) => typeof v2 == "string" ? Array.from(
+  v2.normalize("NFKC").replace(/[\p{Cc}\p{Cf}<>]/gu, " ").replace(/\s+/gu, " ").trim()
 ).slice(0, n).join("") : "", channels = ["help", "here", "danger", "loot"], hearable = new Set(
   "disparo paso golpe rotura alerta silbido grito estallido tos lanzar caida impacto baja vidrio ruido auxilio vuelve herida".split(
     " "
@@ -2927,6 +5677,8 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
     mod: room.sim.state.mod?.nombre,
     owner: [...room.members.values()].find((m) => m.profile === room.owner)?.id || null,
     host: room.host,
+    limit: room.sim.state.rules?.seats || 6,
+    voiceRange: room.sim.state.rules?.voiceRange || 19,
     running: room.running,
     team: room.team,
     members: [...room.members.values()].map((m) => ({
@@ -2955,7 +5707,7 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
   }
   function announce(room, m) {
     m.ws && send(m.ws, { ...roomState(m, !0), op: "welcome", version, id: m.id, token: m.token });
-    for (let v of room.members.values()) v !== m && v.active && v.ws && send(v.ws, roomState(v));
+    for (let v2 of room.members.values()) v2 !== m && v2.active && v2.ws && send(v2.ws, roomState(v2));
   }
   function disconnect(m, leaving = !1) {
     let r = m.room;
@@ -2971,7 +5723,7 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
         return;
       }
       r.members.get(r.host)?.active || (r.host = [...r.members.values()].find((x) => x.active)?.id || r.members.keys().next().value);
-      for (let v of r.members.values()) v.active && v.ws && send(v.ws, roomState(v));
+      for (let v2 of r.members.values()) v2.active && v2.ws && send(v2.ws, roomState(v2));
     }
   }
   function connect(obj, socket) {
@@ -2996,7 +5748,7 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
         if (rooms3.size >= maxRooms) return { error: "capacity" };
         let code = invite();
         for (; rooms3.has(code); ) code = invite();
-        let w = save?.state || newWorld("survival", randomInt(8192), obj.rules);
+        let w = save?.state || newWorld("survival", chooseSeed(obj.seed, randomInt(1e6)), obj.rules);
         if (!save && obj.mod)
           try {
             applyMod(w, parseMod(obj.mod));
@@ -3020,10 +5772,10 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
       } else {
         if (obj.op !== "join") return { error: "action" };
         if (r = rooms3.get(validCode(obj.code)), !r) return { error: "code" };
-        if (r.members.size >= 6) return { error: "full" };
+        if (r.members.size >= (r.sim.state.rules.seats || 6)) return { error: "full" };
       }
       let slot = 0;
-      for (; [...r.members.values()].some((v) => v.slot === slot); ) slot++;
+      for (; [...r.members.values()].some((v2) => v2.slot === slot); ) slot++;
       let id = "u" + (++counter).toString(36);
       m = {
         id,
@@ -3042,15 +5794,15 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
         mute: /* @__PURE__ */ new Set(),
         sent: [],
         frames: []
-      }, m.profile = profile(r, obj.profile), r.owner ??= m.profile, [...r.members.values()].some((v) => v.profile === m.profile) && (m.profile = profile(r, null));
+      }, m.profile = profile(r, obj.profile), r.owner ??= m.profile, [...r.members.values()].some((v2) => v2.profile === m.profile) && (m.profile = profile(r, null));
       let p = r.sim.join(id);
-      p.x = (slot - 2.5) * 0.62, lineUp(r.sim.state, p, slot), r.returning.has(m.profile) && (Object.assign(p, r.returning.get(m.profile), { id, online: !0, seq: -1, revive: 0 }), extendKit(p), r.returning.delete(m.profile)), p.avatar = avatar(obj.avatar ?? p.avatar), r.members.set(id, m);
+      Object.assign(p, spawnPoint(r.sim.state, slot, !0, p)), lineUp(r.sim.state, p, slot), r.returning.has(m.profile) && (Object.assign(p, r.returning.get(m.profile), { id, online: !0, seq: -1, revive: 0 }), extendKit(p), r.returning.delete(m.profile)), p.avatar = avatar(obj.avatar ?? p.avatar), r.members.set(id, m);
     }
     return m.sparse = obj.sync === 2, m.token = sessionKey(), tokens.set(m.token, m), m.ws = socket, m.active = !0, m.seen = now(), m.deadline = 0, m.cache = null, (!r.members.get(r.host)?.active || m.profile === r.owner) && (r.host = m.id), announce(r, m), { member: m };
   }
   function chat(m, o) {
     let r = m.room, t = now();
-    if (m.sent = m.sent.filter((v) => t - v < 1e4), m.sent.length >= 5 || t - m.sent.at(-1) < 380) {
+    if (m.sent = m.sent.filter((v2) => t - v2 < 1e4), m.sent.length >= 5 || t - m.sent.at(-1) < 380) {
       queue(m, { kind: "limit" });
       return;
     }
@@ -3066,8 +5818,8 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
     }
     m.sent.push(t);
     let msg = { kind: "chat", channel: global ? "global" : "room", name: m.name, id: m.id, text };
-    for (let v of tokens.values())
-      (global ? v.global : v.room === r) && !v.mute.has(m.id) && queue(v, msg);
+    for (let v2 of tokens.values())
+      (global ? v2.global : v2.room === r) && !v2.mute.has(m.id) && queue(v2, msg);
   }
   function audioFrame(m, frame) {
     if (frame.length !== voiceSize || frame[2] > 88 || !m.voice || !m.active || !m.room.running || egress >= maxBytes)
@@ -3076,12 +5828,12 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
     if (m.frames = m.frames.filter((t) => time - t < 1e3), m.frames.length >= 29) return;
     m.frames.push(time);
     let r = m.room, w = r.sim.state, p = w.players[m.id];
-    for (let v of r.members.values()) {
-      if (v === m || !v.active || !v.voice || v.mute.has(m.id)) continue;
-      let q = w.players[v.id], d = distance(p, q);
-      if (d >= 19) continue;
-      let attenuation = (line(p, q, 0, w) && !crossing(p, q, w.doors) ? 1 : 0.23) * Math.min(1, (19 - d) / 15) ** 1.55, buf = Buffer.from(frame);
-      buf[0] = m.slot, buf[1] = Math.round(attenuation * 255), v.ws ? send(v.ws, buf) : (v.audio.length >= 24 && v.audio.shift(), v.audio.push(buf.toString("base64")));
+    for (let v2 of r.members.values()) {
+      if (v2 === m || !v2.active || !v2.voice || v2.mute.has(m.id)) continue;
+      let q = w.players[v2.id], d = distance(p, q), range = w.rules.voiceRange || 19;
+      if (d >= range) continue;
+      let attenuation = (line(p, q, 0, w) && !crossing(p, q, w.doors) ? 1 : 0.23) * Math.min(1, (range - d) / (range - 4)) ** 1.55, buf = Buffer.from(frame);
+      buf[0] = m.slot, buf[1] = Math.round(attenuation * 255), v2.ws ? send(v2.ws, buf) : (v2.audio.length >= 24 && v2.audio.shift(), v2.audio.push(buf.toString("base64")));
     }
   }
   function update(m, o) {
@@ -3094,20 +5846,20 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
     }
     if (o.op === "start" && !r.running && r.host === m.id) {
       r.running = !0, backup(r), r.action = t;
-      for (let v of r.members.values()) v.ws && v.active && send(v.ws, roomState(v, !0));
+      for (let v2 of r.members.values()) v2.ws && v2.active && send(v2.ws, roomState(v2, !0));
     }
     if (o.op === "ready" && !r.running && typeof o.ready == "boolean" && o.ready !== !!m.ready) {
       m.ready = o.ready, r.action = t;
-      for (let v of r.members.values()) v.active && v.ws && send(v.ws, roomState(v));
+      for (let v2 of r.members.values()) v2.active && v2.ws && send(v2.ws, roomState(v2));
     }
     if (o.op === "comm" && (typeof o.voice == "boolean" && (m.voice = o.voice, m.voice || (m.audio.length = 0)), typeof o.global == "boolean" && (m.global = o.global), typeof o.mute == "string" && /^u[a-z0-9]{1,10}$/.test(o.mute) && (o.off ? m.mute.delete(o.mute) : m.mute.size < 120 && (m.mute.add(o.mute), m.audio.length = 0))), o.op === "chat" && chat(m, o), o.op === "kick" && (r.host === m.id || m.profile === r.owner) && o.id !== m.id && r.members.get(o.id)?.profile !== r.owner) {
-      let v = r.members.get(o.id);
-      if (v) {
-        let ws = v.ws;
-        disconnect(v, !0), send(ws, { op: "error", error: "expelled" }), ws?.close(1e3);
+      let v2 = r.members.get(o.id);
+      if (v2) {
+        let ws = v2.ws;
+        disconnect(v2, !0), send(ws, { op: "error", error: "expelled" }), ws?.close(1e3);
       }
     }
-    if (r.running && (o.op === "save" && (t - m.saved < 2e3 ? latest.get(r.uuid)?.tick === r.sim.state.tick ? m.backup = latest.get(r.uuid) : m.deferredSave = m.saved + 2e3 : (backup(r), m.saved = t)), o.op === "ping" && channels.includes(o.mode) && !(t - m.signal < 1500) && (r.team = r.team.filter((v) => v.id !== m.id), r.team.push(marker(r.sim.state, r.sim.state.players[m.id], o.mode)), m.signal = t), o.op === "input")) {
+    if (r.running && (o.op === "save" && (t - m.saved < 2e3 ? latest.get(r.uuid)?.tick === r.sim.state.tick ? m.backup = latest.get(r.uuid) : m.deferredSave = m.saved + 2e3 : (backup(r), m.saved = t)), o.op === "ping" && channels.includes(o.mode) && !(t - m.signal < 1500) && (r.team = r.team.filter((v2) => v2.id !== m.id), r.team.push(marker(r.sim.state, r.sim.state.players[m.id], o.mode)), m.signal = t), o.op === "input")) {
       if (Array.isArray(o.cmd))
         for (let raw of o.cmd.slice(-9)) {
           let c = readCommand(raw, m.seq);
@@ -3142,22 +5894,22 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
       }
       if (!r.running || ![...r.members.values()].some((m) => m.active)) continue;
       let sim = r.sim;
-      for (let v of r.members.values()) {
-        if (!v.active) continue;
-        t - v.lastCommand > 380 && (v.help = !1, v.held = {}, v.pending = []);
-        let c = v.pending.shift();
+      for (let v2 of r.members.values()) {
+        if (!v2.active) continue;
+        t - v2.lastCommand > 380 && (v2.help = !1, v2.held = {}, v2.pending = []);
+        let c = v2.pending.shift();
         if (c) {
-          for (; v.pending.length > 4; ) c = fold(c, v.pending.shift());
-          v.held = heldInput(c), sim.input(v.id, c);
-        } else sim.commands.set(v.id, v.held);
+          for (; v2.pending.length > 4; ) c = fold(c, v2.pending.shift());
+          v2.held = heldInput(c), sim.input(v2.id, c);
+        } else sim.commands.set(v2.id, v2.held);
       }
       let events = sim.step();
       recover(r), (t - r.lastBackup >= 25e3 || [...r.members.values()].some((m) => m.deferredSave <= t)) && backup(r);
-      for (let v of r.members.values()) {
-        if (!v.active) continue;
-        let p = sim.state.players[v.id];
+      for (let v2 of r.members.values()) {
+        if (!v2.active) continue;
+        let p = sim.state.players[v2.id];
         for (let e of events)
-          (e.id === v.id || e.detail?.source === v.id || hearable.has(e.type) && (distance(e, p) <= 38 || ["auxilio", "vuelve"].includes(e.type))) && (v.events.length >= 64 && v.events.shift(), v.events.push(e));
+          (e.id === v2.id || e.detail?.source === v2.id || hearable.has(e.type) && (distance(e, p) <= 38 || ["auxilio", "vuelve"].includes(e.type))) && (v2.events.length >= 64 && v2.events.shift(), v2.events.push(e));
       }
     }
   }
@@ -3166,7 +5918,7 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
     step2++;
     for (let m of tokens.values())
       !m.active || !m.ws || m.ws.bufferedAmount > 4e4 || (m.room.running && step2 % 3 === 0 || !m.room.running && (m.notifications.length || step2 % 30 === 0)) && (send(m.ws, roomState(m)) || (m.cache = null));
-    if (step2 % 600 === 0) for (let [k, v] of limits) now() - v.time > 6e4 && limits.delete(k);
+    if (step2 % 600 === 0) for (let [k, v2] of limits) now() - v2.time > 6e4 && limits.delete(k);
   }
   let server = createServer(async (req, res) => {
     res.setHeader("Cache-Control", "no-store"), res.setHeader("X-Content-Type-Options", "nosniff");
@@ -3203,9 +5955,9 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
         let r = [...rooms3.values()].find((r2) => r2.uuid === save.uuid);
         if (r) {
           r.deleted = !0;
-          for (let v of [...r.members.values()]) {
-            let ws = v.ws;
-            send(ws, { op: "error", error: "deleted", uuid: r.uuid }), disconnect(v, !0), ws?.close(1e3);
+          for (let v2 of [...r.members.values()]) {
+            let ws = v2.ws;
+            send(ws, { op: "error", error: "deleted", uuid: r.uuid }), disconnect(v2, !0), ws?.close(1e3);
           }
         }
         return latest.delete(save.uuid), revoked.add(save.uuid), revoked.size > 5e3 && revoked.delete(revoked.values().next().value), reply({ op: "erased", uuid: save.uuid });
@@ -3217,8 +5969,8 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
       let m = tokens.get(obj.token);
       if (!m || !m.active || m.ws) return reply({ op: "error", error: "expired" });
       if (m.seen = now(), Array.isArray(obj.messages)) {
-        for (let v of obj.messages.slice(0, 16))
-          if (update(m, v), !m.active) return reply({ op: "bye" });
+        for (let v2 of obj.messages.slice(0, 16))
+          if (update(m, v2), !m.active) return reply({ op: "bye" });
       }
       if (Array.isArray(obj.audio))
         for (let f of obj.audio.slice(0, 10))
