@@ -890,7 +890,7 @@ function plan(w, p, index, rot = 0) {
   };
   w.structures.length >= 128 && bad("L\xEDmite de 128 piezas"), (!outer(o) || indoor(o) || onBridge(x, z) || roadDistance(x, z) < Math.max(a, b) * 0.51) && bad("Busca terreno libre fuera de la calzada"), Math.abs(elevation(x - 1, z - 1) - elevation(x + 1, z + 1)) > 0.32 && bad("Demasiada pendiente");
   for (let i of [-0.49, 0, 0.49]) for (let j of [-0.49, 0, 0.49]) blocked(x + o.w * i, z + o.d * j, 0.07, w, !0) && bad("Terreno ocupado");
-  index !== 0 && index !== 4 && Object.values(w.players).some((q) => q.hp && Math.abs(q.x - x) < o.w / 2 + 0.38 && Math.abs(q.z - z) < o.d / 2 + 0.38) && bad("Apartaos un poco"), (loot.some((q) => distance(q, o) < 1.43) || w.bikes.some((q) => distance(q, o) < 1.2)) && bad("Acceso reservado");
+  index !== 0 && index !== 4 && Object.values(w.players).some((q) => q.hp && Math.abs(q.x - x) < o.w / 2 + 0.38 && Math.abs(q.z - z) < o.d / 2 + 0.38) && bad("Apartaos un poco"), ![0, 4].includes(index) && w.enemies.some((e) => e.hp && Math.abs(e.x - x) < o.w * 0.5 + 0.38 && Math.abs(e.z - z) < o.d * 0.5 + 0.38) && bad("Hay un infectado en la zona"), (loot.some((q) => distance(q, o) < 1.43) || w.bikes.some((q) => distance(q, o) < 1.2)) && bad("Acceso reservado");
   for (let v of w.structures)
     v.k !== index && ([0, 4].includes(v.k) || [0, 4].includes(index)) || Math.abs(x - v.x) < (v.w + o.w) / 2 - 0.09 && Math.abs(z - v.z) < (v.d + o.d) / 2 - 0.09 && bad("Otra pieza ocupa ese lugar");
   return w.mode !== "free" && p.wood < cost && bad("Falta madera"), { o, why };
@@ -1297,7 +1297,7 @@ function arrivals(sim, players, spawn2, env) {
   if (w.serial++, !(current && (current.hp && players.some((p) => distance(p, current) < 46) || w.tick - current.fell < 46)))
     for (let j = 0; j < 68; j++) {
       let a = random(w) * Math.PI * 2, r = 14 + random(w) * 15, pos = { x: center.x + Math.sin(a) * r, z: center.z + Math.cos(a) * r };
-      if (blocked(pos.x, pos.z, 0.56) || doorsBlock(pos.x, pos.z, w.doors) || distance(pos, shelter) < 9 || players.some((p) => !hidden(pos, p, w)) || w.enemies.some((e2) => e2.hp && distance(e2, pos) < 3.3))
+      if (blocked(pos.x, pos.z, 0.56, w) || doorsBlock(pos.x, pos.z, w.doors) || distance(pos, shelter) < 9 || players.some((p) => !hidden(pos, p, w)) || w.enemies.some((e2) => e2.hp && distance(e2, pos) < 3.3))
         continue;
       let types = indoor(pos) ? ["acechador", "durmiente", "imitador", "reptante", "acechador"] : [
         "errante",
@@ -1931,6 +1931,7 @@ function archive(room) {
   let state = {
     ...w,
     players: {},
+    restVote: null,
     bikes: w.bikes?.map((b) => ({ ...b, rider: null, speed: 0 })),
     sounds: [],
     effects: [],
@@ -1980,6 +1981,110 @@ function restore(blob) {
 import { createServer } from "node:http";
 import { randomBytes as randomBytes2, randomInt } from "node:crypto";
 import { WebSocketServer } from "ws";
+
+// game/archive.js
+var records = [
+  "Nave 12 \xB7 \xABPintamos una franja naranja en el \xFAltimo remolcador. Si la ves, avisa a Mara\xBB.",
+  "Radio Costa \xB7 \xABEl repetidor funciona. Eva, estamos grabando a todos los que a\xFAn pueden decir su nombre\xBB.",
+  "Guardabosques \xB7 \xABMi hija recuerda este pinar. He atado cintas a los troncos para que encuentre el camino\xBB.",
+  "Faro \xB7 \xABLa luz no se averi\xF3. La apagu\xE9 yo cuando vi que tambi\xE9n ellos la segu\xEDan\xBB.",
+  "Bombeo \xB7 \xABEl agua volvi\xF3 a las siete. Las tuber\xEDas llevan voces desde el otro lado del canal\xBB.",
+  "Taquillas \xB7 \xABTengo dos entradas. Una es para mi hermano. La otra la guardo por si vuelve a ser \xE9l\xBB.",
+  "Pensi\xF3n R\xEDo \xB7 \xABHab\xEDa trece hu\xE9spedes. Dejaron las llaves colgadas y la cena en la mesa\xBB.",
+  "Aduana \xB7 \xABPuedo escuchar los nombres por la radio. Si conservas las cintas, todav\xEDa tenemos una ciudad\xBB."
+], memories = (w) => w.taken.filter((id) => id.startsWith("voice-")).length, trader = { id: "mara", x: 35, z: 35.6, label: "Hablar con Mara", kind: "trader" }, outposts = [
+  { x: -41.3, z: -39.4 },
+  { x: 29.5, z: -50.6 },
+  { x: -35.5, z: 37.4 }
+], atBase = (p) => outposts.some((o) => distance(o, p) < 1.9 && line(p, o)), deals = [
+  ["water", 1, 2],
+  ["rescate", 2, 1],
+  ["echo", 1, 2],
+  ["serum", 2, 1]
+];
+function trade(sim, p, c) {
+  let w = sim.state;
+  if (!(w.mode === "practice" || distance(p, trader) >= 2.1 || !line(p, trader)) && (c.report && memories(w) === 8 && !w.reported && (w.reported = !0, p.inventory.serum += 2, p.inventory.rescate += 2, p.inventory.kit += 5, sim.emit(
+    "historia",
+    p,
+    "Mara \xB7 \xABLos ocho mensajes est\xE1n en el aire. Escucha. La ciudad est\xE1 contestando\xBB. Recibes el acabado Costa y una reserva m\xE9dica."
+  ), sim.emit("objeto", p, "report")), Number.isInteger(c.trade) && deals[c.trade] && w.trade < 6)) {
+    let [key, cost, n] = deals[c.trade];
+    if (p.inventory.kit < cost) return;
+    p.inventory.kit -= cost, p.inventory[key] += n, w.trade++, sim.emit("aviso", p, "Mara \xB7 " + itemNames[key] + " \xD7" + n), sim.emit("objeto", p, "mara");
+  }
+}
+function supply(sim, p, o) {
+  let w = sim.state, list = o.kind === "locker" ? ["echo", "lure", "shield", "smoke", "flare", "stun"] : ["water", "bandage", "food", "rescate", "serum", "xenB"], index = Number(o.id.split("-").at(-1)) || 0, key = list[(index * 5 + w.seed) % list.length];
+  p.inventory[key] += Math.round(2 * w.rules.loot), p.inventory.kit++;
+  let bonus = (index + w.seed) % 5 === 0;
+  bonus && (p.inventory.rescate++, p.inventory.echo++), p.stock = p.stock.map(
+    (s, i) => s + Math.round(([9, 5, 3, 0, 9, 6, 4, 3, 12, 6, 4][i] || 0) * w.rules.loot)
+  ), sim.emit(
+    "aviso",
+    p,
+    (bonus ? "Alijo especial \xB7 botiqu\xEDn, granada de sonido y " : "") + itemNames[key] + " \xD72 \xB7 pieza y reservas"
+  );
+}
+function leaveBag(sim, p, key) {
+  let w = sim.state;
+  return !Object.hasOwn(itemNames, key) || !p.inventory[key] || w.drops.length >= 32 || w.mode === "practice" ? !1 : (p.inventory[key]--, w.drops.push({
+    x: p.x,
+    z: p.z,
+    id: "bolsa-" + ++w.dropSerial,
+    label: "Recuperar " + itemNames[key],
+    kind: key,
+    dropped: !0,
+    personal: !0
+  }), sim.noise(p, 3), sim.emit("objeto", p, key), !0);
+}
+
+// game/rest.js
+function sheltered(p) {
+  return !!p.hp && !p.riding && !p.fair && (distance(p, shelter) < 2.65 || atBase(p));
+}
+function sleep(sim, players) {
+  let w = sim.state;
+  w.rest += 4, w.restVote = null;
+  for (let p of players)
+    p.energy = 100, p.fatigue = p.stress = 0, p.hp = Math.min(100, p.hp + (w.upgrades.includes("bed") ? 48 : 15)), p.charge = 100, p.hunger = Math.min(100, p.hunger + 3), p.thirst = Math.min(100, p.thirst + 5), sim.emit("aviso", p, "Descanso de cuatro horas");
+}
+function participants(w) {
+  return Object.values(w.players).filter((p) => p.online);
+}
+function voteRest(sim, p) {
+  let w = sim.state;
+  if (!sheltered(p) || w.mode === "practice" || w.pitch || !p.online) return;
+  if (!w.coop) return sleep(sim, [p]);
+  let active = participants(w);
+  if (active.some((q) => !q.hp)) return sim.emit("aviso", p, "Reanima al equipo antes de descansar");
+  let vote = w.restVote ??= { until: w.tick + 900, yes: [], size: active.length };
+  if (vote.yes.includes(p.id)) {
+    vote.yes = vote.yes.filter((id) => id !== p.id), vote.yes.length || (w.restVote = null), sim.emit("aviso", p, "Voto retirado");
+    return;
+  }
+  vote.yes.push(p.id);
+  for (let q of active) vote.yes.includes(q.id) || sim.emit("aviso", q, "El equipo propone descansar. Vota en un refugio.");
+}
+function settleRest(sim) {
+  let w = sim.state, vote = w.restVote;
+  if (!vote) return;
+  let active = participants(w);
+  if (w.tick > vote.until || vote.size !== active.length || active.some((p) => !p.hp) || !active.length) {
+    w.restVote = null;
+    for (let p of active) sim.emit("aviso", p, "Descanso cancelado");
+    return;
+  }
+  for (let id of vote.yes) {
+    let player = w.players[id];
+    if (!player?.online || !sheltered(player)) {
+      w.restVote = null;
+      for (let q of active) sim.emit("aviso", q, "Descanso cancelado al salir del refugio");
+      return;
+    }
+  }
+  active.every((p) => vote.yes.includes(p.id)) && sleep(sim, active);
+}
 
 // net/team.js
 function canHelp(w, p, v) {
@@ -2052,63 +2157,6 @@ function supplyTo(sim, p, c) {
   return src[item] >= 1 ? (dst[item] || 0) >= (item === "wood" ? 999 : 50) ? (notice("Tu compa\xF1ero no tiene espacio."), !1) : (src[item]--, dst[item] = (dst[item] || 0) + 1, p.pickup = q.pickup = 0.4, notice("Entregado \xB7 " + parcels[item]), sim.emit("aviso", q, "Has recibido \xB7 " + parcels[item]), !0) : (notice("Ya no queda " + parcels[item].toLowerCase()), !1);
 }
 
-// game/archive.js
-var records = [
-  "Nave 12 \xB7 \xABPintamos una franja naranja en el \xFAltimo remolcador. Si la ves, avisa a Mara\xBB.",
-  "Radio Costa \xB7 \xABEl repetidor funciona. Eva, estamos grabando a todos los que a\xFAn pueden decir su nombre\xBB.",
-  "Guardabosques \xB7 \xABMi hija recuerda este pinar. He atado cintas a los troncos para que encuentre el camino\xBB.",
-  "Faro \xB7 \xABLa luz no se averi\xF3. La apagu\xE9 yo cuando vi que tambi\xE9n ellos la segu\xEDan\xBB.",
-  "Bombeo \xB7 \xABEl agua volvi\xF3 a las siete. Las tuber\xEDas llevan voces desde el otro lado del canal\xBB.",
-  "Taquillas \xB7 \xABTengo dos entradas. Una es para mi hermano. La otra la guardo por si vuelve a ser \xE9l\xBB.",
-  "Pensi\xF3n R\xEDo \xB7 \xABHab\xEDa trece hu\xE9spedes. Dejaron las llaves colgadas y la cena en la mesa\xBB.",
-  "Aduana \xB7 \xABPuedo escuchar los nombres por la radio. Si conservas las cintas, todav\xEDa tenemos una ciudad\xBB."
-], memories = (w) => w.taken.filter((id) => id.startsWith("voice-")).length, trader = { id: "mara", x: 35, z: 35.6, label: "Hablar con Mara", kind: "trader" }, outposts = [
-  { x: -41.3, z: -39.4 },
-  { x: 29.5, z: -50.6 },
-  { x: -35.5, z: 37.4 }
-], atBase = (p) => outposts.some((o) => distance(o, p) < 1.9 && line(p, o)), deals = [
-  ["water", 1, 2],
-  ["rescate", 2, 1],
-  ["echo", 1, 2],
-  ["serum", 2, 1]
-];
-function trade(sim, p, c) {
-  let w = sim.state;
-  if (!(w.mode === "practice" || distance(p, trader) >= 2.1 || !line(p, trader)) && (c.report && memories(w) === 8 && !w.reported && (w.reported = !0, p.inventory.serum += 2, p.inventory.rescate += 2, p.inventory.kit += 5, sim.emit(
-    "historia",
-    p,
-    "Mara \xB7 \xABLos ocho mensajes est\xE1n en el aire. Escucha. La ciudad est\xE1 contestando\xBB. Recibes el acabado Costa y una reserva m\xE9dica."
-  ), sim.emit("objeto", p, "report")), Number.isInteger(c.trade) && deals[c.trade] && w.trade < 6)) {
-    let [key, cost, n] = deals[c.trade];
-    if (p.inventory.kit < cost) return;
-    p.inventory.kit -= cost, p.inventory[key] += n, w.trade++, sim.emit("aviso", p, "Mara \xB7 " + itemNames[key] + " \xD7" + n), sim.emit("objeto", p, "mara");
-  }
-}
-function supply(sim, p, o) {
-  let w = sim.state, list = o.kind === "locker" ? ["echo", "lure", "shield", "smoke", "flare", "stun"] : ["water", "bandage", "food", "rescate", "serum", "xenB"], index = Number(o.id.split("-").at(-1)) || 0, key = list[(index * 5 + w.seed) % list.length];
-  p.inventory[key] += Math.round(2 * w.rules.loot), p.inventory.kit++;
-  let bonus = (index + w.seed) % 5 === 0;
-  bonus && (p.inventory.rescate++, p.inventory.echo++), p.stock = p.stock.map(
-    (s, i) => s + Math.round(([9, 5, 3, 0, 9, 6, 4, 3, 12, 6, 4][i] || 0) * w.rules.loot)
-  ), sim.emit(
-    "aviso",
-    p,
-    (bonus ? "Alijo especial \xB7 botiqu\xEDn, granada de sonido y " : "") + itemNames[key] + " \xD72 \xB7 pieza y reservas"
-  );
-}
-function leaveBag(sim, p, key) {
-  let w = sim.state;
-  return !Object.hasOwn(itemNames, key) || !p.inventory[key] || w.drops.length >= 32 || w.mode === "practice" ? !1 : (p.inventory[key]--, w.drops.push({
-    x: p.x,
-    z: p.z,
-    id: "bolsa-" + ++w.dropSerial,
-    label: "Recuperar " + itemNames[key],
-    kind: key,
-    dropped: !0,
-    personal: !0
-  }), sim.noise(p, 3), sim.emit("objeto", p, key), !0);
-}
-
 // game/story.js
 function daylight(state, p) {
   let hour = ((state.rules?.start ?? 16) + state.tick / (900 * (state.rules?.time || 1)) + state.rest) % 24, light = clamp(0.5 + 0.69 * Math.sin((hour - 6) * Math.PI / 12), 0.09, 1), weather = state.rules?.weather && state.rules.weather !== "variable" ? state.rules.weather : ["seco", "lluvia", "niebla", "tormenta", "seco"][Math.floor(state.tick / 2400 + state.seed % 3) % 5];
@@ -2147,7 +2195,7 @@ function interact(sim, p, c) {
     !p.inventory.echo && !practice ? say("Sin granadas de sonido") : throwEcho(sim, p);
     return;
   }
-  if (c.pin === null && (p.tracking = !1), c.pin === null ? p.pin = null : c.pin && Number.isFinite(c.pin.x) && Number.isFinite(c.pin.z) && (p.pin = pinAt(c.pin.x, c.pin.z)), c.equip !== void 0 && p.owned.includes(c.equip) && (p.gear.includes(c.equip) ? p.gear = p.gear.filter((i) => i !== c.equip) : p.gear.push(c.equip), say(armor[c.equip][0] + " \xB7 equipo actualizado")), c.optic >= 0 && c.optic <= 2 && Number.isInteger(c.optic) && (p.optic = c.optic), c.paint >= 0 && c.paint <= (w.reported || practice ? 6 : 5) && Number.isInteger(c.paint) && (p.paint = c.paint), c.brace && (p.brace = !p.brace), c.rest && home && !practice && (w.rest += 4, p.energy = 100, p.fatigue = 0, p.hp = Math.min(100, p.hp + (w.upgrades.includes("bed") ? 48 : 15)), p.stress = 0, p.charge = 100, p.hunger += 3, p.thirst += 5, say("Descanso de cuatro horas")), c.build && home && ["bed", "light", "bench", "store"].includes(c.build) && !w.upgrades.includes(c.build) && inv.kit && (inv.kit--, w.upgrades.push(c.build), say("Mejora instalada")), home && w.upgrades.includes("bench") && c.restore && inv.kit && (inv.kit--, p.condition.fill(100), say("Equipo renovado")), home && w.upgrades.includes("store") && Object.hasOwn(itemNames, c.store) && (c.withdraw && w.stash[c.store] ? (w.stash[c.store]--, inv[c.store]++) : !c.withdraw && inv[c.store] && (inv[c.store]--, w.stash[c.store] = (w.stash[c.store] || 0) + 1)), c.use) {
+  if (c.pin === null && (p.tracking = !1), c.pin === null ? p.pin = null : c.pin && Number.isFinite(c.pin.x) && Number.isFinite(c.pin.z) && (p.pin = pinAt(c.pin.x, c.pin.z)), c.equip !== void 0 && p.owned.includes(c.equip) && (p.gear.includes(c.equip) ? p.gear = p.gear.filter((i) => i !== c.equip) : p.gear.push(c.equip), say(armor[c.equip][0] + " \xB7 equipo actualizado")), c.optic >= 0 && c.optic <= 2 && Number.isInteger(c.optic) && (p.optic = c.optic), c.paint >= 0 && c.paint <= (w.reported || practice ? 6 : 5) && Number.isInteger(c.paint) && (p.paint = c.paint), c.brace && (p.brace = !p.brace), c.rest && home && !practice && voteRest(sim, p), c.build && home && ["bed", "light", "bench", "store"].includes(c.build) && !w.upgrades.includes(c.build) && inv.kit && (inv.kit--, w.upgrades.push(c.build), say("Mejora instalada")), home && w.upgrades.includes("bench") && c.restore && inv.kit && (inv.kit--, p.condition.fill(100), say("Equipo renovado")), home && w.upgrades.includes("store") && Object.hasOwn(itemNames, c.store) && (c.withdraw && w.stash[c.store] ? (w.stash[c.store]--, inv[c.store]++) : !c.withdraw && inv[c.store] && (inv[c.store]--, w.stash[c.store] = (w.stash[c.store] || 0) + 1)), c.use) {
     let o = nearby(w, p), door = w.doors.find((d) => d.id === o?.id);
     if (door) {
       if (door.open && [...Object.values(w.players), ...w.enemies].some(
@@ -2601,7 +2649,7 @@ var Authority = class {
     let env = daylight(w);
     for (let p of live)
       this.player(p, this.commands.get(p.id) || {}, { ...env, weather: localWeather(w, p, env.weather) });
-    if (this.commands.clear(), challenge(this, live), w.won) return this.events;
+    if (this.commands.clear(), w.restVote && settleRest(this), challenge(this, live), w.won) return this.events;
     let practice = w.mode === "practice";
     if (arrivals(this, live, spawn, env), this.buckets = null, w.enemies.length > 40) {
       let grid = this.buckets = /* @__PURE__ */ new Map();
@@ -2747,6 +2795,7 @@ var voiceSize = 245, continuous = ["run", "aim", "fire", "focus", "assist"], sin
   "report",
   "withdraw",
   "brace",
+  "rest",
   "restore",
   "ride",
   "remove",
@@ -2786,7 +2835,7 @@ function fold(a, b) {
   for (let k of ["lookX", "lookY"]) out[k] = clamp((a[k] || 0) + (b[k] || 0), -1, 1);
   return out;
 }
-var shared = "version mode seed rules pitch challenge chapter rest blackout upgrades stash doors taken marks choice ending visited relays reported trade drops throws effects parts bikes structures structureId cut holes rags shattered harms fairUntil bridges incidents rescued generators".split(
+var shared = "version mode seed rules pitch challenge chapter rest restVote blackout upgrades stash doors taken marks choice ending visited relays reported trade drops throws effects parts bikes structures structureId cut holes rags shattered harms fairUntil bridges incidents rescued generators".split(
   " "
 ), remote = "id x z yaw pitch hp moving running jump stance slide aim slot light kills online down revive carried riding paint team lift fair avatar nickname kicked gear".split(
   " "
