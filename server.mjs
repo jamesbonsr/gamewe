@@ -829,7 +829,7 @@ function travelBike(w, b, c, weather) {
   return !heavy && (skid || impact >= 6.2) ? impact >= 6.2 ? "impact" : "slip" : "";
 }
 function releaseBike(b, reason) {
-  b.rider = null, b.skid = b.lean > 0 ? -1 : 1, b.spin = clamp(angle(b.yaw - b.course) * 4, -1.3, 1.3), b.speed *= reason === "impact" ? 0.15 : 0.57, b.lean = b.steer = b.slip = b.load = 0;
+  b.rider = null, b.skid = b.lean < 0 ? -1 : 1, b.spin = clamp(angle(b.yaw - b.course) * 4, -1.3, 1.3), b.speed *= reason === "impact" ? 0.15 : 0.57, b.lean = b.steer = b.slip = b.load = 0;
 }
 function slideBike(w, b) {
   let wet = b.wet, v = towards(b.speed, 0, (wet ? 4.7 : 6.6) * dt), d = 0.5 * (b.speed + v) * dt, course = b.course ?? b.yaw, x = b.x + Math.sin(course) * d, z = b.z - Math.cos(course) * d;
@@ -953,6 +953,8 @@ function act(sim, p, c) {
     steadyVehicle(bike), p.riding = bike.id, bike.rider = p.id, p.yaw = bike.yaw, p.pitch = -0.16, p.x = bike.x, p.z = bike.z, p.stance = 0, p.jump = 0, p.aim = !1;
   } else if (act2 === "park") {
     let b = w.bikes.find((b2) => b2.id === p.riding);
+    if (!b || b.rider !== p.id)
+      return p.riding = null, !0;
     b && Math.abs(b.speed) > 2.7 ? say("Frena antes de bajar") : (b && (b.rider = null, steadyVehicle(b)), p.riding = null);
   } else o && (o.k === 3 && (o.open && Object.values(w.players).some((q) => Math.abs(q.x - o.x) < o.w / 2 + 0.32 && Math.abs(q.z - o.z) < o.d / 2 + 0.32) ? say("Paso ocupado") : o.open = !o.open), o.k === 7 && (!o.rest || w.tick >= o.rest) && (p.energy = 100, p.fatigue = 0, p.stress = Math.max(0, p.stress - 45), o.rest = w.tick + 900, say("Has descansado")), o.k === 8 && (o.wood ? (p.wood += o.wood, o.wood = 0) : p.wood >= 4 ? (o.wood = 4, p.wood -= 4) : say("Necesitas cuatro maderas")), o.k === 9 && (o.on = !o.on), o.k === 11 && (!o.rest || o.rest < w.tick ? (p.inventory.food++, o.rest = w.tick + 2400, say("Una raci\xF3n")) : say("La cosecha est\xE1 creciendo")), o.k === 13 && (p.wood >= 3 ? (p.wood -= 3, p.inventory.kit++, say("Piezas fabricadas")) : say("Necesitas tres maderas")));
   return !0;
@@ -977,7 +979,7 @@ function ride(sim, p, c, weather) {
   }
   if (!p.riding) return !1;
   let b = w.bikes.find((b2) => b2.id === p.riding);
-  if (!b)
+  if (!b || b.rider !== p.id || !p.hp)
     return p.riding = null, !1;
   if ((c.use || c.ride) && (act(sim, p, c), !p.riding))
     return !0;
@@ -994,8 +996,10 @@ function wheelAngle(w) {
   return w.fairUntil > w.tick ? (600 - (w.fairUntil - w.tick)) * Math.PI / 300 : 0;
 }
 function coastBikes(w) {
-  for (let b of w.bikes)
-    b.rider && !w.players[b.rider]?.hp && (b.rider = null, steadyVehicle(b)), !(!b.skid || !b.speed) && slideBike(w, b);
+  for (let b of w.bikes) {
+    let pilot = w.players[b.rider];
+    b.rider && (!pilot?.hp || pilot.riding !== b.id || !pilot.online) && (pilot?.riding === b.id && (pilot.riding = null), b.rider = null, steadyVehicle(b)), !(!b.skid || !b.speed) && slideBike(w, b);
+  }
 }
 function damageAt(sim, x, y, z) {
   let w = sim.state, o = obstacleAt(w, x, z, 0.08);
@@ -1793,6 +1797,19 @@ function football(sim, live) {
     return;
   }
   let players = [...live];
+  if (players.length > 1) {
+    let teams = [[], []];
+    players.forEach((p, i) => {
+      p.team == null && formation(p, i), teams[p.team].push(p);
+    });
+    for (let side of [0, 1]) {
+      let group = teams[side], other = teams[1 - side];
+      for (; group.length > other.length + 1; ) {
+        let p = group.pop();
+        formation(p, 2 * other.length + 1 - side), other.push(p);
+      }
+    }
+  }
   if (players.length === 1) {
     let team = players[0].team || 0;
     m.bot?.team !== 1 - team && (m.bot = { id: "portero", online: !0 }, formation(m.bot, 1 - team)), players.push(m.bot);
@@ -1983,6 +2000,10 @@ function recover(room) {
   for (let member of room.members.values()) {
     let p = w.players[member.id];
     if (!p.online || p.hp > 0) continue;
+    if (p.riding) {
+      let b = w.bikes?.find((b2) => b2.id === p.riding && b2.rider === p.id);
+      b && (b.rider = null, steadyVehicle(b)), p.riding = null;
+    }
     p.down || (p.down = w.tick + 30 * (w.rules?.recovery || 20), p.revive = 0, room.team.push(marker(w, p, "help")), sim.emit("auxilio", p));
     let saved = [...room.members.values()].some(
       (m) => m.id !== p.id && m.help && m.active && canHelp(w, w.players[m.id], p)
