@@ -1,3 +1,19 @@
+// net/world-registry.js
+import { createHmac } from "node:crypto";
+var endpoint = "https://zexio-the-last-dose.actual-enter-6848.chatgpt.site/api/world-state";
+function registry(secret2 = process.env.ZX_WORLD_REGISTRY, send = fetch) {
+  if (!secret2) return null;
+  if (!/^[a-f0-9]{64}$/.test(secret2)) throw Error("Registro sin configurar");
+  let mac = (s) => createHmac("sha256", secret2).update(s).digest("hex");
+  return async function(uuid, remove = !1) {
+    let stamp = String(Math.floor(Date.now() / 1e3)), id = mac("world/" + uuid), action = remove ? "retire" : "check", signature = mac([action, id, stamp].join("/")), res = await send(endpoint, { method: "POST", headers: { "Content-Type": "application/json", "X-Zexio-Seal": signature }, body: JSON.stringify({ id, action, stamp }), redirect: "error", signal: AbortSignal.timeout(4900) });
+    if (res.status !== 200) throw Error("Registro no disponible");
+    let data = await res.json();
+    if (typeof data.retired != "boolean" || remove && !data.retired) throw Error("Registro inesperado");
+    return data.retired;
+  };
+}
+
 // net/discovery.js
 import { randomBytes as randomBytes2 } from "node:crypto";
 
@@ -2805,9 +2821,9 @@ function arrival(zone) {
 }
 
 // net/vault.js
-import { randomBytes, createCipheriv, createDecipheriv, createHmac } from "node:crypto";
+import { randomBytes, createCipheriv, createDecipheriv, createHmac as createHmac2 } from "node:crypto";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
-var secret = /^[0-9a-f]{64}$/i.test(process.env.ZEXIO_SAVE_KEY || "") ? Buffer.from(process.env.ZEXIO_SAVE_KEY, "hex") : randomBytes(32), expedition = () => randomBytes(9).toString("base64url"), profile = (room, value) => createHmac("sha256", secret).update(
+var secret = /^[0-9a-f]{64}$/i.test(process.env.ZEXIO_SAVE_KEY || "") ? Buffer.from(process.env.ZEXIO_SAVE_KEY, "hex") : randomBytes(32), expedition = () => randomBytes(9).toString("base64url"), profile = (room, value) => createHmac2("sha256", secret).update(
   room.uuid + "|" + (typeof value == "string" && /^[a-zA-Z0-9_-]{20,60}$/.test(value) ? value : expedition())
 ).digest("base64url");
 function park(room, m) {
@@ -3849,6 +3865,16 @@ function placeClear(w, center, x, z, separate = []) {
   for (let i = 0; i < 82; i++) {
     let d = i === 0 ? 0 : 0.45 * Math.sqrt(i), a = i * 2.399963, v2 = { x: x + Math.sin(a) * d, z: z + Math.cos(a) * d };
     if (!blocked(v2.x, v2.z, 0.38, w) && !separate.some((q) => distance(v2, q) < 0.84)) return v2;
+  }
+  let radius2 = Math.min(0.38 * (w.mod?.mapa?.lado || 72), Math.max(1.38, distance(center, { x, z }))), bearing = Math.atan2(x - center.x, z - center.z), open = (v2) => !blocked(v2.x, v2.z, 0.38, w) && !separate.some((q) => distance(v2, q) < 0.84);
+  for (let scale of [1, 0.75, 0.49, 0.28])
+    for (let i = 0; i < 36; i++) {
+      let angle3 = bearing + Math.ceil(i * 0.5) * (i % 2 ? -1 : 1) * Math.PI / 18, v2 = { x: center.x + Math.sin(angle3) * scale * radius2, z: center.z + Math.cos(angle3) * scale * radius2 };
+      if (open(v2)) return v2;
+    }
+  for (let i = 1; i <= 480; i++) {
+    let angle3 = i * 2.399963, d = 0.46 * Math.sqrt(i), v2 = { x: center.x + Math.sin(angle3) * d, z: center.z + Math.cos(angle3) * d };
+    if (open(v2)) return v2;
   }
   return { x: center.x, z: center.z };
 }
@@ -5991,7 +6017,7 @@ function begin(w, players) {
       a,
       a.x + dz * Math.sin(yaw2) + dx * Math.cos(yaw2),
       a.z - dz * Math.cos(yaw2) + dx * Math.sin(yaw2),
-      o.guns
+      [...o.guns, ...players]
     );
     o.guns.push({ ...q, slot, ready: 0 });
   }
@@ -5999,15 +6025,17 @@ function begin(w, players) {
 function roster(sim) {
   let w = sim.state, o = w.outbreak, players = Object.values(w.players).filter((p) => p.online && p.id !== bot);
   if (!players.length) return [];
-  if (players.length === 1) {
+  let reserved = Object.values(w.players).filter((p) => p.id !== bot && !p.online && o.roles[p.id]), lacks = (z) => reserved.some((p) => o.roles[p.id].z === z) && !players.some((p) => o.roles[p.id]?.z === z), substitute = lacks(!0) ? !0 : lacks(!1) ? !1 : null;
+  if (players.length === 1 || substitute !== null) {
     let ai = w.players[bot] || sim.join(bot);
     ai.nickname = "Simulador", ai.online = !0, players.push(ai);
   } else delete w.players[bot];
   let seen = new Set(players.map((p) => p.id)), f = o.finish;
   f && (!seen.has(f.attacker) || !seen.has(f.target)) && (o.finish = null);
-  for (let id in o.roles) seen.has(id) || delete o.roles[id];
+  for (let id in o.roles) w.players[id] || delete o.roles[id];
   if (!o.round || !Object.keys(o.roles).length || o.result && w.tick >= o.next) begin(w, players);
   else if (!o.result) {
+    substitute !== null && o.roles[bot]?.z !== substitute && birth(w, w.players[bot], substitute, players.length - 1);
     let count = players.filter((p) => o.roles[p.id]?.z).length;
     for (let [i, p] of players.entries())
       if (!o.roles[p.id]) {
@@ -6028,15 +6056,20 @@ function botInput(w, p, players) {
   let direct2 = line(p, q, 0, w), yaw2 = facing(p, direct2 ? q : p.route || q);
   p.yaw = yaw2, p.pitch = -0.048;
   let d = distance(p, q);
-  return r.z ? {
-    z: d > 1.17 ? 1 : 0,
-    fire: d < 1.6 && w.tick % 36 === 0,
-    infect: d < 1.65 && w.tick % 72 === 18,
-    summon: w.tick % 750 === 325
-  } : {
-    z: d > 8 ? 1 : d < 2 ? -1 : 0,
-    x: Math.sin(w.tick * 0.035) * 0.49,
+  if (r.z) {
+    let ready = direct2 && w.tick >= (r.swingUntil || 0) && w.tick >= (o.roles[q.id].safe || 0) && !p.cooldown, bite = ready && d <= 1.55;
+    return {
+      z: !direct2 || d > 1.17 ? 1 : 0,
+      fire: ready && !bite && d <= 1.84,
+      infect: bite,
+      summon: w.tick % 750 === 325
+    };
+  }
+  return direct2 && (p.pitch = Math.max(-0.95, Math.min(0.94, Math.atan2(heightOf(q, w) - heightOf(p, w) - 0.28 - q.stance * 0.45, Math.max(d, 1))))), {
+    z: !direct2 || d > 8 ? 1 : d < 2 ? -1 : 0,
+    x: direct2 ? Math.sin(w.tick * 0.035) * 0.49 : 0,
     fire: w.tick % 26 === 0 && direct2,
+    reload: !p.cells && !p.reload,
     finish: q.hp <= weak && d < 2
   };
 }
@@ -6802,7 +6835,7 @@ var invite = () => Array.from({ length: 8 }, () => alphabet[randomInt(alphabet.l
     " "
   )
 ), originAllowed = (origin) => !origin || origin === "null" || origin === "https://appassets.androidplatform.net" || origin === "https://zexio-the-last-dose.actual-enter-6848.chatgpt.site" || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
+function service({ now = Date.now, maxRooms = 4, manual = !1, lookup = registry() } = {}) {
   let latest = /* @__PURE__ */ new Map(), revoked = /* @__PURE__ */ new Set(), rooms4 = /* @__PURE__ */ new Map(), tokens = /* @__PURE__ */ new Map(), limits = /* @__PURE__ */ new Map(), wss = new WebSocketServer({ noServer: !0, maxPayload: 98304, perMessageDeflate: !1 }), counter = 0, egress = 0, day = Math.floor(now() / 864e5), maxBytes = 16e8;
   function throttle(address, cost = 1) {
     let t = now(), pair = limits.get(address) || { time: t, n: 0 };
@@ -6888,6 +6921,17 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
     }
     r.members.get(r.host)?.active || (r.host = trusted.find((v2) => v2.active)?.id || trusted[0]?.id);
     for (let v2 of r.members.values()) v2.active && v2.ws && send(v2.ws, roomState(v2));
+  }
+  async function rememberWorld(obj) {
+    if (!lookup || obj.op !== "create" || !obj.save) return null;
+    let save = restore(obj.save);
+    if (!save) return "save";
+    if (revoked.has(save.uuid)) return "deleted";
+    try {
+      return await lookup(save.uuid) ? "deleted" : null;
+    } catch {
+      return "registry";
+    }
   }
   function connect(obj, socket) {
     if (obj.version !== version) return { error: "version" };
@@ -7163,6 +7207,12 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
         let save = restore(obj.save);
         if (!save || !save.owner || save.owner !== profile(save, obj.profile))
           return reply({ error: "owner" }, 403);
+        if (lookup)
+          try {
+            await lookup(save.uuid, !0);
+          } catch {
+            return reply({ error: "registry" }, 503);
+          }
         let r = [...rooms4.values()].find((r2) => r2.uuid === save.uuid);
         if (r) {
           r.deleted = !0;
@@ -7174,6 +7224,8 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
         return latest.delete(save.uuid), revoked.add(save.uuid), revoked.size > 5e3 && revoked.delete(revoked.values().next().value), reply({ op: "erased", uuid: save.uuid });
       }
       if (obj.op !== "poll") {
+        let failure = await rememberWorld(obj);
+        if (failure) return reply({ op: "error", error: failure });
         let { error, member: m2 } = connect(obj, null);
         return reply(error ? { op: "error", error } : { ...roomState(m2, !0), op: "welcome", version, id: m2.id, token: m2.token });
       }
@@ -7195,10 +7247,10 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
     if (req.url !== "/v1" || !originAllowed(req.headers.origin) || wss.clients.size >= 40 || !throttle(req.socket.remoteAddress, 6))
       return socket.destroy();
     wss.handleUpgrade(req, socket, head, (ws) => {
-      let member = null, n = 0, epoch = now(), deadline = setTimeout(() => {
+      let member = null, opening = !1, n = 0, epoch = now(), deadline = setTimeout(() => {
         member || ws.terminate();
       }, 9e3);
-      deadline.unref(), ws.on("message", (data, binary) => {
+      deadline.unref(), ws.on("message", async (data, binary) => {
         try {
           if (now() - epoch >= 1e3 && (n = 0, epoch = now()), ++n > (member?.wide ? 116 : 90)) return ws.close(1008, "Frecuencia");
           if (binary) {
@@ -7211,7 +7263,11 @@ function service({ now = Date.now, maxRooms = 4, manual = !1 } = {}) {
           if (member)
             member.ws === ws && update(member, o);
           else {
-            let result = connect(o, ws);
+            if (opening) return ws.close(1008, "Espera la entrada");
+            opening = !0;
+            let failure = await rememberWorld(o);
+            if (ws.readyState !== 1) return;
+            let result = failure ? { error: failure } : connect(o, ws);
             if (result.error) {
               send(ws, { op: "error", error: result.error }), ws.close(1e3);
               return;
