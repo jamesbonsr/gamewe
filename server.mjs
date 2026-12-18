@@ -2890,7 +2890,7 @@ function restore(blob) {
 }
 
 // game/release.json
-var release_default = { version: "0.4.6", code: 16, title: "Se\xF1ales de vida" };
+var release_default = { version: "0.4.6", code: 17, title: "Se\xF1ales de vida" };
 
 // net/discovery.js
 var edition = release_default.version, capacity = (room) => room.sim.state.rules.seats || 6, coordinator = (room) => [...room.members.values()].find((m) => m.active && !m.visitor && m.profile === room.owner);
@@ -3944,7 +3944,16 @@ function assembly(key, x, z, turn = 0) {
 }
 
 // game/creative/blocks.js
-var buttons = {
+var meters = Object.freeze({
+  curar: ["hp", "Salud", 1],
+  energia: ["energy", "Energ\xEDa", 1],
+  contagio: ["infection", "Contagio", 1],
+  calma: ["stress", "Estr\xE9s", -1],
+  susto: ["stress", "Estr\xE9s", 1],
+  antidoto: ["infection", "Contagio", -1],
+  saciar: ["hunger", "Hambre", -1],
+  hidratar: ["thirst", "Sed", -1]
+}), buttons = {
   disparo: "pulse",
   salto: "jump",
   mira: "aim",
@@ -3995,9 +4004,7 @@ function toolsMod(raw) {
       "alarma",
       "clima",
       "ritmo",
-      "curar",
-      "energia",
-      "contagio",
+      ...Object.keys(meters),
       "traslado",
       "desarmar",
       "sigilo"
@@ -4009,7 +4016,7 @@ function toolsMod(raw) {
         ...zonas.map((o) => o.nombre)
       ])
     };
-    if (["renombrar", "ocultar"].includes(funcion) && (b.boton = pick2(v2.boton, Object.keys(buttons))), ["renombrar", "crearBoton", "alEntrar"].includes(funcion) && (b.texto = label2(v2.texto)), funcion === "crearBoton" && (b.accion = pick2(v2.accion, ["saltar", "luz", "chutar", "eco", "usar", "postura"])), funcion === "suministro" && (b.objeto = pick2(v2.objeto, ["water", "food", "bandage", "echo", "wood"]), b.cantidad = pick2(v2.cantidad ?? 1, [1, 2, 3, 4, 5])), ["curar", "energia", "contagio"].includes(funcion) && (b.cantidad = Math.round(num3(v2.cantidad, 1, 100, 20)), b.espera = Math.round(num3(v2.espera, 0, 600, 0))), funcion === "traslado") {
+    if (["renombrar", "ocultar"].includes(funcion) && (b.boton = pick2(v2.boton, Object.keys(buttons))), ["renombrar", "crearBoton", "alEntrar"].includes(funcion) && (b.texto = label2(v2.texto)), funcion === "crearBoton" && (b.accion = pick2(v2.accion, ["saltar", "luz", "chutar", "eco", "usar", "postura"])), funcion === "suministro" && (b.objeto = pick2(v2.objeto, ["water", "food", "bandage", "echo", "wood"]), b.cantidad = pick2(v2.cantidad ?? 1, [1, 2, 3, 4, 5])), Object.hasOwn(meters, funcion) && (b.cantidad = Math.round(num3(v2.cantidad, 1, 100, 20)), b.espera = Math.round(num3(v2.espera, 0, 600, 0))), funcion === "traslado") {
       if (!raw.mapa) throw Error("Traslado requiere una isla propia");
       if (b.destino = pick2(v2.destino, zonas.map((z) => z.nombre)), !zonas.some((z) => z.nombre === b.cuando) || b.destino === b.cuando) throw Error("Elige dos zonas distintas para el traslado");
     }
@@ -4070,7 +4077,7 @@ function zoneEvents(sim, p) {
   if (!(!rules?.length || w.pitch))
     for (let i = 0; i < rules.length; i++) {
       let r = rules[i];
-      if (!["suministro", "alarma", "curar", "energia", "contagio", "traslado"].includes(r.funcion)) continue;
+      if (!Object.hasOwn(meters, r.funcion) && !["suministro", "alarma", "traslado"].includes(r.funcion)) continue;
       let bit = 1 << i;
       if (!applies(w, p, r)) {
         p.insideMods & bit && (p.insideMods &= ~bit);
@@ -4087,12 +4094,12 @@ function zoneEvents(sim, p) {
             continue;
           }
           p.x = to.x, p.z = to.z, p.modWarp = w.tick + 90, p.jump = 0, p.slide = 0, sim.emit("aviso", p, "Destino \xB7 " + r.destino);
-        } else if (["curar", "energia", "contagio"].includes(r.funcion)) {
+        } else if (Object.hasOwn(meters, r.funcion)) {
           let cooldown = p.modTimers ??= {};
           if ((cooldown[i] || 0) > w.tick) continue;
           cooldown[i] = r.espera ? w.tick + r.espera * 30 : Number.MAX_SAFE_INTEGER;
-          let [key, title] = { curar: ["hp", "Salud"], energia: ["energy", "Energ\xEDa"], contagio: ["infection", "Contagio"] }[r.funcion], prev = p[key];
-          p[key] = Math.min(100, p[key] + r.cantidad), sim.emit("aviso", p, title + " \xB7 +" + Math.round(p[key] - prev));
+          let [key, title, sign] = meters[r.funcion], prev = p[key];
+          p[key] = Math.max(0, Math.min(100, p[key] + sign * r.cantidad)), sim.emit("aviso", p, title + " \xB7 " + (sign > 0 ? "+" : "") + Math.round(p[key] - prev));
         } else if (r.funcion === "suministro") {
           if (p.modLoot & bit) continue;
           p.modLoot = (p.modLoot || 0) | bit;
