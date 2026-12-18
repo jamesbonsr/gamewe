@@ -2826,22 +2826,38 @@ import { deflateRawSync, inflateRawSync } from "node:zlib";
 var secret = /^[0-9a-f]{64}$/i.test(process.env.ZEXIO_SAVE_KEY || "") ? Buffer.from(process.env.ZEXIO_SAVE_KEY, "hex") : randomBytes(32), expedition = () => randomBytes(9).toString("base64url"), profile = (room, value) => createHmac2("sha256", secret).update(
   room.uuid + "|" + (typeof value == "string" && /^[a-zA-Z0-9_-]{20,60}$/.test(value) ? value : expedition())
 ).digest("base64url");
+function belongings(w, id) {
+  let gear = w.posts?.filter((q) => q.owner === id), guide = w.distress?.guide === id;
+  return gear?.length || guide ? { belongings: { gear, guide } } : {};
+}
+function unpackGear(w, p) {
+  let items2 = p.belongings;
+  if (items2) {
+    if (items2.guide && w.distress && !w.distress.guide && (w.distress.guide = p.id), items2.gear?.length) {
+      w.posts ??= [];
+      for (let q of items2.gear.slice(0, 2)) w.posts.length < 12 && w.posts.push({ ...q, owner: p.id });
+    }
+    delete p.belongings;
+  }
+}
 function park(room, m) {
   let p = room.sim.state.players[m.id];
-  p && (room.returning.delete(m.profile), room.returning.set(m.profile, { ...p, online: !1, held: !1, seq: -1, riding: null }), room.returning.size > 12 && room.returning.delete(room.returning.keys().next().value));
+  p && (room.returning.delete(m.profile), room.returning.set(m.profile, { ...p, ...belongings(room.sim.state, m.id), online: !1, held: !1, seq: -1, riding: null }), room.returning.size > 12 && room.returning.delete(room.returning.keys().next().value));
 }
 function archive(room) {
   let w = room.sim.state, returning = new Map(room.returning);
   for (let m of room.members.values()) {
     if (m.visitor && !m.accepted) continue;
     let p = w.players[m.id];
-    returning.set(m.profile, { ...p, visitor: !1, id: "", online: !1, held: !1, riding: null, seq: -1 });
+    returning.set(m.profile, { ...p, ...belongings(w, m.id), visitor: !1, id: "", online: !1, held: !1, riding: null, seq: -1 });
   }
   let state = {
     ...w,
     players: {},
     ...w.outbreak ? { outbreak: { ...w.outbreak, roles: {}, finish: null, result: null }, enemies: [], parts: [] } : {},
     restVote: null,
+    ...w.posts ? { posts: [] } : {},
+    ...w.distress ? { distress: { ...w.distress, guide: null } } : {},
     bikes: w.bikes?.map((b) => ({ ...b, rider: null, speed: 0 })),
     sounds: [],
     effects: [],
@@ -2890,7 +2906,7 @@ function restore(blob) {
 }
 
 // game/release.json
-var release_default = { version: "0.4.6", code: 17, title: "Se\xF1ales de vida" };
+var release_default = { version: "0.4.7", code: 18, title: "\xDAltima se\xF1al" };
 
 // net/discovery.js
 var edition = release_default.version, capacity = (room) => room.sim.state.rules.seats || 6, coordinator = (room) => [...room.members.values()].find((m) => m.active && !m.visitor && m.profile === room.owner);
@@ -3191,7 +3207,7 @@ function mapLine(map, a, b, r = 0, cut) {
   }
   return !0;
 }
-function mapStep(a, b, state, blocked2, line3) {
+function mapStep(a, b, state, blocked2, line4) {
   let map = state.mod.mapa, table = layout(map), size = 0.68, n = Math.ceil(map.lado / size), h = (n - 1) / 2, clamp6 = (v2) => Math.min(n - 1, Math.max(0, Math.round(v2 / size + h))), cell2 = (p2) => clamp6(p2.x) + n * clamp6(p2.z - 8192), at = (i2) => ({ x: (i2 % n - h) * size, z: 8192 + (Math.floor(i2 / n) - h) * size }), start = cell2(a), goal = cell2(b), stamp = state.tick / 90 | 0, f = table.flows.get(goal);
   if (!f || stamp !== f.stamp || f.version !== state.structureId) {
     let q2 = new Int32Array(n * n), next2 = new Int32Array(n * n).fill(-1);
@@ -3214,7 +3230,7 @@ function mapStep(a, b, state, blocked2, line3) {
       let j = start + d;
       if (!(next[j] >= 0)) continue;
       let p2 = at(j), dist = Math.hypot(p2.x - b.x, p2.z - b.z);
-      dist < best && line3(a, p2, 0.28, state) && (best = dist, i = j);
+      dist < best && line4(a, p2, 0.28, state) && (best = dist, i = j);
     }
   }
   if (next[i] < 0) return b;
@@ -3222,7 +3238,7 @@ function mapStep(a, b, state, blocked2, line3) {
   for (let j = 0; j < 9 && i !== goal; j++) {
     i = next[i];
     let v2 = at(i);
-    if (!line3(a, v2, 0.3, state)) break;
+    if (!line4(a, v2, 0.3, state)) break;
     p = v2;
   }
   return p;
@@ -3664,7 +3680,7 @@ function doorsBlock(x, z, doors = []) {
 function materialAt(x, z, doors) {
   if (doorsBlock(x, z, doors)) return "cristal";
   let o = cells.get(Math.floor(x / 8) * 4096 + Math.floor(z / 8))?.find((o2) => Math.abs(x - o2.x) < o2.w * 0.5 + 0.09 && Math.abs(z - o2.z) < o2.d * 0.5 + 0.09);
-  return o?.kind === "auto" || o?.kind === "tren" ? "metal" : o?.kind === "caja" || o?.kind === "estante" ? "madera" : o?.kind === "arbol" ? "hojas" : "piedra";
+  return o?.kind === "auto" || o?.kind === "tren" ? "metal" : o?.kind === "caja" || o?.kind === "estante" ? "madera" : ["arbol", "pino", "roble", "seco", "arbusto"].includes(o?.kind) ? "hojas" : "piedra";
 }
 
 // game/starting-kit.js
@@ -3763,11 +3779,12 @@ var percent = (label2, values, base = 1) => [label2, values, values.map((v2) => 
   recovery: numbers("Reaparici\xF3n en sala", [10, 20, 45, 5, 90], 20, " s"),
   rescue: numbers("Tiempo de auxilio", [1, 2, 4, 6, 9], 2, " s"),
   seats: numbers("Tama\xF1o de sala", [2, 3, 4, 5, 6], 6, " plazas"),
+  recon: ["Vigilancia", [0, 1, 2], ["Desactivada", "Solo sensor", "Sensor y c\xE1mara"], 2],
   voiceRange: numbers("Distancia de voz", [6, 12, 19, 24, 36, 48], 19, " m")
 }, sections = [
   ["origin", "Mundo", ["region", "start", "weather", "time", "fronts", "moon", "events"]],
   ["identity", "Superviviente", ["task", "health", "energy", "trauma", "fever", "credits", "wood", "cans"]],
-  ["kit", "Equipo", ["primary", "paint", "reserves", "wear", "loot"]],
+  ["kit", "Equipo", ["primary", "paint", "reserves", "wear", "loot", "recon"]],
   ["horde", "Infectados", ["density", "strain", "safety", "vitality", "damage", "pace", "vision", "hearing", "persistence", "hive", "rush", "arrivals"]],
   ["needs", "Supervivencia", ["supplies", "fatigue", "stress", "infection", "medical", "xenTime", "stride", "drain", "recharge", "footstep"]],
   ["settle", "Base y viajes", ["harvest", "build", "reinforce", "refund", "growing", "fuel", "consumption", "handling", "falls", "travel"]],
@@ -3798,6 +3815,113 @@ var presets = [
   ["Contrarreloj", "Cruza la cordillera hacia la costa antes de la noche.", { region: 68, task: "courier", weather: "variable", start: 14, drain: 0.5, consumption: 0.5, footstep: 0.5, density: 1.6, arrivals: 1.6, safety: 16, primary: 11 }],
   ["Sin margen", "Empiezas herido, casi sin material y sin viaje r\xE1pido.", { region: 69, health: 25, energy: 60, trauma: 60, credits: 0, wood: 0, primary: 3, reserves: 0.25, armor: [], loot: 0.6, travel: "off", bag: Object.fromEntries(Object.keys(goods).map((k) => [k, k === "bandage" || k === "food" ? 1 : 0])) }]
 ];
+
+// game/contact.js
+var floors = /* @__PURE__ */ new WeakMap(), lookup = (x, z) => Math.floor(x / 6) * 512 + Math.floor(z / 6);
+function streets(m) {
+  let key = layout(m), grid = floors.get(key);
+  if (grid) return grid;
+  grid = /* @__PURE__ */ new Map();
+  for (let [i, item] of m.piezas.entries()) {
+    if (!rooms2.includes(item.tipo) && !roads2.includes(item.tipo)) continue;
+    let o = adhere(m, item), [, w, d] = dimensions(m, o), scale = o.escala || 1, angle3 = (o.giro || 0) * rad, cx = Math.cos((o.rx || 0) * rad), sx = Math.sin((o.rx || 0) * rad), cz = Math.cos((o.rz || 0) * rad), sz = Math.sin((o.rz || 0) * rad);
+    if (cx * cz < 0.68) continue;
+    let info = {
+      x: o.x,
+      z: o.z,
+      c: Math.cos(angle3),
+      s: Math.sin(angle3),
+      a: w * 0.5 * scale,
+      b: d * 0.5 * scale,
+      base: ground(m, o.x, o.z) + (o.y || 0),
+      slopeX: sz / (cx * cz),
+      slopeZ: -sx / cx,
+      scale: scale / (cx * cz),
+      type: o.tipo,
+      ref: o.tipo === "carpa" ? "isla:" + i : null,
+      roof: rooms2.includes(o.tipo)
+    }, radius2 = Math.hypot(info.a, info.b);
+    for (let x = Math.floor((o.x - radius2) / 6); x <= Math.floor((o.x + radius2) / 6); x++)
+      for (let z = Math.floor((o.z - radius2) / 6); z <= Math.floor((o.z + radius2) / 6); z++) {
+        let key2 = x * 512 + z;
+        grid.has(key2) || grid.set(key2, []), grid.get(key2).push(info);
+      }
+  }
+  return floors.set(key, grid), grid;
+}
+function streetHeight(w, x, z, base, roof = !1) {
+  let group = streets(w.mod.mapa).get(lookup(x, z - 8192));
+  if (group) for (let o of group) {
+    let dx = x - o.x, dz = z - 8192 - o.z, px = dx * o.c - dz * o.s, pz = dx * o.s + dz * o.c;
+    if (Math.abs(px) > o.a || Math.abs(pz) > o.b || o.ref && w.cut?.includes(o.ref)) continue;
+    if (roof) {
+      if (o.roof) return !0;
+      continue;
+    }
+    if (o.type === "giro" && Math.hypot(px + o.a, pz - o.b) > o.a * 2) continue;
+    let layer = o.roof ? o.type === "carpa" ? 0.016 : 0.033 : o.type === "acera" ? px < -0.82 * o.a ? 0.175 : 0.135 : 0.056, h = o.base + o.slopeX * px + o.slopeZ * pz + layer * o.scale;
+    h - base < 0.68 && (base = Math.max(h, base));
+  }
+  return roof ? !1 : base;
+}
+function contact(w, x, z) {
+  let base = elevation(x, z, w);
+  if (w.mod?.mapa) return streetHeight(w, x, z, base) + 0.01;
+  let p = { x, z };
+  if (!outer(p)) {
+    let lane = Math.abs(x - district(p) * 30);
+    return lane >= 4.37 && lane < 6.6 ? base + (lane < 4.64 ? 0.144 : 0.121) : lane >= 6.5 && indoor(p) ? base + 0.115 : base + 0.018;
+  }
+  return base + (indoor(p) ? 0.124 : 0.035);
+}
+
+// game/aim.js
+function shoulder(w, p, lean = p.lean || 0) {
+  if (!lean) return { x: p.x, z: p.z };
+  let side = clamp2(lean, -1, 1) * 0.32, q = { x: p.x + Math.cos(p.yaw) * side, z: p.z + Math.sin(p.yaw) * side };
+  return blocked(q.x, q.z, 0.11, w) || doorsBlock(q.x, q.z, w.doors) || !line(p, q, 0.075, w) || crossing(p, q, w.doors) ? { x: p.x, z: p.z } : q;
+}
+function eye(w, p) {
+  let q = shoulder(w, p);
+  return q.y = heightOf(p, w) + 1.61 - (p.stance || 0) * 0.48 + 0.52 * Math.sin(Math.PI * (p.jump || 0) / 0.69), q;
+}
+function overRidge(w, a, b, endY) {
+  if (!w.mod?.mapa && Math.min(a.x, b.x) > -122 && Math.max(a.x, b.x) < 120) return !0;
+  let dx = b.x - a.x, dz = b.z - a.z, steps = Math.ceil(Math.sqrt(dx * dx + dz * dz) / (w.mod?.mapa?.lado < 100 ? 0.45 : 1.1));
+  for (let i = 1; i < steps; i++) {
+    let k = i / steps;
+    if (elevation(a.x + dx * k, a.z + dz * k, w) > a.y + (endY - a.y) * k + 0.02) return !1;
+  }
+  return !0;
+}
+function floorMaterial(w, x, z) {
+  if (w.mod?.mapa) {
+    let paint = groundPaint(w.mod.mapa, x, z - 8192);
+    return ["arena", "prado", "barro", "musgo", "nieve"].includes(paint) ? "tierra" : "piedra";
+  }
+  if (onBridge(x, z)) return "metal";
+  if (!onLand(x, z)) return "agua";
+  let v2 = { x, z };
+  return outer(v2) && !indoor(v2) && roadDistance(x, z) > 0.36 ? "tierra" : "piedra";
+}
+function markSurface(sim, p, o, x, y, z, floor, gate) {
+  let w = sim.state, mat = floor ? floorMaterial(w, x, z) : gate ? gate.glass ? "cristal" : "metal" : materialAt(x, z, w.doors), nx = 0, ny = 0, nz = 0;
+  if (floor)
+    y = mat === "agua" ? -0.51 : contact(w, x, z) + 0.012, ny = 1, mat !== "agua" && (nx = (contact(w, x - 0.04, z) - contact(w, x + 0.04, z)) / 0.08, nz = (contact(w, x, z - 0.04) - contact(w, x, z + 0.04)) / 0.08, Math.abs(nx) > 1.25 && (nx = 0), Math.abs(nz) > 1.25 && (nz = 0));
+  else if (gate)
+    nx = o.x < gate.x ? -1 : 1, x = gate.x + nx * 0.088;
+  else {
+    let dx = Math.sin(p.yaw), dz = -Math.cos(p.yaw), a = 0, b = 0.16;
+    for (let k = 0; k < 6; k++) {
+      let mid = (a + b) * 0.5;
+      blocked(x - dx * mid, z - dz * mid, 0.02, w) ? a = mid : b = mid;
+    }
+    x -= dx * b, z -= dz * b, blocked(x + Math.sign(dx) * 0.012, z, 0.02, w) ? nx = -Math.sign(dx) : blocked(x, z + Math.sign(dz) * 0.012, 0.02, w) ? nz = -Math.sign(dz) : (nx = -dx, nz = -dz), x += nx * 6e-3, z += nz * 6e-3;
+  }
+  w.marks.length >= 28 && w.marks.shift();
+  let m = { x, y, z, mat, nx, ny, nz, tick: w.tick };
+  gate && !floor && (m.gate = w.doors.indexOf(gate)), w.marks.push(m), gate?.glass && !floor && (gate.open = !0, sim.emit("rotura", { id: p.id, x, z }), sim.noise({ x, z }, 20, !0)), sim.emit("material", { id: p.id, x, z }, mat);
+}
 
 // game/infection/rules.js
 var weak = 32, duration = 135, blow = 58, reviveDelay = 96, isParticipant = (f, id) => !!f && (f.attacker === id || f.target === id);
@@ -3848,13 +3972,13 @@ function hurt(sim, victim, attacker, damage, zone = "torso", execution = !1) {
   });
 }
 function hitOpponent(sim, p, cat, best, assist) {
-  let w = sim.state, roles = w.outbreak.roles, infected2 = roles[p.id].z, seed = p.shots * 2.399963 + w.tick * 0.89, yaw2 = p.yaw + (infected2 ? 0.145 * Math.sin(seed) : 0), pitch = p.pitch + (infected2 ? 0.107 * Math.cos(seed * 1.21) : 0), a = Math.sin(yaw2), b = Math.cos(yaw2), chosen, zone;
+  let w = sim.state, roles = w.outbreak.roles, origin = eye(w, p), infected2 = roles[p.id].z, seed = p.shots * 2.399963 + w.tick * 0.89, yaw2 = p.yaw + (infected2 ? 0.145 * Math.sin(seed) : 0), pitch = p.pitch + (infected2 ? 0.107 * Math.cos(seed * 1.21) : 0), a = Math.sin(yaw2), b = Math.cos(yaw2), chosen, zone;
   for (let q of Object.values(w.players)) {
     if (!exposed(w, q) || roles[q.id].z === infected2) continue;
-    let d = distance(p, q), x = q.x - p.x, z = q.z - p.z;
+    let d = distance(origin, q), x = q.x - origin.x, z = q.z - origin.z;
     if (d >= best || x * a - z * b < 0) continue;
-    let lateral = Math.abs(x * b + z * a), level = heightOf(p, w) - heightOf(q, w) + 1.61 - p.stance * 0.48 + Math.tan(pitch) * d - (q.jump ? 0.5 * Math.sin(Math.PI * q.jump / 0.69) : 0), top = [1.87, 1.42, 0.61][q.stance] || 1.87;
-    level < -0.09 || level > top || lateral > 0.39 + d * (infected2 ? 15e-4 : Math.max(0, assist * 0.53)) || !line(p, q, 0, w) || (chosen = q, best = d, zone = level > top - 0.37 && lateral < 0.22 + d * 9e-3 ? "cabeza" : level < top * 0.42 ? "piernas" : lateral > 0.3 ? "brazo" : "torso");
+    let lateral = Math.abs(x * b + z * a), level = origin.y - heightOf(q, w) + Math.tan(pitch) * d - (q.jump ? 0.5 * Math.sin(Math.PI * q.jump / 0.69) : 0), top = [1.87, 1.42, 0.61][q.stance] || 1.87;
+    level < -0.09 || level > top || lateral > 0.39 + d * (infected2 ? 15e-4 : Math.max(0, assist * 0.53)) || !line(origin, q, 0, w) || !overRidge(w, origin, q, origin.y + Math.tan(pitch) * d) || (chosen = q, best = d, zone = level > top - 0.37 && lateral < 0.22 + d * 9e-3 ? "cabeza" : level < top * 0.42 ? "piernas" : lateral > 0.3 ? "brazo" : "torso");
   }
   if (!chosen) return !1;
   p.hits++;
@@ -5274,11 +5398,17 @@ function combat(sim, p, c, dt4) {
   }
   if (c.reload && cat.cap && !p.stock[p.slot] && emit("aviso", "Sin reservas"), !(c.fire && (!cat.cap || p.cells > 0) && !p.cooldown && !p.consume && (p.auto || !p.held))) return;
   p.inspect = 0, cat.cap && (p.rounds[p.slot] = --p.cells), p.shots++, practice || (p.condition[p.slot] = Math.max(20, p.condition[p.slot] - 0.28 * (sim.state.rules?.wear ?? 1))), p.cooldown = cat.delay * (1 + (100 - p.condition[p.slot]) * 2e-3), sim.noise(p, cat.noise), emit("disparo", p.slot);
-  let best = cat.reach, target, zone, side, sin = Math.sin(p.yaw), cos = Math.cos(p.yaw), error = (1 - p.energy / 100) * 8e-3 + p.stress * 12e-5 + (100 - p.hp) * 8e-5, assist = (p.aim ? 0.044 : 0.032) + (p.brace ? 7e-3 : 0) + (p.breath ? 6e-3 : 0) + (c.assist ? 0.02 : 0) - error;
+  let origin = eye(sim.state, p), incline = Math.tan(p.pitch), best = cat.reach, target, zone, side, sin = Math.sin(p.yaw), cos = Math.cos(p.yaw), error = (1 - p.energy / 100) * 8e-3 + p.stress * 12e-5 + (100 - p.hp) * 8e-5, assist = (p.aim ? 0.044 : 0.032) + (p.brace ? 7e-3 : 0) + (p.breath ? 6e-3 : 0) + (c.assist ? 0.02 : 0) - error;
   for (let e of sim.state.enemies) {
     if (e.hp <= 0 || sim.state.outbreak?.roles[p.id]?.z) continue;
-    let d = distance(e, p), x = e.x - p.x, z = e.z - p.z, y = heightOf(p, sim.state) - heightOf(e, sim.state) + 1.61 - p.stance * 0.48 + Math.tan(p.pitch) * d, hit = hitZone(e, y);
-    if (d < best && x * sin - z * cos > 0 && Math.abs(x * cos + z * sin) < 0.54 + d * assist && hit && !crossing(e, p, sim.state.doors) && line(e, p, 0, sim.state)) {
+    let x = e.x - origin.x, z = e.z - origin.z, ahead = x * sin - z * cos;
+    if (ahead <= 0 || ahead >= best) continue;
+    let lateral = Math.abs(x * cos + z * sin), allowance = Math.min(0.35, ahead * Math.max(0, assist));
+    if (lateral > 0.44 + allowance) continue;
+    let d = Math.hypot(x, z);
+    if (d >= best) continue;
+    let worldY = origin.y + incline * ahead, y = worldY - heightOf(e, sim.state), hit = hitZone(e, y);
+    if (!(!hit || hit === "cabeza" && lateral > 0.19 + allowance * 0.68) && !crossing(e, origin, sim.state.doors) && line(origin, e, 0, sim.state) && overRidge(sim.state, origin, e, worldY)) {
       let offset = -(x * cos + z * sin);
       side = offset * Math.cos(e.heading + p.yaw) > 0 ? 1 : -1, zone = hit === "torso" && Math.abs(offset) > 0.245 && Math.abs(offset) < 0.456 && !e.crawl ? "brazo" : hit, target = e, best = d;
     }
@@ -5290,12 +5420,15 @@ function combat(sim, p, c, dt4) {
       p.stress = Math.min(100, p.stress + 1.35);
       let w = sim.state;
       for (let i = 1; i <= cat.reach * 8; i++) {
-        let x = p.x + sin * i / 8, z = p.z - cos * i / 8, gate = crossing(p, { x, z }, w.doors), y = 1.61 - p.stance * 0.48 + Math.tan(p.pitch) * i / 8;
-        if (damageAt(sim, x, y, z, p)) break;
-        if (y < 0 || gate || blocked(x, z, 0.02, w)) {
-          if (y > 3.32) break;
-          let mat = y < 0 ? "piedra" : gate ? gate.glass ? "cristal" : "metal" : materialAt(x, z, w.doors), mark = { x: x - sin * 0.105, y: Math.max(0.024, y), z: z + cos * 0.105, mat, tick: w.tick };
-          w.marks.push(mark), w.marks.length > 28 && w.marks.shift(), gate?.glass && y > 0 && (gate.open = !0, sim.emit("rotura", p)), sim.emit("material", p, mat);
+        let d = i * 0.125, x = origin.x + sin * d, z = origin.z - cos * d, y = origin.y + incline * d, base = elevation(x, z, w), h = y - base, gate = crossing(origin, { x, z }, w.doors);
+        if (h >= 0 && damageAt(sim, x, h, z, p)) break;
+        if (h < 0 || gate || blocked(x, z, 0.02, w)) {
+          if (!w.mod?.mapa && !onLand(x, z) && !onBridge(x, z)) {
+            if (y > -0.52) continue;
+            markSurface(sim, p, origin, x, -0.52, z, !0);
+            break;
+          }
+          h <= 3.32 && markSurface(sim, p, origin, x, y, z, h < 0, gate);
           break;
         }
       }
@@ -5494,6 +5627,171 @@ function settleRest(sim) {
   active.every((p) => vote.yes.includes(p.id)) && sleep(sim, active);
 }
 
+// game/frequencies.js
+var frequencies = [
+  {
+    hz: "83.6",
+    name: "Teo",
+    title: "La \xFAltima ambulancia",
+    sector: "Distrito 06",
+    destination: "Refugio 06",
+    start: { x: 5.3, z: -4.6 },
+    end: { x: 0, z: 13 },
+    supply: "bandage",
+    cost: "1 venda",
+    payout: 95,
+    gift: "rescate",
+    benefit: "1 botiqu\xEDn",
+    tone: 0,
+    style: { face: 1, skin: 1, hair: 4, style: 1, jacket: 5, pack: 3 },
+    call: "Soy Teo, el de la ambulancia. Me cort\xE9 con un cristal. Estoy junto a la farmacia, al norte del refugio.",
+    answer: "Me desmay\xE9 con el golpe. Si me vendas la mano, podr\xE9 caminar. Tambi\xE9n puedo abrir el malet\xEDn de emergencia, pero sonar\xE1 la alarma.",
+    finish: "Ya tengo luz en el puesto. Te he preparado un botiqu\xEDn. Gracias por volver a buscarme."
+  },
+  {
+    hz: "91.2",
+    name: "Sim\xF3n",
+    title: "V\xEDa muerta",
+    sector: "Estaci\xF3n Sur",
+    destination: "Puesto del norte",
+    start: { x: 30, z: -21 },
+    end: { x: 29.5, z: -50.6 },
+    supply: "water",
+    cost: "1 agua",
+    payout: 140,
+    gift: "flare",
+    benefit: "2 bengalas",
+    count: 2,
+    tone: 1,
+    style: { face: 2, skin: 3, hair: 0, style: 8, jacket: 3, pack: 0 },
+    call: "Aqu\xED Sim\xF3n. Sigo al norte del and\xE9n. No queda nadie en el tren. Tengo que llegar al puesto antes de que vuelvan.",
+    answer: "Llevo dos d\xEDas sin agua. Hay una botella en el armario de seguridad. Si lo abro, nos van a o\xEDr desde el otro lado de las v\xEDas.",
+    finish: "El puesto sigue en pie. Guard\xE9 dos bengalas por si volv\xEDa el tren. Qu\xE9datelas."
+  },
+  {
+    hz: "104.8",
+    name: "Jan",
+    title: "Una luz en la torre",
+    sector: "Las Torres",
+    destination: "Casa del oeste",
+    start: { x: -30, z: -12 },
+    end: { x: -41.3, z: -39.4 },
+    supply: "food",
+    cost: "1 raci\xF3n",
+    payout: 165,
+    gift: "kit",
+    benefit: "2 repuestos",
+    count: 2,
+    tone: 2,
+    style: { face: 1, skin: 2, hair: 6, style: 0, jacket: 4, pack: 1 },
+    call: "Me llamo Jan. La torre se ha quedado a oscuras. A\xFAn tengo las llaves de la casa del oeste. Por favor, contesta.",
+    answer: "Me tiemblan las piernas del hambre. Dame algo de comer o activa la reserva de la estaci\xF3n. La sirena atraer\xE1 a los infectados.",
+    finish: "Mi hermano encend\xEDa esta l\xE1mpara cada noche. La volver\xE9 a encender. Te dejo repuestos en la mesa."
+  }
+];
+
+// game/rescue.js
+var canTune = (w) => !w.mod?.mapa && !w.pitch && !w.outbreak && ["campaign", "survival", "free", "extreme"].includes(w.mode), reached = (w, a, b, r) => distance(a, b) <= r && !crossing(a, b, w.doors) && line(a, b, 0.02, w);
+function rescueAt(w, p) {
+  let m = w.distress;
+  if (!m || m.phase === "alarm" || !reached(w, p, m, 1.94)) return;
+  let talk = m.phase === "meet", v2 = frequencies[m.id];
+  if (!(!talk && m.guide === p.id && m.phase === "walk" && !m.scared))
+    return { id: "distress", label: (talk ? "Hablar con " : m.scared ? "Auxiliar a " : "Guiar a ") + v2.name };
+}
+function broadcast(sim, kind, detail) {
+  for (let p of Object.values(sim.state.players)) p.online && p.hp && sim.emit(kind, p, detail);
+}
+function graduate(sim, p, m, v2) {
+  let w = sim.state, record2 = w.rescues[m.id] = { quiet: m.quiet, at: w.tick }, payout = m.quiet ? v2.payout : v2.payout - 35;
+  for (let q of Object.values(w.players))
+    !q.hp || !q.online || distance(q, v2.end) > 16 || (q.credits += payout, q.inventory[v2.gift] = (q.inventory[v2.gift] || 0) + (v2.count || 1), q.stress = Math.max(0, q.stress - 12), sim.emit("objeto", q, v2.gift));
+  record2.payout = payout, delete sim.trail, w.distress = null, broadcast(sim, "canal", { id: m.id, cue: "finish", payout });
+}
+function helpSignal(sim, p, request) {
+  let w = sim.state, m = w.distress, say = (text) => sim.emit("aviso", p, text);
+  if (!canTune(w) || !Number.isInteger(request) || request < 0 || request > 8) return;
+  if (request <= 2) {
+    if (m) return say("Hay un rescate en curso");
+    let v3 = frequencies[request];
+    if (w.rescues ??= {}, w.rescues[request]) return say(v3.name + " ya est\xE1 a salvo");
+    if (blocked(v3.start.x, v3.start.z, 0.34, w) || doorsBlock(v3.start.x, v3.start.z, w.doors)) return say("Libera el punto de encuentro antes de responder");
+    w.distress = { id: request, ...v3.start, phase: "meet", guide: p.id, yaw: 0, moving: !1 }, p.offAir = !1, p.pin = null, w.distress.lock = w.tick + 12, broadcast(sim, "canal", { id: request, cue: "call" });
+    return;
+  }
+  if (!m) return;
+  let v2 = frequencies[m.id], leader = w.players[m.guide];
+  if (request === 7)
+    return p.offAir = !p.offAir, p.offAir || (p.pin = null), say(p.offAir ? "Objetivo de radio oculto" : "Guiando al objetivo de radio");
+  if (request === 6)
+    return m.lock > w.tick ? say("Sintonizando la llamada") : m.guide !== p.id && leader?.online && leader.hp ? say("Solo puede cancelar quien acept\xF3 la llamada") : m.phase !== "meet" ? say("El rescate ya ha comenzado") : (w.distress = null, delete sim.trail, broadcast(sim, "aviso", "Se ha liberado la frecuencia"));
+  if (request === 8 && m.guide === p.id && m.phase === "walk")
+    return m.phase = "hold", m.moving = !1, broadcast(sim, "aviso", v2.name + " espera. Ac\xE9rcate para reanudar la escolta.");
+  if (!reached(w, p, m, 2.1) || p.riding || p.fair) return say("Ac\xE9rcate a " + v2.name + " a pie");
+  if ((request === 3 || request === 4) && m.phase === "meet") {
+    if (request === 3) {
+      if (!(p.inventory[v2.supply] > 0)) return say("Necesitas " + v2.cost);
+      p.inventory[v2.supply]--, m.phase = "walk", m.quiet = !0, broadcast(sim, "aviso", v2.name + " te sigue. Destino \xB7 " + v2.destination);
+    } else
+      m.phase = "alarm", m.until = w.tick + 300, m.quiet = !1, sim.noise(m, 31, !0), sim.emit("alarma", p, "Reserva abierta \xB7 10 s"), w.effects.push({ kind: "flare", x: m.x, z: m.z, until: m.until });
+    m.guide = p.id, p.pickup = 0.55, p.offAir = !1, p.pin = null;
+  } else if (request === 5 && (m.phase === "walk" || m.phase === "hold")) {
+    if (m.phase === "walk" && m.guide === p.id && !m.scared) return;
+    m.scared && (m.nextThreat = w.tick + 195), m.phase = "walk", m.guide = p.id, m.scared = !1, p.offAir = !1, p.pin = null, delete sim.trail, broadcast(sim, "aviso", v2.name + " vuelve a moverse");
+  }
+}
+function rescueStep(sim, live) {
+  let w = sim.state, m = w.distress;
+  if (!m || !live.length) return;
+  let v2 = frequencies[m.id];
+  if (m.phase === "alarm") {
+    if (m.until > w.tick) {
+      (m.until - w.tick) % 70 === 0 && sim.noise(m, 29, !0);
+      return;
+    }
+    delete m.until, m.phase = "walk", broadcast(sim, "aviso", v2.name + " te sigue. Destino \xB7 " + v2.destination);
+  }
+  let p = w.players[m.guide];
+  if (m.phase === "meet" || m.phase === "hold" || m.scared) {
+    (w.tick & 7) === 0 && p?.hp && distance(p, m) < 8 && (m.yaw = Math.atan2(p.x - m.x, m.z - p.z));
+    return;
+  }
+  if (!p?.online || !p.hp || p.fair || p.riding || distance(m, p) > 13.5)
+    return m.phase = "hold", m.moving = !1, broadcast(sim, "aviso", v2.name + " espera. Vuelve a pie para retomar la escolta.");
+  if (reached(w, p, v2.end, 2.4) && reached(w, m, v2.end, 2.45)) {
+    graduate(sim, p, m, v2);
+    return;
+  }
+  if (w.tick % 6 === 0 && w.tick >= (m.nextThreat || 0)) {
+    for (let e of w.enemies)
+      if (!(!e.hp || (e.x - m.x) ** 2 + (e.z - m.z) ** 2 > 1.17 ** 2 || !reached(w, e, m, 1.17))) {
+        m.scared = !0, m.moving = !1, sim.noise(m, 12), broadcast(sim, "aviso", v2.name + " est\xE1 en peligro. Despeja la zona y ay\xFAdale.");
+        return;
+      }
+  }
+  let d = distance(p, m);
+  if (d < 1.38 && reached(w, m, p, 1.38)) {
+    m.moving = !1;
+    return;
+  }
+  let guide = sim.trail;
+  if (!guide || w.tick % 7 === 0 || distance(m, guide) < 0.29) {
+    let toward = waypoint(m, p, w);
+    if (!toward) {
+      m.moving = !1;
+      return;
+    }
+    sim.trail = guide = { x: toward.x, z: toward.z };
+  }
+  let len = distance(m, guide);
+  if (len < 0.01) {
+    m.moving = !1;
+    return;
+  }
+  let oldX = m.x, oldZ = m.z, stride2 = Math.min(1, (d > 4.5 ? 4.7 : p.stance ? 2.16 : 3.3) / 30 / len);
+  move(m, (guide.x - m.x) * stride2, (guide.z - m.z) * stride2, w.doors, w), m.moving = m.x !== oldX || m.z !== oldZ, m.running = d > 4.5, m.moving && (m.yaw = Math.atan2(m.x - oldX, oldZ - m.z), !p.stance && w.tick % (m.running ? 14 : 23) === 0 && sim.noise(m, m.running ? 8 : 3)), m.x = Math.round(m.x * 1e3) / 1e3, m.z = Math.round(m.z * 1e3) / 1e3, m.yaw = Math.round(m.yaw * 1e3) / 1e3;
+}
+
 // game/story.js
 function daylight(state, p) {
   let hour = ((state.mod?.mapa?.hora ?? state.rules?.start ?? 16) + (state.rules?.time === 0 ? 0 : state.tick / (900 * (state.rules?.time || 1)) + state.rest)) % 24, light = clamp2(0.5 + 0.69 * Math.sin((hour - 6) * Math.PI / 12), state.rules?.moon ?? 0.09, 1), weather = state.rules?.weather && state.rules.weather !== "variable" ? state.rules.weather : ["seco", "lluvia", "niebla", "tormenta", "seco"][Math.floor(state.tick / (state.rules?.fronts || 2400) + state.seed % 3) % 5];
@@ -5505,6 +5803,8 @@ function nearby(state, p) {
   if (extra) return { id: extra.act, ...extra };
   let close = (o) => distance(p, o) < 1.88 && !crossing(o, p, state.doors) && line(o, p, 0, state), bag = state.drops.filter(close).sort((a, b) => distance(a, p) - distance(b, p))[0];
   if (bag && distance(bag, p) < 0.96) return bag;
+  let aid = rescueAt(state, p);
+  if (aid) return aid;
   if (close(trader)) return trader;
   if (distance(p, shelter) < 2.65)
     return state.chapter === 6 ? { id: "exit", label: "Emitir el archivo" } : { id: "home", label: "Gestionar refugio" };
@@ -5527,6 +5827,7 @@ function nearby(state, p) {
 }
 function interact(sim, p, c) {
   let w = sim.state, practice = w.mode === "practice", emit = (type, detail) => sim.emit(type, p, detail), say = (msg) => emit("aviso", msg), inv = p.inventory, home = distance(p, shelter) < 2.65 || atBase(p);
+  if (c.signal != null) return helpSignal(sim, p, c.signal);
   if (Number.isInteger(c.travel)) {
     say(w.mod?.mapa ? "El viaje no est\xE1 disponible en esta isla" : transfer(w, p, c.travel));
     return;
@@ -5549,6 +5850,10 @@ function interact(sim, p, c) {
         return;
       }
       door.open = !door.open, p.pickup = 0.55, sim.noise(door, door.glass ? 24 : p.stance ? 5 : 13), emit(door.glass ? "rotura" : "golpe");
+      return;
+    }
+    if (o?.id === "distress") {
+      w.distress.phase === "meet" ? (emit("canal", { id: w.distress.id, cue: "answer" }), emit("panel", "signals")) : helpSignal(sim, p, 5);
       return;
     }
     if (o?.id === "mara") {
@@ -5865,6 +6170,56 @@ function challenge(sim, players) {
 import { createServer } from "node:http";
 import { randomBytes as randomBytes3, randomInt } from "node:crypto";
 import { WebSocketServer } from "ws";
+
+// game/recon.js
+var scanRadius = 12;
+var deviceTypes = ["Sensor de movimiento", "C\xE1mara remota"];
+function available(w) {
+  return w.outbreak || w.pitch ? 0 : w.rules?.recon ?? 2;
+}
+function localUnit(w, p, kind) {
+  return w.posts?.find((q) => q.owner === p.id && q.kind === kind);
+}
+function fieldOrder(sim, p, request) {
+  let w = sim.state, say = (txt) => sim.emit("aviso", p, txt);
+  if (!Number.isInteger(request) || request < 0 || request > 3) return;
+  let kind = request % 2, name2 = deviceTypes[kind];
+  if (available(w) <= kind) return say("Equipo desactivado para este mundo");
+  if (p.riding || p.fair || p.jump || p.down || p.carried) return say("Despliega el equipo a pie");
+  w.posts ??= [];
+  let sensor = localUnit(w, p, kind);
+  if (request >= 2)
+    return sensor ? distance(p, sensor) > 2.7 || crossing(sensor, p, w.doors) || !line(sensor, p, 0, w) ? say("Ac\xE9rcate para recoger el equipo") : (w.posts.splice(w.posts.indexOf(sensor), 1), p.pickup = 0.49, say(name2 + " en la mochila")) : void 0;
+  if (sensor && w.tick - sensor.at < 150) return say("Reubicaci\xF3n disponible en unos segundos");
+  if (!sensor && w.posts.length >= 12) return say("La red de vigilancia est\xE1 completa");
+  let x = Math.round((p.x + Math.sin(p.yaw) * 1.12) * 1e3) / 1e3, z = Math.round((p.z - Math.cos(p.yaw) * 1.12) * 1e3) / 1e3, at = { x, z };
+  if (blocked(x, z, 0.27, w) || doorsBlock(x, z, w.doors) || !line(p, at, 0.16, w) || crossing(p, at, w.doors) || !w.mod?.mapa && !onLand(x, z) && !onBridge(x, z) || Math.abs(heightOf(at, w) - heightOf(p, w)) > 0.44 || w.posts.some((q2) => q2 !== sensor && distance(at, q2) < 0.58)) return say("Busca espacio libre a un metro de ti");
+  if (sensor && distance(p, sensor) > 2.7 && w.mode !== "practice") {
+    if (!(p.inventory.kit > 0)) return say("Recoge el equipo anterior o usa 1 pieza para reemplazarlo");
+    p.inventory.kit--;
+  }
+  let q = { x, z, owner: p.id, kind, yaw: Math.round(p.yaw * 1e3) / 1e3, at: w.tick };
+  sensor ? w.posts[w.posts.indexOf(sensor)] = q : w.posts.push(q), p.pickup = 0.55, sim.noise(q, 3.8), say(kind ? "C\xE1mara lista \xB7 abre Mochila y pulsa Ver c\xE1mara" : "Sensor activo \xB7 radio de " + scanRadius + " m");
+}
+function scan(w, s) {
+  let nearest = 1 / 0, n = 0, dx = 0, dz = 0, y = heightOf(s, w) + 0.55;
+  for (let e of w.enemies) {
+    if (!e.hp || e.stagger || e.mode === "espera" || e.mode === "busca") continue;
+    let d2 = (s.x - e.x) ** 2 + (s.z - e.z) ** 2;
+    d2 > scanRadius * scanRadius || crossing(s, e, w.doors) || !line(s, e, 0, w) || overRidge(w, { x: s.x, z: s.z, y }, e, heightOf(e, w) + (e.crawl ? 0.33 : 1.04)) && (n++, d2 < nearest && (nearest = d2, dx = e.x - s.x, dz = e.z - s.z));
+  }
+  s.count = n, s.distance = n ? Math.max(1, Math.round(Math.sqrt(nearest))) : 0, s.bearing = n ? (Math.round(Math.atan2(dx, -dz) * 4 / Math.PI) + 8) % 8 : 0;
+}
+function sweep(sim) {
+  let w = sim.state;
+  for (let q of w.posts) {
+    if (q.kind !== 0 || (w.tick - q.at) % 18 !== 0) continue;
+    let old = q.count || 0;
+    if (scan(w, q), q.count && (!old || q.count > old))
+      for (let player of Object.values(w.players))
+        player.online && player.hp && distance(player, q) <= 40 && sim.emit("radar", { ...q, id: player.id }, q.count);
+  }
+}
 
 // game/infection/horde.js
 var point2 = (p) => ({ x: p.x, z: p.z });
@@ -6228,6 +6583,57 @@ function supplyTo(sim, p, c) {
   return src[item] >= 1 ? (dst[item] || 0) >= (item === "wood" ? 999 : 50) ? (notice("Tu compa\xF1ero no tiene espacio."), !1) : (src[item]--, dst[item] = (dst[item] || 0) + 1, p.pickup = q.pickup = 0.4, notice("Entregado \xB7 " + parcels[item]), sim.emit("aviso", q, "Has recibido \xB7 " + parcels[item]), !0) : (notice("Ya no queda " + parcels[item].toLowerCase()), !1);
 }
 
+// game/hunt.js
+function veiled(e, p, effects) {
+  let x = p.x - e.x, z = p.z - e.z, length = x * x + z * z;
+  if (length < 3.24) return !1;
+  for (let cloud of effects) {
+    if (cloud.kind !== "smoke") continue;
+    let a = cloud.x - e.x, b = cloud.z - e.z, k = clamp2((a * x + b * z) / length, 0, 1);
+    if ((a - k * x) ** 2 + (b - k * z) ** 2 < 4.2 ** 2) return !0;
+  }
+  return !1;
+}
+function sightTarget(w, e, live, sight, env) {
+  let tracking = e.mode === "caza", dusk = env.light < 0.24, sky = env.weather === "niebla" ? 0.65 : env.weather === "tormenta" ? 0.76 : env.weather === "lluvia" ? 0.88 : 1, base = (tracking ? Math.max(sight, 17) : sight) * w.rules.vision * sky, stalk = e.type === "acechador" || e.type === "rastreador", sn = Math.sin(e.heading), cs = Math.cos(e.heading), best = 1 / 0, seen;
+  for (let p of live) {
+    if (!p.hp || p.fair) continue;
+    let dx = p.x - e.x, dz = p.z - e.z, d2 = dx * dx + dz * dz;
+    if (d2 >= best || d2 > base * base * 2.9) continue;
+    let d = Math.sqrt(d2);
+    if (!tracking && d > 2.45 && dx * sn + dz * cs < d * 0.14) continue;
+    let dazzled = p.light && -dx * Math.sin(p.yaw) + dz * Math.cos(p.yaw) > d * 0.83, pose = p.running ? 1.12 : 1 - (p.stance || 0) * 0.18, light = dazzled ? 1.48 : p.light ? 1.06 : dusk ? stalk ? 0.94 : 0.68 : 1;
+    d > base * pose * light || d > 2.08 && veiled(e, p, w.effects) || crossing(e, p, w.doors) || !line(e, p, 0, w) || (w.mod?.mapa || p.x > 116 || e.x > 116 || p.x < -119 || e.x < -119) && !overRidge(w, { x: e.x, z: e.z, y: heightOf(e, w) + (e.crawl ? 0.5 : 1.55) }, p, heightOf(p, w) + 1.4 - (p.stance || 0) * 0.45) || (best = d2, seen = p);
+  }
+  return seen;
+}
+var windupTicks = (e) => e.crawl ? 15 : e.type === "corredor" ? 8 : e.type === "blindado" ? 17 : e.type === "mutado" ? 16 : e.type === "febril" ? 10 : 12, attackReach = (e) => e.crawl ? 1.03 : e.type === "mutado" ? 1.43 : 1.17;
+function accessible(w, e, v2, range) {
+  return !!v2.hp && !v2.fair && (v2.x - e.x) ** 2 + (v2.z - e.z) ** 2 <= range * range && !crossing(e, v2, w.doors) && line(e, v2, 0, w);
+}
+function windup(sim, e, live) {
+  let w = sim.state, reach = attackReach(e);
+  if (e.windup) {
+    if (w.tick < e.windup) return !0;
+    let v2 = live.find((q) => q.id === e.attackId);
+    if (e.windup = 0, e.attackId = null, v2 && accessible(w, e, v2, reach + 0.17)) {
+      let dx = v2.x - e.x, dz = v2.z - e.z;
+      if (dx * Math.sin(e.heading) + dz * Math.cos(e.heading) >= Math.hypot(dx, dz) * 0.33) return v2;
+    }
+    return e.cooldown = 0.62, !0;
+  }
+  if (e.cooldown) return !1;
+  let best = 1 / 0, near;
+  for (let p of live) {
+    let d2 = (p.x - e.x) ** 2 + (p.z - e.z) ** 2;
+    d2 < best && accessible(w, e, p, reach) && (best = d2, near = p);
+  }
+  return near ? (e.heading = Math.atan2(near.x - e.x, near.z - e.z), e.windup = w.tick + windupTicks(e), e.attackId = near.id, e.memory = Math.max(1.13, e.memory || 0), sim.emit("amago", e, e.type), !0) : !1;
+}
+function breakAttack(e) {
+  e.windup && (e.windup = 0, e.attackId = null, e.cooldown = Math.max(0.31, e.cooldown || 0));
+}
+
 // game/herd.js
 function herd(sim, e, players, i, step2) {
   let w = sim.state, smart = ["mutado", "rastreador", "acechador"].includes(e.type);
@@ -6359,7 +6765,7 @@ function warnNeighbors(w, e, last) {
   e.alertAt = w.tick;
   let count = 0;
   for (let other of w.enemies)
-    if (!(e === other || !other.hp || other.type === "durmiente" || !["espera", "ronda"].includes(other.mode) || distance(e, other) > 6.3 * (w.rules.hive || 1) || !line(e, other) || crossing(e, other, w.doors)) && (other.mode = "investiga", other.way = null, other.target = { x: last.x, z: last.z }, other.memory = 5.5, other.searchDuration = 3.4, other.alertAt = w.tick, other.rush = other.type === "corredor", ++count === 2 * (w.rules.hive || 1)))
+    if (!(e === other || !other.hp || other.type === "durmiente" || !["espera", "ronda"].includes(other.mode) || distance(e, other) > 6.3 * (w.rules.hive || 1) || !line(e, other, 0, w) || crossing(e, other, w.doors)) && (other.mode = "investiga", other.way = null, other.target = { x: last.x, z: last.z }, other.memory = 5.5, other.searchDuration = 3.4, other.alertAt = w.tick, other.rush = other.type === "corredor", ++count === 2 * (w.rules.hive || 1)))
       break;
 }
 
@@ -6569,7 +6975,7 @@ var Authority = class {
     let env = daylight(w);
     for (let p of live)
       this.player(p, this.commands.get(p.id) || {}, { ...env, weather: localWeather(w, p, env.weather) });
-    if (this.commands.clear(), w.restVote && settleRest(this), challenge(this, live), w.won) return this.events;
+    if (this.commands.clear(), w.restVote && settleRest(this), w.distress && rescueStep(this, live), w.posts?.length && sweep(this), challenge(this, live), w.won) return this.events;
     let practice = w.mode === "practice";
     if (w.mod?.mapa ? spawnFoci(w, live, spawn, env) : (residents(w, live, spawn), arrivals(this, live, spawn, env)), this.buckets = null, w.enemies.length > 40) {
       let grid = this.buckets = /* @__PURE__ */ new Map();
@@ -6590,6 +6996,8 @@ var Authority = class {
           stagger: 0,
           legHits: 0,
           trip: 0,
+          windup: 0,
+          attackId: null,
           dropAt: null
         });
         continue;
@@ -6628,13 +7036,13 @@ var Authority = class {
       let { mat, radius: radius2 } = footfall(p, indoor(p));
       this.emit("paso", p, mat), this.noise(p, radius2 * (localRule(this.state, p, "sigilo")?.factor ?? 1) * this.state.rules.footstep * (p.role === "ranger" ? 0.6 : 1));
     }
-    c.light && p.charge > 0 && (p.light = !p.light), p.light && (p.charge = Math.max(0, p.charge - dt3 * 0.42), p.charge || (p.light = !1)), c.give && supplyTo(this, p, c), c.carry && handlePart(this, p), act(this, p, c) || interact(this, p, c), survival(this, p, dt3, env), (c.fire || c.echo) && localRule(this.state, p, "desarmar") && (c = { ...c, fire: !1, echo: !1 }), combat(this, p, c, dt3), p.held = !!c.fire;
+    c.light && p.charge > 0 && (p.light = !p.light), p.light && (p.charge = Math.max(0, p.charge - dt3 * 0.42), p.charge || (p.light = !1)), c.give && supplyTo(this, p, c), c.carry && handlePart(this, p), c.gadget != null ? fieldOrder(this, p, c.gadget) : act(this, p, c) || interact(this, p, c), survival(this, p, dt3, env), (c.fire || c.echo) && localRule(this.state, p, "desarmar") && (c = { ...c, fire: !1, echo: !1 }), combat(this, p, c, dt3), p.held = !!c.fire;
   }
   enemy(e, live, i, env) {
     let w = this.state, nearest = 1 / 0;
     for (let p of live) nearest = Math.min(nearest, (p.x - e.x) ** 2 + (p.z - e.z) ** 2);
     if (nearest >= 1849) {
-      e.tier = 4;
+      e.tier = 4, breakAttack(e);
       return;
     }
     let dist = Math.sqrt(nearest);
@@ -6643,61 +7051,62 @@ var Authority = class {
     if ((w.tick + i) % rate) return;
     let step2 = dt3 * rate;
     if (e.cooldown = Math.max(0, e.cooldown - step2), e.call = Math.max(0, e.call - step2), e.stagger > 0) {
-      e.stagger = Math.max(0, e.stagger - step2);
+      breakAttack(e), e.stagger = Math.max(0, e.stagger - step2);
       return;
     }
-    if (herd(this, e, live, i, step2)) return;
+    if (herd(this, e, live, i, step2)) {
+      breakAttack(e);
+      return;
+    }
     let variant = w.mod?.infectados[e.custom], base = variant?.velocidad ?? kinds[e.type][1], sight = variant?.vision ?? kinds[e.type][2];
     e.trip = Math.max(0, (e.trip || 0) - step2);
     let speed = e.crawl ? Math.min(1.13, variant?.velocidad ?? 0.86) * (e.missing?.some((q) => q.startsWith("LowerArm")) ? 0.65 : 1) : e.trip ? 0.41 : base, dark = env.light < 0.24;
-    if ((w.tick + i) % (5 * rate) === 0) {
-      let fog = env.weather === "niebla" ? 0.65 : 1, smoke = w.effects.some((v2) => v2.kind === "smoke" && distance(v2, e) < 5), seen = live.filter(
-        (p) => distance(p, e) < (e.mode === "caza" ? 17 : sight) * w.rules.vision * fog * (smoke ? 0.16 : p.light ? 1.3 : 1 - p.stance * 0.18) && (e.mode === "caza" || distance(p, e) < 2.45 || (p.x - e.x) * Math.sin(e.heading) + (p.z - e.z) * Math.cos(e.heading) > distance(e, p) * 0.14) && !crossing(e, p, w.doors) && !p.fair && line(e, p, 0, w)
-      ).sort((a, b) => distance(a, e) - distance(b, e))[0];
+    if (!e.windup && (w.tick + i) % (5 * rate) === 0) {
+      let seen = sightTarget(w, e, live, sight, env);
       seen ? (e.mode !== "caza" && (this.emit("alerta", e), warnNeighbors(w, e, seen)), e.mode = "caza", e.target = e.flank || point3(seen), e.memory = 4 * w.rules.persistence, e.rush = !1, !e.call && ["gritador", "imitador", "silbador"].includes(e.type) && (this.noise(e, e.type === "gritador" ? 33 : e.type === "silbador" ? 26 : 16), this.emit(
         e.type === "silbador" ? "silbido" : "grito",
         e,
         e.type === "imitador" ? "\xABAqu\xED\u2026 aqu\xED\u2026\xBB" : "Un grito recorre la calle"
       ), e.call = 9)) : (e.mode === "caza" && e.target && (e.mode = "investiga", e.memory = 7.6, e.searchDuration = e.type === "rastreador" ? 9.6 : 5.1, e.way = null), hear(w, e, env)), e.target && e.mode !== "busca" && (!e.way || distance(e, e.way) < 0.25 || e.mode === "caza" || !e.planned || distance(e.planned, e.target) > 0.4) && (e.way = waypoint(e, e.target, w), e.planned = point3(e.target));
     }
-    if (e.memory -= step2, e.memory <= 0) {
+    if (e.memory -= step2, e.memory <= 0 && !e.windup) {
       e.mode = "espera", e.target = e.way = null, e.rush = !1, patrol(w, e, i);
       return;
     }
-    if (search2(w, e, step2)) return;
-    let victim = live.find(
-      (p) => p.hp && !p.fair && distance(e, p) < 1.17 && !crossing(e, p, w.doors) && line(e, p, 0, w)
-    );
-    if (victim) {
-      if (e.heading = Math.atan2(victim.x - e.x, victim.z - e.z), !e.cooldown) {
-        let amount = (w.mode === "extreme" ? 19 : 12) * (w.rules?.damage || 1) * (1 - (e.missing?.filter((q) => q.startsWith("LowerArm")).length || 0) * 0.24) * (victim.shield ? 0.3 : 1) * (1 - equipment(victim).protection / 100);
-        victim.hp = Math.max(0, victim.hp - amount), victim.stress = Math.min(100, victim.stress + 8 * w.rules.stress), ((w.tick + i) % 3 === 0 || e.type === "mutado") && (victim.infection = clamp2(victim.infection + (victim.gear.includes(5) ? 6 : 16) * w.rules.infection, 0, 100)), victim.hp || releasePart(w, victim), this.emit("herida", victim), w.lastFight = w.tick, e.cooldown = 1.25;
-      }
-    } else if (e.way && distance(e, e.way) > 0.07) {
-      e.heading = Math.atan2(e.way.x - e.x, e.way.z - e.z);
-      let stride2 = Math.min(
-        distance(e, e.way),
-        step2 * (e.rush && !e.crawl ? Math.max(3.35, speed) : speed) * (e.mode === "caza" || e.rush ? 1 : e.mode === "ronda" ? 0.44 : 0.68) * (e.type === "febril" && !e.crawl ? (w.tick + i * 8) % 96 < 39 ? 1.89 : 0.69 : 1) * (dark ? w.rules.rush : 1) * w.rules.pace * (e.slowUntil > w.tick ? 0.3 : 1) * (e.type === "mutado" && !e.crawl && w.tick % 120 < 31 ? 1.76 : 1)
-      ), x = Math.sin(e.heading) * stride2, z = Math.cos(e.heading) * stride2, neighbors = w.enemies;
-      if (e.tier === 1 && this.buckets) {
-        neighbors = [];
-        let key = Math.floor(e.x) * 8192 + Math.floor(e.z);
-        for (let j = -1; j <= 1; j++)
-          for (let k = -1; k <= 1; k++) {
-            let list = this.buckets.get(key + j * 8192 + k);
-            list && neighbors.push(...list);
-          }
-      }
-      if (e.tier === 1)
-        for (let other of neighbors) {
-          if (e === other || !other.hp || Math.abs(other.x - e.x) > 0.64 || Math.abs(other.z - e.z) > 0.64)
-            continue;
-          let d = distance(e, other);
-          d < 0.64 && d > 1e-3 && (x += (e.x - other.x) * (0.64 - d) * 0.13 / d, z += (e.z - other.z) * (0.64 - d) * 0.13 / d);
+    if (!e.windup && search2(w, e, step2)) return;
+    let victim = windup(this, e, live);
+    if (victim !== !0) {
+      if (victim) {
+        if (!e.cooldown) {
+          let amount = (w.mode === "extreme" ? 19 : 12) * (w.rules?.damage || 1) * (1 - (e.missing?.filter((q) => q.startsWith("LowerArm")).length || 0) * 0.24) * (victim.shield ? 0.3 : 1) * (1 - equipment(victim).protection / 100);
+          victim.hp = Math.max(0, victim.hp - amount), victim.stress = Math.min(100, victim.stress + 8 * w.rules.stress), ((w.tick + i) % 3 === 0 || e.type === "mutado") && (victim.infection = clamp2(victim.infection + (victim.gear.includes(5) ? 6 : 16) * w.rules.infection, 0, 100)), victim.hp || releasePart(w, victim), this.emit("herida", victim), w.lastFight = w.tick, e.cooldown = e.crawl ? 1.37 : e.type === "corredor" ? 0.93 : 1.04;
         }
-      e.mode === "ronda" && distance(e, e.target) < 0.22 && (e.memory = 0);
-      let gate = crossing(e, e.way, w.doors);
-      gate && Math.abs(e.x - gate.x) < 0.72 && !e.call && (e.call = 1.6, gate.hits++, this.noise(e, 12), this.emit("golpe", e), gate.hits >= 3 && (gate.open = !0, this.emit("rotura", e))), move(e, clamp2(x, -0.29, 0.29), clamp2(z, -0.29, 0.29), w.doors, w);
+      } else if (e.way && distance(e, e.way) > (e.cooldown ? 0.89 : 0.07)) {
+        e.heading = Math.atan2(e.way.x - e.x, e.way.z - e.z);
+        let stride2 = Math.min(
+          distance(e, e.way),
+          step2 * (e.rush && !e.crawl ? Math.max(3.35, speed) : speed) * (e.mode === "caza" || e.rush ? 1 : e.mode === "ronda" ? 0.44 : 0.68) * (e.type === "febril" && !e.crawl ? (w.tick + i * 8) % 96 < 39 ? 1.89 : 0.69 : 1) * (dark ? w.rules.rush : 1) * w.rules.pace * (e.slowUntil > w.tick ? 0.3 : 1) * (e.type === "mutado" && !e.crawl && w.tick % 120 < 31 ? 1.76 : 1)
+        ), x = Math.sin(e.heading) * stride2, z = Math.cos(e.heading) * stride2, neighbors = w.enemies;
+        if (e.tier === 1 && this.buckets) {
+          neighbors = [];
+          let key = Math.floor(e.x) * 8192 + Math.floor(e.z);
+          for (let j = -1; j <= 1; j++)
+            for (let k = -1; k <= 1; k++) {
+              let list = this.buckets.get(key + j * 8192 + k);
+              list && neighbors.push(...list);
+            }
+        }
+        if (e.tier === 1)
+          for (let other of neighbors) {
+            if (e === other || !other.hp || Math.abs(other.x - e.x) > 0.64 || Math.abs(other.z - e.z) > 0.64)
+              continue;
+            let d = distance(e, other);
+            d < 0.64 && d > 1e-3 && (x += (e.x - other.x) * (0.64 - d) * 0.13 / d, z += (e.z - other.z) * (0.64 - d) * 0.13 / d);
+          }
+        e.mode === "ronda" && distance(e, e.target) < 0.22 && (e.memory = 0);
+        let gate = crossing(e, e.way, w.doors);
+        gate && Math.abs(e.x - gate.x) < 0.72 && !e.call && (e.call = 1.6, gate.hits++, this.noise(e, 12), this.emit("golpe", e), gate.hits >= 3 && (gate.open = !0, this.emit("rotura", e))), move(e, clamp2(x, -0.29, 0.29), clamp2(z, -0.29, 0.29), w.doors, w);
+      }
     }
   }
 };
@@ -6735,6 +7144,8 @@ var voiceSize = 245, wideSize = 167, continuous = ["run", "aim", "fire", "focus"
   "repair"
 ], axes = ["x", "z", "lookX", "lookY", "lean"], items = ["item", "store", "leave"], numbers2 = {
   travel: 61,
+  signal: 8,
+  gadget: 3,
   place: 19,
   blueprint: 5,
   buildRange: 3,
@@ -6771,7 +7182,7 @@ function fold(a, b) {
   for (let k of ["lookX", "lookY"]) out[k] = clamp2((a[k] || 0) + (b[k] || 0), -1, 1);
   return out;
 }
-var shared = "version mode seed rules pitch challenge chapter rest restVote blackout upgrades stash doors taken marks choice ending visited relays reported trade drops throws effects parts bikes structures structureId cut holes rags shattered harms fairUntil bridges incidents rescued generators outbreak".split(
+var shared = "version mode seed rules pitch challenge chapter rest restVote blackout upgrades stash doors taken marks choice ending visited relays reported trade drops throws effects parts bikes structures structureId cut holes rags shattered harms fairUntil bridges incidents rescued generators outbreak distress rescues posts".split(
   " "
 ), remote = "id x z yaw pitch hp moving running jump stance slide aim slot light kills online down revive carried riding paint team lift fair avatar nickname kicked gear lean".split(
   " "
@@ -6838,11 +7249,11 @@ function snapshot(w, p, cache2, sparse = !1) {
 var invite = () => Array.from({ length: 8 }, () => alphabet[randomInt(alphabet.length)]).join(""), sessionKey = () => randomBytes3(24).toString("base64url"), clean = (v2, n) => typeof v2 == "string" ? Array.from(
   v2.normalize("NFKC").replace(/[\p{Cc}\p{Cf}<>]/gu, " ").replace(/\s+/gu, " ").trim()
 ).slice(0, n).join("") : "", channels = ["help", "here", "danger", "loot"], hearable = new Set(
-  "disparo paso golpe rotura alerta silbido grito estallido tos lanzar caida impacto baja vidrio ruido auxilio vuelve herida".split(
+  "amago disparo material paso golpe rotura alerta silbido grito estallido tos lanzar caida impacto baja vidrio ruido auxilio vuelve herida".split(
     " "
   )
 ), originAllowed = (origin) => !origin || origin === "null" || origin === "https://appassets.androidplatform.net" || origin === "https://zexio-the-last-dose.actual-enter-6848.chatgpt.site" || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-function service({ now = Date.now, maxRooms = 4, manual = !1, lookup = registry() } = {}) {
+function service({ now = Date.now, maxRooms = 4, manual = !1, lookup: lookup2 = registry() } = {}) {
   let latest = /* @__PURE__ */ new Map(), revoked = /* @__PURE__ */ new Set(), rooms4 = /* @__PURE__ */ new Map(), tokens = /* @__PURE__ */ new Map(), limits = /* @__PURE__ */ new Map(), wss = new WebSocketServer({ noServer: !0, maxPayload: 98304, perMessageDeflate: !1 }), counter = 0, egress = 0, day = Math.floor(now() / 864e5), maxBytes = 16e8;
   function throttle(address, cost = 1) {
     let t = now(), pair = limits.get(address) || { time: t, n: 0 };
@@ -6911,7 +7322,7 @@ function service({ now = Date.now, maxRooms = 4, manual = !1, lookup = registry(
       let w = r.sim.state;
       releasePart(w, w.players[m.id]);
       for (let b of w.bikes || []) b.rider === m.id && (b.rider = null);
-      (!m.visitor || m.accepted) && park(r, m), m.profile === r.owner && setVisibility(r, !1), r.members.delete(m.id), tokens.delete(m.token), delete w.players[m.id], r.team = r.team.filter((a) => a.id !== m.id);
+      (!m.visitor || m.accepted) && park(r, m), m.profile === r.owner && setVisibility(r, !1), r.members.delete(m.id), tokens.delete(m.token), w.posts && (w.posts = w.posts.filter((q) => q.owner !== m.id)), w.distress?.guide === m.id && (w.distress.guide = null), delete w.players[m.id], r.team = r.team.filter((a) => a.id !== m.id);
     }
     if (!r.members.size) {
       rooms4.delete(r.code);
@@ -6930,12 +7341,12 @@ function service({ now = Date.now, maxRooms = 4, manual = !1, lookup = registry(
     for (let v2 of r.members.values()) v2.active && v2.ws && send(v2.ws, roomState(v2));
   }
   async function rememberWorld(obj) {
-    if (!lookup || obj.op !== "create" || !obj.save) return null;
+    if (!lookup2 || obj.op !== "create" || !obj.save) return null;
     let save = restore(obj.save);
     if (!save) return "save";
     if (revoked.has(save.uuid)) return "deleted";
     try {
-      return await lookup(save.uuid) ? "deleted" : null;
+      return await lookup2(save.uuid) ? "deleted" : null;
     } catch {
       return "registry";
     }
@@ -7021,7 +7432,7 @@ function service({ now = Date.now, maxRooms = 4, manual = !1, lookup = registry(
       }, m.profile = profile(r, obj.profile), r.banned.has(m.profile)) return { error: "expelled" };
       visitor && (m.admission = m.profile), visitor || (r.owner ??= m.profile), [...r.members.values()].some((v2) => v2.profile === m.profile) && (m.profile = profile(r, null));
       let p = r.sim.join(id);
-      Object.assign(p, spawnPoint(r.sim.state, slot, !0, p)), lineUp(r.sim.state, p, slot), !visitor && r.returning.has(m.profile) && (Object.assign(p, r.returning.get(m.profile), { id, online: !0, seq: -1, revive: 0 }), extendKit(p), r.returning.delete(m.profile)), visitor ? p.visitor = !0 : delete p.visitor, p.avatar = avatar(obj.avatar ?? p.avatar), r.members.set(id, m);
+      Object.assign(p, spawnPoint(r.sim.state, slot, !0, p)), lineUp(r.sim.state, p, slot), !visitor && r.returning.has(m.profile) && (Object.assign(p, r.returning.get(m.profile), { id, online: !0, seq: -1, revive: 0 }), extendKit(p), unpackGear(r.sim.state, p), r.returning.delete(m.profile)), visitor ? p.visitor = !0 : delete p.visitor, p.avatar = avatar(obj.avatar ?? p.avatar), r.members.set(id, m);
     }
     return m.sparse = obj.sync === 2, m.wide = obj.media === 2, m.token = sessionKey(), tokens.set(m.token, m), m.ws = socket, m.active = !0, m.seen = now(), m.deadline = 0, m.cache = null, !m.visitor && (!r.members.get(r.host)?.active || m.profile === r.owner) && (r.host = m.id), announce(r, m), { member: m };
   }
@@ -7214,9 +7625,9 @@ function service({ now = Date.now, maxRooms = 4, manual = !1, lookup = registry(
         let save = restore(obj.save);
         if (!save || !save.owner || save.owner !== profile(save, obj.profile))
           return reply({ error: "owner" }, 403);
-        if (lookup)
+        if (lookup2)
           try {
-            await lookup(save.uuid, !0);
+            await lookup2(save.uuid, !0);
           } catch {
             return reply({ error: "registry" }, 503);
           }
