@@ -12,3 +12,7 @@ Define una clave aleatoria de 32 bytes en formato hexadecimal como `ZEXIO_SAVE_K
 
 ## 0.4.1
 El cliente anuncia sync=2 al abrir o recuperar su conexión. El servidor envía solo campos modificados para compañeros, infectados y vehículos mediante máscaras por entidad. Los clientes anteriores conservan la representación inicial del protocolo. El estado listo es informativo. Compartir requiere una unidad disponible y otra persona activa a menos de 3,2 m con paso despejado. El servidor valida la entrega y los muros de la base atenúan la voz.
+
+## 0.4.6 · beta 2
+
+Los clientes actuales envían media=2, sync=2 y arena=1. Las salas del modo Infección y los mapas con reglas avanzadas no se ofrecen a clientes sin soporte. La autoridad de sala calcula bandos, conversión, aparición de la manada, órdenes, recogida de armas, contacto del remate y tiempo de reaparición. El dispositivo dibuja su cámara y elige sus efectos locales. El cliente no envía coordenadas de construcción. Solo se admite el número del plano, el alcance discreto y el giro. El servidor calcula las piezas y valida todo el coste antes de modificar el mundo. Las visitas sin permiso de construcción no pueden colocar planos.
